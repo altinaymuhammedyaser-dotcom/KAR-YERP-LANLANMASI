@@ -214,6 +214,49 @@
   }
 
   /* ---------------- Sonuçlar ---------------- */
+  var RS_DIM={T:'Teknoloji İlgisi',A:'Analitik Düşünme',S:'İletişim Becerisi',Y:'Yaratıcılık'};
+  var RS_ICON={T:'cpu',A:'brain',S:'messages-square',Y:'lightbulb'};
+  function rsInferDim(q){
+    var t=String(q||'');
+    if(/yazılım|teknoloji|kod|sistem|araç|bt /i.test(t))return 'T';
+    if(/topluluk|anlat|insan|iletişim|dinle|ikna/i.test(t))return 'S';
+    if(/problem|analiz|parça|veri|mantık|hesap/i.test(t))return 'A';
+    if(/yaratıcı|fikir|tasar|görsel|özgün|hayal/i.test(t))return 'Y';
+    return null;
+  }
+  function rsAnalysis(attempt){
+    var detail=(attempt&&attempt.detail)||[],scores=(attempt&&attempt.scores)||{};
+    var rows=detail.map(function(d){
+      var dims=d.dims&&Object.keys(d.dims).length?d.dims:null;
+      if(!dims){var k=rsInferDim(d.q);if(k){var v=Number(String(d.a||'').trim());dims={};dims[k]=isFinite(v)&&v>=1&&v<=5?v:3;}}
+      return {q:d.q,a:d.a,dims:dims||{}};
+    });
+    var inferred={};
+    rows.forEach(function(d){Object.keys(d.dims).forEach(function(k){inferred[k]=(inferred[k]||0)+d.dims[k];});});
+    return Object.keys(RS_DIM).map(function(k){
+      var items=rows.filter(function(d){return d.dims[k]>0;}).map(function(d){return {q:d.q,a:d.a,val:d.dims[k]};});
+      var sc=typeof scores[k]==='number'?scores[k]:(items.length?Math.min(100,Math.round((inferred[k]/items.length)/5*100)):null);
+      return {key:k,label:RS_DIM[k],icon:RS_ICON[k],score:sc,items:items};
+    });
+  }
+  function rsVerdict(a){
+    if(a.score==null)return 'Bu boyutta yeterli cevap verisi yok.';
+    if(a.score>=80)return 'İşaretlediğin cevaplar bu boyutta çok güçlü bir eğilime işaret ediyor.';
+    if(a.score>=60)return 'Cevapların bu boyutta sağlam bir potansiyel gösteriyor.';
+    if(a.score>=40)return 'Cevapların bu alanda gelişime açık bir profil gösteriyor.';
+    return 'İşaretlediğin cevaplar bu boyutta desteklenmesi gereken bir alan olduğunu gösteriyor.';
+  }
+  function rsAnalysisHtml(analysis){
+    return analysis.map(function(a){
+      var items=a.items.length?a.items.map(function(it){
+        return '<li><span>'+h(it.q)+'</span><b>→ İşaretlediğin: '+h(it.a)+'</b></li>';
+      }).join(''):'<li class="rs-an-none">Bu boyuta doğrudan etki eden cevap işaretlenmemiş.</li>';
+      return '<div class="rs-an-item"><span class="rs-an-ic">'+icon(a.icon)+'</span><div>'+
+        '<div class="rs-an-top"><h4>'+a.label+'</h4>'+(a.score!=null?'<span>%'+a.score+'</span>':'<span class="rs-an-na">—</span>')+'</div>'+
+        '<p class="rs-an-lead">'+a.items.length+' sorudaki tercihin bu boyutu belirledi.</p>'+
+        '<ul>'+items+'</ul><p class="rs-an-note">'+rsVerdict(a)+'</p></div></div>';
+    }).join('');
+  }
   function renderResults(){
     var saved=null;
     try{saved=JSON.parse(localStorage.getItem('akk_test_result')||'null');}catch(e){}
@@ -233,6 +276,17 @@
           score:a.score||a.average||0,date:a.date||'',mode:a.mode||''});
       });
     });
+
+    var latest=null;
+    ((window.TestRetry&&TestRetry.attempts('career'))||[]).slice().reverse().some(function(a){if(a&&a.detail&&a.detail.length){latest=a;return true;}return false;});
+    if(!latest&&saved&&saved.detail&&saved.detail.length)latest=saved;
+    if(latest&&latest.scores){
+      bars=Object.keys(RS_DIM).map(function(k){return [RS_DIM[k],latest.scores[k]];});
+      avg=(typeof latest.score==='number'?latest.score:(typeof latest.average==='number'?latest.average:avg));
+      var bestKey=Object.keys(RS_DIM).sort(function(a,b){return (latest.scores[b]||0)-(latest.scores[a]||0);})[0];
+      top=[RS_DIM[bestKey]];
+    }
+    var analysis=rsAnalysis(latest);
 
     var hero='<section class="rs-hero"><span class="rs-grid"></span><span class="rs-orb"></span><div class="rs-hero-main">'+
       '<span class="rs-eyebrow">'+icon('file-bar-chart')+' TEST SONUÇLARIN</span>'+
@@ -277,7 +331,26 @@
         return '<div class="rs-history-item"><span class="rs-hist-ic">'+icon('clipboard-check')+'</span><span><b>'+h(a.label)+'</b><small>'+h(a.date)+(a.mode==='different'?' · Farklı sorular':a.mode==='same'?' · Aynı test':'')+'</small></span><b class="rs-hist-score">%'+a.score+'</b></div>';
       }).join('')+'</div>':'<div class="rs-no-history">'+icon('clock')+'<b>Henüz test denemesi yok</b><p>Bir test çözdüğünde denemelerin burada listelenir.</p></div>')+'</div>';
 
-    return hero+stats+dims+split+'<div class="rs-two rs-two-wide">'+careersHtml+hist+'</div>';
+    var answerCard='<div class="rs-card"><div class="rs-card-head"><div><span class="rs-kicker">CEVAP BAZLI ANALİZ</span><h3>İşaretlediğin cevaplara göre yetenek analizin</h3><p>Sınavda seçtiğin her seçeneği algıladık; yorumları buna göre oluşturduk.</p></div>'+
+      (latest?badge('Cevaplar işlendi','success'):badge('Cevap verisi yok','warning'))+'</div>'+
+      (latest?'<div class="rs-an-list">'+rsAnalysisHtml(analysis)+'</div>':
+      '<div class="rs-no-history">'+icon('clipboard-check')+'<b>Henüz işaretlenmiş cevap yok</b><p>Kariyer testini çözdüğünde boyut bazlı cevap analizin burada görünür.</p></div>')+'</div>';
+
+    var membersHtml='';
+    if(!demoOnly()&&window.MemberData){
+      var memCards=MemberData.get().map(function(m){
+        var att=((m.tests&&m.tests.career)||[]).slice().reverse().filter(function(a){return a&&a.answers&&a.answers.length;})[0];
+        var an=rsAnalysis(att&&!att.detail&&att.answers?{detail:att.answers,scores:att.scores}:att),ans=(att&&att.answers)||[];
+        var strong=an.filter(function(a){return a.score!=null&&a.score>=70;});
+        return '<div class="rs-member"><div class="rs-member-head"><span class="rs-member-av">'+h((m.name||m.email||'?').slice(0,1).toLocaleUpperCase('tr-TR'))+'</span>'+
+          '<div><b>'+h(m.name||m.email)+'</b><small>'+h(m.email||'')+'</small></div>'+(att&&typeof att.score==='number'?'<span class="rs-member-score">%'+att.score+'</span>':'')+'</div>'+
+          (ans.length?'<div class="rs-member-answers">'+ans.slice(0,4).map(function(x){return '<div><span>'+h(x.q)+'</span><b>→ '+h(x.a)+'</b></div>';}).join('')+'</div>':'<p class="rs-empty">Bu üyenin işaretlediği sınav cevabı bulunmuyor.</p>')+
+          '<div class="rs-member-an">'+(strong.length?strong.map(function(a){return '<span>'+icon('check')+' '+a.label+' %'+a.score+'</span>';}).join(''):'<span class="rs-an-none">Öne çıkan boyut yok</span>')+'</div></div>';
+      }).join('');
+      membersHtml='<div class="rs-card"><div class="rs-card-head"><div><span class="rs-kicker">DEMO · TÜM ÜYELER</span><h3>Üyelerin cevap analizleri</h3><p>Her üyenin sınavda işaretlediği cevaplara göre oluşturulur.</p></div>'+badge(MemberData.get().length+' üye')+'</div><div class="rs-members">'+memCards+'</div></div>';
+    }
+
+    return hero+stats+dims+split+answerCard+membersHtml+'<div class="rs-two rs-two-wide">'+careersHtml+hist+'</div>';
   }
 
   /* ---------------- Öneriler ---------------- */

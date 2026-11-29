@@ -128,6 +128,7 @@ window.AK.coachData = '/assets/data/careers.json';
 window.AK.careerTpl = 'meslek/{slug}';
 window.AK.urls = {test:'career-test',personality:'dashboard/personality-test.html',interview:'dashboard/interview-sim.html',cv:'dashboard/cv-builder.html'};
 </script>
+<script src="/assets/js/member-data.js"></script>
 <script src="/assets/js/test-retry.js"></script>
 <script src="/assets/js/career-coach.js"></script>
 <script>
@@ -290,18 +291,25 @@ window.AK.urls = {test:'career-test',personality:'dashboard/personality-test.htm
     });
     (window.CAREER_DATA||[]).forEach(function(c){if(rec.length<6&&!rec.some(function(x){return x.slug===c.slug;}))rec.push(c);});
     var avg=Math.round(Object.keys(DIMS).reduce(function(a,d){return a+pct[d];},0)/4);
-    var result={date:new Date().toISOString(),scores:pct,top:top.map(function(k){return DIMS[k];}),average:avg,careers:rec.slice(0,6).map(function(c){return c.slug;})};
-    localStorage.setItem('akk_test_result',JSON.stringify(result));
     var qa = activeQ.map(function(q,qi){
-      var av=answers[qi], label;
-      if(q.type==='scale'){ label=String(av||'-'); }
-      else {
+      var av=answers[qi], label, dims={};
+      if(q.type==='scale'){
+        label=String(av||'-')+'/5';
+        dims[q.dim]=av||0;
+      } else {
         var sel=Array.isArray(av)?av:[av];
         label=sel.filter(function(k){return k!==undefined&&q.opts[k];}).map(function(k){return q.opts[k].t;}).join(' + ')||'-';
+        sel.forEach(function(k){
+          if(k===undefined||!q.opts[k])return;
+          Object.keys(q.opts[k].w).forEach(function(d){dims[d]=(dims[d]||0)+q.opts[k].w[d];});
+        });
       }
-      return {q:(q.scenario?q.scenario+' ':'')+q.text,a:label};
+      return {q:(q.scenario?q.scenario+' ':'')+q.text,a:label,type:q.type,dims:dims};
     });
-    var attempt={date:new Date().toLocaleString('tr-TR'),mode:retryMode,answers:qa,score:avg,average:avg};
+    var detail=qa.map(function(x){return {q:x.q,a:x.a,type:x.type,dims:x.dims};});
+    var result={date:new Date().toISOString(),scores:pct,top:top.map(function(k){return DIMS[k];}),average:avg,careers:rec.slice(0,6).map(function(c){return c.slug;}),detail:detail};
+    localStorage.setItem('akk_test_result',JSON.stringify(result));
+    var attempt={date:new Date().toLocaleString('tr-TR'),mode:retryMode,answers:qa,detail:detail,scores:pct,top:top.map(function(k){return DIMS[k];}),score:avg,average:avg};
     if(window.TestRetry) TestRetry.add('career',attempt);
     document.getElementById('quizCard').style.display='none';
     var rc=document.getElementById('resultCard');rc.style.display='block';
