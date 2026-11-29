@@ -369,6 +369,10 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .px-cv-section h4{margin:0 0 6px;font-size:.72rem;letter-spacing:.14em;color:#142B4A;border-bottom:1px solid #E6ECF5;padding-bottom:5px}
 .px-cv-section p{margin:0;font-size:.78rem;line-height:1.6;color:#44546a}
 .px-success-msg{color:var(--c-success);font-size:.8rem;font-weight:700;margin-top:10px}
+.px-cv-saved{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--c-success);border-radius:99px;padding:7px 13px;margin-bottom:16px;font-size:.72rem;font-weight:750;color:var(--c-success);background:var(--c-success-soft)}
+.px-member-card.me{border:2px solid var(--c-accent);box-shadow:0 18px 40px -22px rgba(22,184,176,.55)}
+.px-member-updated{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:750;color:var(--c-accent-dark);margin-bottom:9px}
+.px-member-updated i{width:13px;height:13px}
 
 /* Profil */
 .px-profile-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;border-radius:22px;padding:24px;color:#fff;background:linear-gradient(118deg,#142B4A,#1C466D 60%,#16B8B0);box-shadow:var(--px-shadow);margin-bottom:18px}

@@ -354,21 +354,38 @@
   }
 
   /* ---------------- CV ---------------- */
+  function cvPreviewUpdate(form){
+    var pv=document.getElementById('cvPreview');if(!pv||!form)return;
+    var d=new FormData(form);
+    var name=String(d.get('name')||'AD SOYAD');
+    var h3=pv.querySelector('.px-cv-head h3'),pe=pv.querySelector('.px-cv-head p'),sp=pv.querySelector('.px-cv-head span');
+    if(h3)h3.textContent=name.toLocaleUpperCase('tr-TR');
+    if(pe)pe.textContent=d.get('email')||'eposta@ornek.com';
+    if(sp)sp.textContent=(d.get('edu')||'Eğitim bilgisi')+' · '+(d.get('city')||'Şehir');
+    var ps=pv.querySelectorAll('.px-cv-section p');
+    if(ps[0])ps[0].textContent=d.get('summary')||'Kariyer hedeflerini ve güçlü yönlerini burada anlat.';
+    if(ps[1])ps[1].textContent=d.get('edu')||'Eğitim bilgisi eklenmedi.';
+    if(ps[2])ps[2].textContent=String(d.get('skills')||'').split(',').map(function(x){return x.trim();}).filter(Boolean).join(' · ')||'Beceri eklenmedi.';
+  }
   function renderCv(){
-    return '<div class="px-two-col cv-layout"><div><div class="panel-card">'+cardHead('CV bilgileri','Bilgiler tarayıcında saklanır, yazdıkça önizleme güncellenir.')+
-      '<form class="panel-form" id="cvForm">'+
-      '<div class="px-form-row"><label>Ad Soyad<input name="name" data-user-name placeholder="Ad Soyad"></label><label>E-posta<input name="email" data-user-email placeholder="ornek@eposta.com"></label></div>'+
-      '<div class="px-form-row"><label>Telefon<input name="phone" placeholder="+90 5xx xxx xx xx"></label><label>Şehir<input name="city" placeholder="İstanbul"></label></div>'+
-      '<label>Eğitim<input name="edu" placeholder="Örn: Bilgisayar Mühendisliği, Lisans"></label>'+
-      '<label>Beceriler<textarea name="skills" rows="2" placeholder="Problem çözme, JavaScript, takım çalışması"></textarea></label>'+
-      '<label>Özet<textarea name="summary" rows="3" placeholder="Kendini kısaca anlat"></textarea></label>'+
-      '<div class="panel-actions"><button class="primary" type="submit">Önizlemeyi güncelle</button><button type="button" id="cvPrint">Yazdır / PDF</button></div></form></div>'+
+    var cv=(window.MemberData&&MemberData.currentCV())||{};
+    var v=function(k,d){return h(cv[k]||d||'');};
+    var up=cv.updatedAt?'<div class="px-cv-saved" id="cvSavedAt">✓ Son kaydetme: '+h(new Date(cv.updatedAt).toLocaleString('tr-TR'))+'</div>':'<div class="px-cv-saved" id="cvSavedAt">Bilgiler yazdıkça otomatik kaydedilir.</div>';
+    var skills=(cv.skills||'').split(',').map(function(x){return x.trim();}).filter(Boolean).join(' · ')||'Beceri eklenmedi.';
+    return '<div class="px-two-col cv-layout"><div><div class="panel-card">'+cardHead('CV bilgileri','Bilgiler tarayıcında kalıcı olarak saklanır; yazdıkça önizleme ve üye verileri güncellenir.')+
+      up+'<form class="panel-form" id="cvForm">'+
+      '<div class="px-form-row"><label>Ad Soyad<input name="name" data-user-name value="'+v('name')+'" placeholder="Ad Soyad"></label><label>E-posta<input name="email" data-user-email value="'+v('email')+'" placeholder="ornek@eposta.com"></label></div>'+
+      '<div class="px-form-row"><label>Telefon<input name="phone" value="'+v('phone')+'" placeholder="+90 5xx xxx xx xx"></label><label>Şehir<input name="city" value="'+v('city')+'" placeholder="İstanbul"></label></div>'+
+      '<label>Eğitim<input name="edu" value="'+v('edu')+'" placeholder="Örn: Bilgisayar Mühendisliği, Lisans"></label>'+
+      '<label>Beceriler<textarea name="skills" rows="2" placeholder="Problem çözme, JavaScript, takım çalışması">'+v('skills')+'</textarea></label>'+
+      '<label>Özet<textarea name="summary" rows="3" placeholder="Kendini kısaca anlat">'+v('summary')+'</textarea></label>'+
+      '<div class="panel-actions"><button class="primary" type="submit">Kaydet ve önizle</button><button type="button" id="cvPrint">Yazdır / PDF</button></div></form></div>'+
       '<div class="panel-card" style="margin-top:18px">'+cardHead('CV tamamlılığı','Daha eksiksiz bir CV için ipuçları.')+
       '<div class="px-task-bar big"><i style="width:68%"></i></div><p class="muted">%68 tamamlandı. İş deneyimi ve portfolyo linki ekleyerek tamamlayabilirsin.</p></div></div>'+
-      '<div class="panel-card"><div class="px-cv-paper" id="cvPreview"><div class="px-cv-head"><h3 data-user-name>AD SOYAD</h3><p data-user-email>eposta@ornek.com</p><span>Bilgisayar Mühendisliği · İstanbul</span></div>'+
-      '<div class="px-cv-section"><h4>PROFİL</h4><p>Kariyer hedeflerini ve güçlü yönlerini burada anlat.</p></div>'+
-      '<div class="px-cv-section"><h4>EĞİTİM</h4><p>Bilgisayar Mühendisliği, Lisans</p></div>'+
-      '<div class="px-cv-section"><h4>BECERİLER</h4><p>Problem çözme · İletişim · Takım çalışması</p></div></div></div></div>';
+      '<div class="panel-card"><div class="px-cv-paper" id="cvPreview"><div class="px-cv-head"><h3 data-user-name>'+h((cv.name||'AD SOYAD').toLocaleUpperCase('tr-TR'))+'</h3><p data-user-email>'+h(cv.email||'eposta@ornek.com')+'</p><span>'+v('edu','Eğitim bilgisi')+' · '+v('city','Şehir')+'</span></div>'+
+      '<div class="px-cv-section"><h4>PROFİL</h4><p>'+v('summary','Kariyer hedeflerini ve güçlü yönlerini burada anlat.')+'</p></div>'+
+      '<div class="px-cv-section"><h4>EĞİTİM</h4><p>'+v('edu','Eğitim bilgisi eklenmedi.')+'</p></div>'+
+      '<div class="px-cv-section"><h4>BECERİLER</h4><p>'+h(skills)+'</p></div></div></div></div>';
   }
 
   /* ---------------- Profil ---------------- */
@@ -822,6 +839,8 @@
   function renderMemberData(){
     var denial=demoOnly();if(denial)return denial;
     var list=(window.MemberData?MemberData.get():[]);
+    var myEmail=((window.AKSession&&AKSession.get())||{}).email||'';
+    list=list.slice().sort(function(a,b){return (b.email===myEmail)-(a.email===myEmail);});
     if(!list.length)return '<div class="panel-card"><div class="empty-state" style="text-align:center;padding:40px"><h3>Henüz üye verisi yok</h3></div></div>';
     var esc2=function(v){return h(v==null?'':v);};
     var card=function(m){
@@ -841,9 +860,12 @@
             return '<details class="px-attempt"><summary>Deneme '+(ai+1)+' · '+esc2(a.date||'')+(typeof a.score==='number'?' · %'+a.score:'')+'</summary><div style="margin-top:8px">'+rows+'</div></details>';
           }).join('')+'</div>';
       }).join('');
-      return '<div class="px-member-card"><div class="px-member-head"><span class="px-member-avatar">'+esc2((m.name||m.email||'Ü').slice(0,1).toLocaleUpperCase('tr-TR'))+'</span><div><h3>'+esc2(m.name||m.email)+'</h3><p class="muted">'+esc2(m.email||'')+'</p></div>'+(m.demo?'<span class="px-badge accent">Demo hesap</span>':'<span class="px-badge success">Gerçek üye</span>')+'</div>'+
+      var mine=m.email===myEmail;
+      var upd=cv.updatedAt?'<div class="px-member-updated">'+icon('clock')+' Son güncelleme: '+esc2(new Date(cv.updatedAt).toLocaleString('tr-TR'))+'</div>':'';
+      return '<div class="px-member-card'+(mine?' me':'')+'">'+(mine?'<span class="px-badge accent" style="display:inline-block;margin-bottom:10px">Senin kaydın</span>':'')+
+        '<div class="px-member-head"><span class="px-member-avatar">'+esc2((m.name||m.email||'Ü').slice(0,1).toLocaleUpperCase('tr-TR'))+'</span><div><h3>'+esc2(m.name||m.email)+'</h3><p class="muted">'+esc2(m.email||'')+'</p></div>'+(m.demo?'<span class="px-badge accent">Demo hesap</span>':'<span class="px-badge success">Gerçek üye</span>')+'</div>'+
         (m.registeredAt?'<div class="muted" style="font-size:.72rem;margin:-4px 0 12px">Kayıt: '+esc2(m.registeredAt)+'</div>':'')+
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px"><div><h4 style="margin:0 0 6px;color:var(--c-primary);font-size:.85rem">CV Bilgileri</h4>'+(cvRows||'<span class="muted">CV girilmemiş</span>')+'</div><div>'+(testHtml||'<p class="muted">Test cevabı yok</p>')+'</div></div></div>';
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px"><div><h4 style="margin:0 0 6px;color:var(--c-primary);font-size:.85rem">CV Bilgileri</h4>'+upd+(cvRows||'<span class="muted">CV girilmemiş</span>')+'</div><div>'+(testHtml||'<p class="muted">Test cevabı yok</p>')+'</div></div></div>';
     };
     if(!window.__memberDataLiveBound){
       window.__memberDataLiveBound=true;
@@ -852,6 +874,9 @@
         if(e.key==='akk_members_v1'||e.key==='akk_test_attempts_v1'||e.key==='akk_session'){
           render();
         }
+      });
+      window.addEventListener('akk-member-data-changed',function(){
+        if(page==='member-data')render();
       });
     }
     var hero='<div class="px-page-hero"><div>'+badge('DEMO · ÜYE VERİLERİ','accent')+'<h2>Kariyer yolculukları tek ekranda</h2><p>Üyelerin CV bilgileri ve test cevapları canlı olarak güncellenir.</p></div><span class="px-hero-icon">'+icon('users')+'</span></div>';
@@ -920,27 +945,29 @@
     var accent=localStorage.getItem('akk-accent');
     if(accent&&accent!=='teal'){var pal={blue:['#2D7DD2','#1B5EA8','#E9F2FC'],violet:['#8B5CF6','#6D3FD4','#F1EBFE'],rose:['#E05A4E','#B83E34','#FDECEA'],amber:['#F0A43A','#C98217','#FEF4E4']}[accent];
       if(pal){document.documentElement.style.setProperty('--c-accent',pal[0]);document.documentElement.style.setProperty('--c-accent-dark',pal[1]);document.documentElement.style.setProperty('--c-accent-soft',pal[2]);}}
-    var cv=document.getElementById('cvForm');if(cv)cv.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(cv);
-      var pv=document.getElementById('cvPreview');
-      pv.querySelector('.px-cv-head h3').textContent=(d.get('name')||'AD SOYAD').toLocaleUpperCase('tr-TR');
-      pv.querySelector('.px-cv-head p').textContent=d.get('email')||'eposta@ornek.com';
-      var ps=pv.querySelectorAll('.px-cv-section p');
-      ps[0].textContent=d.get('summary')||'Kariyer hedeflerini ve güçlü yönlerini burada anlat.';
-      ps[1].textContent=d.get('edu')||'Eğitim bilgisi eklenmedi.';
-      ps[2].textContent=(d.get('skills')||'Beceri eklenmedi.').split(',').map(function(x){return x.trim();}).filter(Boolean).join(' · ');
-      var s=S.get()||{};s.name=d.get('name')||s.name;S.set(s);
-      document.querySelectorAll('[data-user-name]').forEach(function(n){n.textContent=s.name;});
-      if(window.MemberData){
-        MemberData.saveCV({name:d.get('name')||'',email:d.get('email')||'',phone:d.get('phone')||'',city:d.get('city')||'',
+    var cv=document.getElementById('cvForm'),cvTimer=null;
+    if(cv){
+      function persistCv(){
+        if(!window.MemberData)return;
+        var d=new FormData(cv);
+        var saved=MemberData.saveCV({name:d.get('name')||'',email:d.get('email')||'',phone:d.get('phone')||'',city:d.get('city')||'',
           edu:d.get('edu')||'',skills:d.get('skills')||'',summary:d.get('summary')||''});
+        var st=document.getElementById('cvSavedAt');
+        if(st&&saved&&saved.updatedAt)st.textContent='✓ Son kaydetme: '+new Date(saved.updatedAt).toLocaleString('tr-TR');
       }
-      window.AK && window.AK.toast && window.AK.toast('CV kaydedildi ve üye verilerine eklendi.','success');
-    });
+      cv.addEventListener('input',function(){cvPreviewUpdate(cv);clearTimeout(cvTimer);cvTimer=setTimeout(persistCv,500);});
+      cv.addEventListener('submit',function(e){e.preventDefault();clearTimeout(cvTimer);cvPreviewUpdate(cv);persistCv();
+        var s=S.get()||{},d=new FormData(cv);s.name=d.get('name')||s.name;S.set(s);
+        document.querySelectorAll('[data-user-name]').forEach(function(n){if(n.tagName!=='INPUT')n.textContent=s.name;});
+        window.AK && window.AK.toast && window.AK.toast('CV kaydedildi ve üye verilerine eklendi.','success');
+      });
+    }
     var pr=document.getElementById('cvPrint');if(pr)pr.addEventListener('click',function(){window.print();});
     var pf=document.getElementById('profileForm');if(pf)pf.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(pf),s=S.get()||{};
       s.name=d.get('name')||s.name;S.set(s);
-      document.querySelectorAll('[data-user-name]').forEach(function(n){n.textContent=s.name;});
-      document.getElementById('profileMsg').textContent='✓ Değişiklikler kaydedildi.';});
+      if(window.MemberData)MemberData.saveProfile({name:d.get('name')||'',phone:d.get('phone')||'',city:d.get('city')||'',interest:d.get('interest')||'',bio:d.get('bio')||''});
+      document.querySelectorAll('[data-user-name]').forEach(function(n){if(n.tagName!=='INPUT')n.textContent=s.name;});
+      document.getElementById('profileMsg').textContent='✓ Değişiklikler kaydedildi ve üye verilerine yansıdı.';});
     document.querySelectorAll('[data-start-exam]').forEach(function(b){b.addEventListener('click',function(){startExam(+b.getAttribute('data-start-exam'));});});
     document.querySelectorAll('[data-note]').forEach(function(b){b.addEventListener('click',function(){var a=SLS.get('akk_notifications_v1',[]),i=+b.getAttribute('data-note');if(a[i]){a[i].is_read=true;SLS.set('akk_notifications_v1',a);render();}});});
     document.querySelectorAll('[data-cmp]').forEach(function(b){b.addEventListener('click',function(){if(window.TestRetry){var k=b.getAttribute('data-cmp');var t={career:'Kariyer Testi',personality:'Kişilik Testi',interview:'Mülakat'}[k];TestRetry.compare(k,t+' — Deneme Karşılaştırması');}});});

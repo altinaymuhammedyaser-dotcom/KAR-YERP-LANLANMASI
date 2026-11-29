@@ -56,16 +56,62 @@
   function friendly(email) {
     return String(email || '').split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, function (c) { return c.toLocaleUpperCase('tr-TR'); }) || 'Üye';
   }
-  function saveCV(cv) {
-    var u = currentUser();
-    if (!u.email) return;
-    var m = memberFor(u.email, u.name || cv.name);
-    m.name = cv.name || m.name;
-    m.cv = cv;
-    var list = get(), idx = -1;
-    list.forEach(function (x, i) { if (x.email === u.email) idx = i; });
+  function changed(email) {
+    if (window.dispatchEvent && window.CustomEvent) {
+      window.dispatchEvent(new CustomEvent('akk-member-data-changed', { detail: { email: email } }));
+    }
+  }
+  function put(list, m) {
+    var idx = -1;
+    list.forEach(function (x, i) { if (x.email === m.email) idx = i; });
     if (idx >= 0) list[idx] = m; else list.push(m);
     set(list);
+    changed(m.email);
+  }
+  function identity() {
+    var u = currentUser();
+    return { email: u.email || '', name: u.name || '' };
+  }
+  /** Giriş yapan üyenin kaydedilmiş CV bilgileri (yoksa null). */
+  function currentCV() {
+    var id = identity();
+    if (!id.email) return null;
+    var m = get().filter(function (x) { return x.email === id.email; })[0];
+    return m && m.cv && Object.keys(m.cv).length ? m.cv : null;
+  }
+  function saveCV(cv) {
+    var id = identity();
+    var email = id.email || String(cv.email || '').trim();
+    if (!email) return null;
+    var list = get();
+    var m = list.filter(function (x) { return x.email === email; })[0] || {
+      id: 'u' + Date.now(), name: id.name || cv.name || friendly(email), email: email,
+      demo: email.toLowerCase() === 'demo@akillikariyer.com',
+      registeredAt: new Date().toISOString(), cv: {}, tests: {}
+    };
+    m.name = cv.name || m.name;
+    m.cv = Object.assign({}, m.cv || {}, cv, { updatedAt: new Date().toISOString() });
+    put(list, m);
+    return m.cv;
+  }
+  /** Profil sayfasındaki kişisel bilgileri de üye kaydına yazar. */
+  function saveProfile(p) {
+    var id = identity();
+    if (!id.email) return null;
+    var list = get();
+    var m = list.filter(function (x) { return x.email === id.email; })[0];
+    if (!m) return null;
+    m.name = p.name != null ? p.name : m.name;
+    m.cv = Object.assign({}, m.cv || {}, {
+      name: p.name != null ? p.name : (m.cv.name || m.name),
+      phone: p.phone != null ? p.phone : (m.cv.phone || ''),
+      city: p.city != null ? p.city : (m.cv.city || ''),
+      interest: p.interest != null ? p.interest : (m.cv.interest || ''),
+      bio: p.bio != null ? p.bio : (m.cv.bio || ''),
+      updatedAt: new Date().toISOString()
+    });
+    put(list, m);
+    return m.cv;
   }
   function addTest(key, attempt) {
     var u = currentUser();
@@ -80,5 +126,5 @@
     if (idx >= 0) list[idx] = m; else list.push(m);
     set(list);
   }
-  window.MemberData = { get: get, ensure: ensure, saveCV: saveCV, addTest: addTest, seed: seed, esc: esc };
+  window.MemberData = { get: get, ensure: ensure, currentCV: currentCV, saveCV: saveCV, saveProfile: saveProfile, addTest: addTest, seed: seed, esc: esc };
 })();
