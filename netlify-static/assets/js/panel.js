@@ -356,21 +356,56 @@
   /* ---------------- Yol haritası ---------------- */
   function renderRoadmap(){
     var steps=[
-      ['01','Temeli öğren','İlgilendiğin mesleğin temel kavramlarını ve gereksinimlerini öğren.','1–2 ay','check-circle'],
-      ['02','Pratik yap','Küçük projeler üret, örnek çalışmalar hazırla.','2–3 ay','code'],
-      ['03','Portfolyo oluştur','Çalışmalarını düzenli bir portfolyoda topla.','1 ay','folder-open'],
-      ['04','Sertifika al','Alanında tanınan bir sertifikayla bilgini belgele.','1–2 ay','award'],
-      ['05','Başvur','Staj veya giriş seviyesi işlere başvur.','sürekli','send']
+      {n:'01',title:'Temeli öğren',desc:'İlgilendiğin mesleğin temel kavramlarını ve gereksinimlerini öğren.',time:'1–2 ay',ic:'book-open',gain:['Temel kavramlar','Meslek gereksinimleri']},
+      {n:'02',title:'Pratik yap',desc:'Küçük projeler üret, örnek çalışmalar hazırla.',time:'2–3 ay',ic:'code',gain:['Mini projeler','Uygulamalı deneyim']},
+      {n:'03',title:'Portfolyo oluştur',desc:'Çalışmalarını düzenli bir portfolyoda topla.',time:'1 ay',ic:'folder-open',gain:['Proje sunumu','Dijital portfolyo']},
+      {n:'04',title:'Sertifika al',desc:'Alanında tanınan bir sertifikayla bilgini belgele.',time:'1–2 ay',ic:'award',gain:['Sertifika','Doğrulanmış bilgi']},
+      {n:'05',title:'Başvur',desc:'Staj veya giriş seviyesi işlere başvur.',time:'sürekli',ic:'send',gain:['Staj / iş','İlk kariyer adımı']}
     ];
     var done=JSON.parse(localStorage.getItem('akk_roadmap')||'[]');
-    return '<div class="px-feature-banner alt"><div>'+badge('HEDEF: YAZILIM MÜHENDİSLİĞİ','accent')+'<h2>5 adımlı kariyer yolun</h2>'+
-      '<p>Her adımı tamamladıkça ilerlemen burada güncellenir. Tahmini süre: 6–9 ay.</p></div>'+icon('map','width:74px;height:74px;opacity:.35')+'</div>'+
-      '<div class="panel-card" style="margin-top:18px">'+cardHead('Yol haritan','Adımları işaretle, ilerlemeyi gör.','<span class="px-progress-label">'+done.length+' / '+steps.length+' tamamlandı</span>')+
-      '<div class="px-stepper">'+steps.map(function(s,i){
-        return '<div class="px-step'+(done.indexOf(i)!==-1?' done':'')+'"><div class="px-step-no">'+s[0]+'</div>'+
-          '<div class="px-step-body"><div class="px-step-top"><b>'+s[1]+'</b>'+badge(s[3])+'</div><p>'+s[2]+'</p></div>'+
-          '<button type="button" class="px-step-check" data-step="'+i+'" aria-label="Adımı tamamla">'+icon(done.indexOf(i)!==-1?'check-circle':'circle')+'</button></div>';
-      }).join('')+'</div></div>';
+    var pct=Math.round(done.length/steps.length*100);
+    var at=-1;for(var i=0;i<steps.length;i++){if(done.indexOf(i)===-1){at=i;break;}}
+    var target=careers.filter(function(c){return norm(c.slug)==='yazilim-muhendisi';})[0]||careers[0]||{name:'Hedef meslek',category:'',photo:'',summary:''};
+
+    var hero='<section class="rm-hero"><span class="rm-grid"></span><span class="rm-orb"></span><div class="rm-hero-main">'+
+      '<span class="rm-eyebrow">'+icon('map')+' KARİYER YOL HARİTASI</span>'+
+      '<h2>Hedefine giden <em>5 adım</em></h2>'+
+      '<p>Her adımı tamamladıkça ilerlemen güncellenir. Tahmini süre: <b>6–9 ay</b>.</p>'+
+      '<div class="rm-hero-tags"><span>'+icon('target')+' '+h(target.name)+'</span><span>'+icon('clock')+' 6–9 ay</span><span>'+icon('check-circle')+' '+done.length+' / '+steps.length+' adım</span></div></div>'+
+      '<div class="rm-hero-side"><div class="rm-ring" style="--p:'+pct+'"><div><b>%'+pct+'</b><small>ilerleme</small></div></div>'+
+      '<span>'+(pct===100?'Yolculuk tamamlandı!':'Yolculuğun devam ediyor')+'</span></div></section>';
+
+    var stats='<div class="rm-stats">'+
+      '<div class="rm-stat"><span class="rm-stat-ic teal">'+icon('check-circle')+'</span><div><b>'+done.length+'</b><span>Tamamlanan adım</span></div></div>'+
+      '<div class="rm-stat"><span class="rm-stat-ic amber">'+icon('clock')+'</span><div><b>'+(steps.length-done.length)+'</b><span>Kalan adım</span></div></div>'+
+      '<div class="rm-stat"><span class="rm-stat-ic violet">'+icon('target')+'</span><div><b>5</b><span>Toplam aşama</span></div></div></div>';
+
+    var timeline='<div class="rm-card"><div class="rm-card-head"><div><span class="rm-kicker">ADIM ADIM</span><h3>Yol haritan</h3><p>Adımları işaretle, ilerlemeyi anında gör.</p></div>'+badge(done.length+' / '+steps.length+' tamamlandı','accent')+'</div>'+
+      '<div class="rm-timeline">'+steps.map(function(s,i){
+        var isDone=done.indexOf(i)!==-1,isNow=i===at;
+        return '<div class="rm-step '+(isDone?'done':isNow?'active':'todo')+'"><span class="rm-marker">'+(isDone?icon('check'):'<b>'+s.n+'</b>')+'</span>'+
+          '<div class="rm-step-card"><div class="rm-step-head"><span class="rm-step-no">ADIM '+s.n+'</span>'+
+          (isDone?'<span class="rm-state ok">'+icon('check-circle')+' Tamamlandı</span>':isNow?'<span class="rm-state now">'+icon('sparkles')+' Şu an</span>':'<span class="rm-state">Bekliyor</span>')+
+          '<span class="rm-time">'+icon('clock')+' '+h(s.time)+'</span></div>'+
+          '<div class="rm-step-main"><span class="rm-step-ic">'+icon(s.ic)+'</span><div><h4>'+h(s.title)+'</h4><p>'+h(s.desc)+'</p></div></div>'+
+          '<div class="rm-gains">'+s.gain.map(function(g){return '<span>'+icon('check')+' '+h(g)+'</span>';}).join('')+'</div>'+
+          '<button type="button" class="rm-step-btn'+(isDone?' done':'')+'" data-step="'+i+'">'+icon(isDone?'rotate-ccw':'check-circle')+' '+(isDone?'Geri al':'Tamamlandı olarak işaretle')+'</button></div></div>';
+      }).join('')+'</div>'+
+      (pct===100?'<div class="rm-done">'+icon('trophy')+' <div><b>Tebrikler, yolculuğunu tamamladın!</b><p>Sıradaki hedefin için yeni bir yol haritası oluşturabilirsin.</p></div></div>':'')+'</div>';
+
+    var side='<div class="rm-side"><div class="rm-card rm-target"><div class="rm-card-head"><div><span class="rm-kicker">HEDEF MESLEK</span><h3>'+h(target.name)+'</h3></div></div>'+
+      '<img src="'+h(recPhoto(target))+'" alt="'+h(target.name)+'" loading="lazy">'+
+      '<span class="rm-target-cat">'+icon('briefcase')+' '+h(target.category||'Meslek')+'</span>'+
+      '<p>'+h(target.summary||'')+'</p>'+
+      '<a href="/meslek/'+encodeURIComponent(target.slug)+'">Mesleği incele →</a></div>'+
+      '<div class="rm-card rm-guide"><div class="rm-card-head"><div><span class="rm-kicker">NASIL ÇALIŞIR?</span><h3>İlerleme rehberi</h3></div></div>'+
+      '<div class="rm-guide-item"><span>1</span><div><b>Adımı tamamla</b><small>Gerçek hayatta ilgili çalışmayı yap.</small></div></div>'+
+      '<div class="rm-guide-item"><span>2</span><div><b>İşaretle</b><small>Butona dokunarak ilerlemeni kaydet.</small></div></div>'+
+      '<div class="rm-guide-item"><span>3</span><div><b>Sıradaki adıma geç</b><small>Her adım bir öncekinin üzerine kurulur.</small></div></div></div>'+
+      '<div class="rm-card rm-tip"><span class="rm-tip-ic">'+icon('sparkles')+'</span><div><b>Koçtan ipucu al</b><p>"'+h(target.name)+' için nasıl portfolyo hazırlarım?" diye sor.</p>'+
+      '<button type="button" data-ask-coach="'+h(target.name)+' için nasıl portfolyo hazırlarım?">Koça sor →</button></div></div></div>';
+
+    return hero+stats+'<div class="rm-layout">'+timeline+side+'</div>';
   }
 
   /* ---------------- Beceri analizi ---------------- */
