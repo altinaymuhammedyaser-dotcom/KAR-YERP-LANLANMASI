@@ -112,11 +112,12 @@
   }
 
   function initLogout() {
-    document.querySelectorAll('[data-logout], a[href="/logout"], a[href="/logout.html"]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        confirmLogout();
-      });
+    // Dinamik olarak oluşturulan panel içerikleri için delege edilmiş dinleyici
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-logout], a[href="/logout"], a[href="/logout.html"]');
+      if (!b) return;
+      e.preventDefault();
+      confirmLogout();
     });
   }
 
@@ -136,6 +137,23 @@
     document.querySelectorAll('[data-user-initials]').forEach(function (n) { n.textContent = initials; });
     var active = document.querySelector('[data-nav="' + page + '"]');
     if (active) active.classList.add('is-active');
+    injectSideLogout();
+  }
+
+  function injectSideLogout() {
+    var side = document.getElementById('panel-side');
+    if (!side || document.getElementById('panelSideLogout')) return;
+    var box = document.createElement('div');
+    box.id = 'panelSideLogout';
+    box.className = 'panel-side-logout';
+    box.innerHTML = '<button type="button" data-logout aria-label="Hesaptan çık">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
+      '<span>Hesaptan çık</span></button>';
+    var back = Array.prototype.filter.call(side.querySelectorAll('a[href="/"]'), function (a) {
+      return /siteye dön/i.test(a.textContent || '');
+    })[0];
+    if (back) side.insertBefore(box, back);
+    else side.appendChild(box);
   }
 
   function initDemoLoginButton() {

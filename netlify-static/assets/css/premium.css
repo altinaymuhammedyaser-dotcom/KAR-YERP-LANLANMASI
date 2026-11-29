@@ -1344,6 +1344,11 @@ details.px-attempt[open] summary:after{transform:rotate(180deg)}
 .px-faq-item{border:1px solid var(--c-border);border-radius:12px;overflow:hidden;margin-bottom:9px;background:var(--c-bg)}
 .px-storage,.px-session{border-radius:13px;padding:12px 14px;background:var(--c-bg);border:1px solid var(--c-border);margin-bottom:10px}
 [data-theme="dark"] .px-test-card,[data-theme="dark"] .nt-item,[data-theme="dark"] .ex-card,[data-theme="dark"] .sk-card{border-color:#2A3D57}
+/* ---------------- Panel alt çıkış butonu ---------------- */
+.panel-side-logout{margin:auto 12px 8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.panel-side-logout button{display:flex;align-items:center;gap:10px;width:100%;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 13px;background:rgba(224,90,78,.12);color:#FFD5D0;font-family:inherit;font-size:.78rem;font-weight:750;cursor:pointer;transition:.2s}
+.panel-side-logout button:hover{background:rgba(224,90,78,.24);border-color:rgba(224,90,78,.55);color:#fff;transform:translateX(2px)}
+.panel-side-logout button svg{width:17px;height:17px;flex:0 0 17px}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
