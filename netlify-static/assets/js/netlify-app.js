@@ -24,7 +24,7 @@
 
   function restrictDemoPages() {
     var s = session();
-    var isDemo = !!(s && s.demo);
+    var isDemo = !!(s && s.demo === true && String(s.email || '').toLowerCase() === 'demo@akillikariyer.com');
     ['member-data', 'test-compare'].forEach(function (key) {
       document.querySelectorAll('[data-nav="' + key + '"], a[href="/dashboard/' + key + '.html"]').forEach(function (a) {
         if (isDemo) { a.style.removeProperty('display'); a.removeAttribute('data-demo-hidden'); }
@@ -51,8 +51,7 @@
         regLink.setAttribute('aria-label', 'Çıkış yap');
         regLink.addEventListener('click', function (e) {
           e.preventDefault();
-          clearSession();
-          location.href = '/';
+          confirmLogout();
         });
       }
       document.querySelectorAll('.mobile-nav-links a[href="/login"]').forEach(function (a) {
@@ -62,7 +61,7 @@
       document.querySelectorAll('.mobile-nav-links a[href="/register"]').forEach(function (a) {
         a.href = '#';
         a.textContent = 'Çıkış Yap';
-        a.addEventListener('click', function (e) { e.preventDefault(); clearSession(); location.href = '/'; });
+        a.addEventListener('click', function (e) { e.preventDefault(); confirmLogout(); });
       });
     }
   }
@@ -90,12 +89,33 @@
     });
   }
 
+  function confirmLogout() {
+    var old = document.getElementById('akLogoutModal');
+    if (old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.id = 'akLogoutModal';
+    wrap.className = 'ak-logout-overlay';
+    wrap.innerHTML = '<div class="ak-logout-box" role="dialog" aria-modal="true" aria-labelledby="akLogoutTitle">' +
+      '<div class="ak-logout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>' +
+      '<h3 id="akLogoutTitle">Hesaptan çıkmak istiyor musunuz?</h3>' +
+      '<p>Çıkış yaptığınızda üye paneline tekrar giriş yapmanız gerekir. CV ve test verileriniz bu cihazda güvenle saklanmaya devam eder.</p>' +
+      '<div class="ak-logout-actions"><button type="button" class="ak-logout-back">Hayır, geri dön</button><button type="button" class="ak-logout-yes">Evet, çıkış yap</button></div></div>';
+    document.body.appendChild(wrap);
+    function close() { wrap.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    wrap.querySelector('.ak-logout-back').addEventListener('click', close);
+    wrap.querySelector('.ak-logout-yes').addEventListener('click', function () { clearSession(); location.href = '/?cikis=1'; });
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.addEventListener('keydown', onKey);
+    setTimeout(function () { wrap.querySelector('.ak-logout-back').focus(); }, 40);
+    return false;
+  }
+
   function initLogout() {
     document.querySelectorAll('[data-logout], a[href="/logout"], a[href="/logout.html"]').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        clearSession();
-        location.href = '/';
+        confirmLogout();
       });
     });
   }
@@ -159,4 +179,5 @@
   }
 
   window.AKSession = { get: session, set: setSession, clear: clearSession, name: friendlyName };
+  window.AKConfirmLogout = confirmLogout;
 })();

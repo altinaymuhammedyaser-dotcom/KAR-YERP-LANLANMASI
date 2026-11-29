@@ -63,6 +63,14 @@
     if (text !== undefined) n.textContent = text;
     return n;
   }
+  function fallbackCopy(text, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta); done();
+    } catch (e) {}
+  }
   function u(path) {
     if (!path) return appBase;
     if (/^https?:\/\//.test(path)) return path;
@@ -94,11 +102,11 @@
       '<span class="ac-fab-tip">AI Kariyer Koçun</span>' +
       '<button type="button" class="ac-fab" aria-label="AI Kariyer Koçunu aç" aria-expanded="false">' + ICON.bot + '<span class="ac-fab-pulse"></span><span class="ac-fab-badge"></span></button>' +
     '</div>' +
-    '<section class="ac-panel" role="dialog" aria-label="AI Kariyer Koçu">' +
+    '<section class="ac-panel" role="dialog" aria-modal="true" aria-label="AI Kariyer Koçu">' +
       '<header class="ac-head">' +
         '<div class="ac-avatar">' + ICON.bot + '<span class="ac-avatar-ring"></span></div>' +
         '<div class="ac-head-text"><div class="ac-title">AI Kariyer Koçu <span class="ac-pro">PRO</span></div>' +
-          '<div class="ac-status"><i></i> Çevrimiçi · meslek veritabanı bağlı</div></div>' +
+          '<div class="ac-status"><i></i> Çevrimiçi · kariyer veritabanı bağlı</div></div>' +
         '<div class="ac-head-actions">' +
           '<button type="button" class="ac-ico-btn" data-act="clear" title="Sohbeti temizle" aria-label="Sohbeti temizle">' + ICON.trash + '</button>' +
           '<button type="button" class="ac-ico-btn" data-act="close" title="Kapat" aria-label="Kapat">✕</button>' +
@@ -170,7 +178,7 @@
         b.type = 'button';
         b.title = k === 'up' ? 'Yanıtı faydalı buldum' : 'Yanıtı geliştirebilir';
         b.addEventListener('click', function () {
-          mem.feedback[mem.history.length] = k;
+          mem.feedback['m' + Date.now()] = k;
           saveMem();
           acts.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
           b.classList.add('on');
@@ -180,8 +188,13 @@
       var cp = el('button', 'ac-rate', '⧉');
       cp.type = 'button'; cp.title = 'Yanıtı kopyala';
       cp.addEventListener('click', function () {
-        var t = bubble.innerText;
-        if (navigator.clipboard) navigator.clipboard.writeText(t);
+        var t = bubble.innerText, done = function () {
+          var old = cp.textContent; cp.textContent = '✓';
+          setTimeout(function () { cp.textContent = old; }, 1200);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t, done); });
+        } else { fallbackCopy(t, done); }
       });
       acts.appendChild(cp);
       meta.appendChild(acts);
@@ -316,19 +329,35 @@
     var n = normalize(raw);
 
     if (/^(merhaba|selam|hi|hey|gunaydin|iyi aksamlar|iyi gunler|selamlarik)\b/.test(n)) {
-      return { text: 'Merhaba' + (mem.name ? ' ' + mem.name : '') + '! 👋 Ben AI Kariyer Koçu. 54 meslek, maaş aralığı, eğitim gereksinimi ve kariyer yolları hakkında sorabilirsin.\n\nBir meslek adı yaz ya da aşağıdaki hızlı seçeneklerden birini dene.', chips: ['Bana uygun meslekleri söyle', 'Yazılımcı maaşı ne kadar?', 'Günün mesleği', 'Mini kariyer testi'] };
+      return { text: 'Merhaba' + (mem.name ? ' ' + mem.name : '') + '! Ben AI Kariyer Koçu. ' + careers.length + ' mesleğin maaş aralığı, eğitim gereksinimi ve kariyer yolları hakkında sorabilirsin.\n\nBir meslek adı yaz ya da aşağıdaki hızlı seçeneklerden birini dene.', chips: ['Bana uygun meslekleri söyle', 'Yazılımcı maaşı ne kadar?', 'Günün mesleği', 'Mini kariyer testi'] };
     }
     if (/tesekkur|sag ol|eyvallah|tevhikkur/.test(n)) return { text: 'Rica ederim! 🌱 İstersen mini kariyer testiyle yönünü netleştirebilir veya bir mesleği diğeriyle karşılaştırabiliriz.', chips: ['Mini kariyer testi', 'Meslekleri karşılaştır', 'Mülakata hazırlan'] };
     if (/kimsin|ne yaparsin|yeteneklerin|yardim|help|nasil calisir/.test(n)) {
       var b = el('div');
-      b.appendChild(el('p', '', 'Ben bu platformun kariyer asistanıyım. Meslek veritabanını kullanarak:\n• meslek, maaş ve eğitim sorularını yanıtlarım,\n• iki mesleği karşılaştırırım,\n• mini testle yön öneririm,\n• yol haritası ve mülakat ipuçları veririm.'));
-      b.appendChild(el('p', '', 'Yapay zekâ görünümlü şeffaf bir kural motoruyum; veriler platformun meslek kataloğundan gelir. Yanıtları 👍/👎 ile değerlendirebilirsin.'));
+      b.appendChild(el('p', '', 'Ben Akıllı Kariyer Rehberi\'nin kariyer asistanıyım. Platformun meslek kataloğunu kullanarak:\n• meslek, maaş ve eğitim sorularını yanıtlarım,\n• iki mesleği karşılaştırırım,\n• test sonuçlarına göre yön öneririm,\n• yol haritası ve mülakat ipuçları sunarım.'));
+      b.appendChild(el('p', '', 'Tüm öneriler platformun güncel meslek verilerine dayanır. Yanıtları değerlendirerek önerilerin kalitesini artırmana yardımcı olabilirsin.'));
       return { node: b, chips: ['Meslekleri karşılaştır', 'Mini kariyer testi', 'Kariyer testi nasıl çalışır?'] };
     }
 
     if (/adim|isim|benim adim/.test(n) && !mem.name) {
       var m = raw.match(/(?:adım|adim|benim adım|isim)\s+([A-Za-zÇĞİÖŞÜçğıöşü]{2,20})/i);
       if (m) { mem.name = m[1]; saveMem(); return { text: 'Tanışmak güzel, ' + mem.name + '! 😊 Sana özel öneriler sunabilirim. Hangi alanı merak ediyorsun?', chips: ['Teknoloji', 'Sağlık', 'Bana uygun meslekleri söyle'] }; }
+    }
+
+    if (/bana uygun|meslek oner|onerilen meslek|hangi meslek|ne meslek|uygun meslekler|meslekleri oner/.test(n) && !careerInQuery(q)) {
+      var rec = [], savedTest = null;
+      try { savedTest = JSON.parse(localStorage.getItem('akk_test_result') || 'null'); } catch (e) {}
+      if (savedTest && savedTest.careers) rec = savedTest.careers.map(findCareer).filter(Boolean);
+      if (!rec.length) {
+        var favs = []; try { favs = JSON.parse(localStorage.getItem('akk_favorites') || '[]'); } catch (e) {}
+        rec = favs.map(findCareer).filter(Boolean);
+      }
+      if (!rec.length) rec = careers.slice(0, 4);
+      var rb = el('div');
+      rb.appendChild(el('p', '', 'Profiline uygun meslekler:'));
+      rb.appendChild(cardGrid(rec));
+      rb.appendChild(link(pageUrl('results'), '→ Tüm sonuçlarımı gör'));
+      return { node: rb, chips: ['Meslekleri karşılaştır', 'Yazılımcı maaşı ne kadar?', 'Kariyer testi'] };
     }
 
     if (/test sonucum|sonucuma gore|sonucumu yorumla|kariyer testi sonucum/.test(n)) {
@@ -476,7 +505,7 @@
       return { node: fb, chips: ['Maaşı ne kadar?', 'Nasıl olurum?', 'Benzer meslekler'] };
     }
 
-    return { text: 'Bu soruyu tam anlayamadım 🙂 Meslek adı, maaş, eğitim, karşılaştırma, mini test veya kariyer testi hakkında sorabilirsin.\n\nÖrnek: "Yazılımcı ile Veri Bilimci karşılaştır" veya "Günün mesleği ne?"', chips: ['Meslek öner', 'Günün mesleği', 'Mini kariyer testi', 'Kariyer testi'] };
+    return { text: 'Sorunu şu an netleştiremedim. Meslek adı, maaş, eğitim, karşılaştırma, mini test veya kariyer testi hakkında sorabilirsin.\n\nÖrnek: "Yazılımcı ile Veri Bilimci karşılaştır" veya "Günün mesleği ne?"', chips: ['Bana uygun meslekleri söyle', 'Günün mesleği', 'Mini kariyer testi', 'Kariyer testi'] };
   }
 
   function compareView(a, b) {
@@ -563,8 +592,9 @@
       typing.remove();
       if (result.node) addMessage(result.node, 'bot');
       else addMessage(result.text, 'bot', result.cards ? cardGrid(result.cards) : null);
-      mem.history.push({ r: 'u', t: String(text).slice(0, 200) });
-      mem.history.push({ r: 'b', t: (result.text || 'Öneri kartları').slice(0, 220) });
+      var ts = Date.now();
+      mem.history.push({ r: 'u', t: String(text).slice(0, 200), ts: ts });
+      mem.history.push({ r: 'b', t: (result.text || 'Öneri kartları').slice(0, 220), ts: ts });
       saveMem();
       setChips(result.chips);
       state.turns++;
@@ -577,6 +607,7 @@
   function ask(text) {
     text = String(text || '').trim();
     if (!text) return;
+    if (!state.open) toggle(true);
     addMessage(text, 'user');
     setChips([]);
     input.value = '';
@@ -594,11 +625,11 @@
   function welcome() {
     var w = el('div', 'ac-welcome');
     w.innerHTML = '<div class="ac-welcome-ic">' + ICON.spark + '</div>' +
-      '<b>Merhaba' + (mem.name ? ', ' + el('span', '', mem.name).textContent : '') + '! 👋</b>' +
-      '<p>Ben AI Kariyer Koçu. 54 mesleğin maaş, eğitim ve kariyer verilerini kullanarak sorularını yanıtlıyorum.</p>' +
-      '<div class="ac-welcome-grid"><span>🎯 Meslek önerisi</span><span>💰 Maaş bilgisi</span><span>⚖️ Karşılaştırma</span><span>🧭 Yol haritası</span></div>';
+      '<b>Merhaba' + (mem.name ? ', ' + el('span', '', mem.name).textContent : '') + '!</b>' +
+      '<p>Ben AI Kariyer Koçu. ' + careers.length + ' mesleğin maaş, eğitim ve kariyer verilerini kullanarak sorularını yanıtlıyorum.</p>' +
+      '<div class="ac-welcome-grid"><span>Meslek önerisi</span><span>Maaş bilgisi</span><span>Karşılaştırma</span><span>Yol haritası</span></div>';
     addMessage(w, 'bot', null, { noActions: true });
-    setChips(['Test sonucuma göre öner', 'Yazılımcı maaşı ne kadar?', 'Meslekleri karşılaştır', 'Mini kariyer testi']);
+    setChips(['Bana uygun meslekleri söyle', 'Yazılımcı maaşı ne kadar?', 'Meslekleri karşılaştır', 'Mini kariyer testi']);
   }
 
   function restoreHistory() {
@@ -608,9 +639,13 @@
     mem.history.slice(-8).forEach(function (m) {
       var wrap = el('div', 'ac-msg ac-msg--' + (m.r === 'u' ? 'user' : 'bot'));
       wrap.appendChild(el('div', 'ac-bubble', m.t));
+      if (m.ts) {
+        var tm = el('span', 'ac-meta', (m.r === 'u' ? 'Sen' : 'AI Koç') + ' · ' + new Date(m.ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
+        wrap.appendChild(tm);
+      }
       body.appendChild(wrap);
     });
-    setChips(['Devam et: meslek öner', 'Günün mesleği', 'Mini test', 'Sohbeti temizle']);
+    setChips(['Bana uygun meslekleri söyle', 'Günün mesleği', 'Mini kariyer testi', 'Kariyer testi']);
   }
 
   function toggle(force) {
@@ -651,6 +686,7 @@
   window.AI_COACH = {
     ask: ask,
     open: function () { toggle(true); },
+    close: function () { toggle(false); },
     toggle: toggle,
     data: function () { return careers; },
     clear: function () { root.querySelector('[data-act="clear"]').click(); }

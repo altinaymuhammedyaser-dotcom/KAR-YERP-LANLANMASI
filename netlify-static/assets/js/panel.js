@@ -207,8 +207,8 @@
     var historyHtml=history.length?history.map(function(r){
       return '<div class="px-history-row"><span class="px-history-ic">'+icon('check')+'</span><div><b>'+h(r.name)+'</b><small>'+r.count+' deneme · son skor %'+r.score+'</small></div><time>'+h(r.date)+'</time></div>';
     }).join(''):'<div class="px-history-row"><span class="px-history-ic alt">'+icon('compass')+'</span><div><b>Henüz test tamamlanmadı</b><small>Testleri tamamladıkça geçmişin burada oluşur.</small></div></div>';
-    return '<div class="px-feature-banner"><div>'+badge('TEST MERKEZİ','accent')+'<h2>Kendini keşfetmenin en keyifli yolu</h2>'+
-      '<p>Her test farklı bir yönünü ortaya çıkarır. Sonuçların profilinde birikir ve meslek önerilerini güçlendirir.</p></div>'+icon('sparkles','width:74px;height:74px;opacity:.35')+'</div>'+
+    return '<div class="ux-page-hero"><div>'+badge('TEST MERKEZİ','accent')+'<h2>Kendini keşfetmenin en keyifli yolu</h2>'+
+      '<p>Her test farklı bir yönünü ortaya çıkarır. Sonuçların profilinde birikir ve meslek önerilerini güçlendirir.</p></div><span class="ux-hero-ic">'+icon('sparkles')+'</span></div>'+
       '<div class="panel-grid" style="margin-top:20px">'+cards+'</div>'+
       '<div class="panel-card" style="margin-top:18px">'+cardHead('Test geçmişin','Hesabınla tamamladığın değerlendirmeler.')+historyHtml+'</div>';
   }
@@ -591,7 +591,7 @@
       ['privacy','Gizlilik','shield'],['security','Güvenlik','lock'],['data','Veri & Depolama','database'],['help','Yardım','circle-help']];
     var faq=[['Kariyer testi nasıl çalışır?','12 soruluk test ilgi alanlarını, yeteneklerini ve çalışma tercihlerini 4 boyutta değerlendirir. Sonuçlara göre meslek önerileri uyum puanıyla sıralanır.'],
       ['Verilerim nerede saklanıyor?','Bu statik sürümde favoriler, test ilerlemesi ve tercihler yalnızca kullandığın tarayıcıda saklanır.'],
-      ['AI koç gerçek yapay zekâ mı?','Koç, platformun meslek veritabanı üzerinde çalışan kural tabanlı bir asistandır. Şeffaf ve hızlı yanıt verir.'],
+      ['AI koç nasıl çalışıyor?','AI Kariyer Koçu, platformun güncel meslek veritabanı ve test sonuçların üzerinde çalışan akıllı bir rehber asistanıdır. Meslek, maaş, karşılaştırma ve yol haritası sorularını anında yanıtlar.'],
       ['Üyelik ücretli mi?','Hayır. Tüm temel özellikler ücretsizdir.']];
     return '<div class="px-settings-wide">'+
       '<section class="px-settings-hero"><div class="dash-hero-glow"></div><div><span class="dash-eyebrow">'+icon('settings')+' HESAP MERKEZİ</span>'+
@@ -676,6 +676,10 @@
           '<div class="px-help-link"><i data-lucide="message-circle"></i><div><b>İletişim formu</b><small>Bize mesaj gönder</small></div></div>'+
           '<div class="panel-actions"><a class="primary" href="/contact">İletişime geç →</a></div></div>'+
       '</div></section>'+
+
+      '<div class="px-logout-zone"><div class="px-logout-zone-left"><span class="px-logout-zone-ic">'+icon('log-out')+'</span>'+
+        '<div><b>Hesaptan çıkış yap</b><small>Güvenli çıkış için işlemini onaylayacaksın. Geri dönmek istersen hesabında kalabilirsin.</small></div></div>'+
+        '<button type="button" data-logout class="danger">'+icon('log-out')+' Çıkış yap</button></div>'+
     '</div>';
   }
   /* ---------------- Kişilik testi ---------------- */
@@ -831,10 +835,8 @@
     return hero+'<div class="px-two-col"><div class="panel-card">'+cardHead('Mevcut Sınavlar','Sınavı tamamla, sertifika kazan.')+
       EXAMS.map(function(e){
         var best=results.filter(function(r){return r.exam===e.id;}).sort(function(a,b){return b.score-a.score;})[0];
-        return '<div style="border:1px solid var(--c-border);border-radius:14px;padding:15px;margin-bottom:12px">'+
-          '<div style="display:flex;justify-content:space-between;gap:10px"><b style="color:var(--c-primary)">'+e.title+'</b>'+badge(e.cat)+'</div>'+
-          '<div class="muted" style="font-size:.78rem;margin:6px 0 10px">'+e.q.length+' soru · '+e.min+' dakika · geçme %'+e.pass+'</div>'+
-          '<div class="panel-actions"><button class="primary" data-start-exam="'+e.id+'">'+(best?'Tekrar dene':'Sınava başla')+'</button>'+
+        return '<div class="ex-card"><div class="ex-top"><span class="ex-ic">'+icon('clipboard-list')+'</span><div><b>'+e.title+'</b><span>'+e.q.length+' soru · '+e.min+' dakika · geçme %'+e.pass+'</span></div>'+badge(e.cat)+'</div>'+
+          '<div class="ex-foot"><button class="primary" data-start-exam="'+e.id+'">'+(best?'Tekrar dene':'Sınava başla')+'</button>'+
           (best?'<span class="px-badge '+(best.passed?'success':'danger')+'">En iyi %'+best.score+'</span>':'')+'</div></div>';
       }).join('')+'</div>'+
       '<div class="panel-card">'+cardHead('Sınav Rehberi','Nasıl çalışır?')+
@@ -874,26 +876,29 @@
     var hero='<div class="px-page-hero"><div>'+badge('SERTİFİKALARIM','accent')+'<h2>Başarılarını belgele</h2><p>Geçtiğin sınavların sertifikalarını görüntüle ve indir.</p></div><span class="px-hero-icon">'+icon('award')+'</span></div>';
     if(!certs.length)return hero+'<div class="panel-card"><div class="empty-state" style="text-align:center;padding:40px"><div class="es-ico">'+icon('award','',40)+'</div><h3>Henüz sertifikan yok</h3><p>Sınavlardan %70 ve üzeri alarak sertifika kazanabilirsin.</p><a href="/dashboard/exams.html" data-nav="exams" class="btn btn-accent">Sınavlara git</a></div></div>';
     return hero+'<div class="panel-card">'+cardHead('Sertifikalarım','Kazandığın sınav sertifikaları.')+'<div class="panel-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px">'+
-      certs.map(function(c){return '<div class="px-cert-card">'+
-        '<div style="display:flex;justify-content:space-between"><b style="color:var(--c-primary)">'+h(c.exam)+'</b><span class="px-badge success">Geçti</span></div>'+
+      certs.map(function(c){return '<div class="px-cert-card"><div class="cert-top"><span class="cert-ic">'+icon('award')+'</span><div><b>'+h(c.exam)+'</b><span>'+h(c.date)+'</span></div><span class="px-badge success">Geçti</span></div>'+
         '<div class="px-cert-code">'+h(c.code)+'</div>'+
-        '<div class="muted" style="font-size:.75rem">'+h(c.date)+'</div>'+
-        '<div class="panel-actions"><button data-cert="'+h(c.code)+'">Görüntüle / indir</button></div></div>';}).join('')+'</div></div>';
+        '<button class="cert-btn" data-cert="'+h(c.code)+'">'+icon('download')+' Görüntüle / indir</button></div>';}).join('')+'</div></div>';
   }
   function renderNotifications(){
     var notes=SLS.get('akk_notifications_v1',[]);
     var hero='<div class="px-page-hero"><div>'+badge('BİLDİRİMLER','accent')+'<h2>Gelişmeleri kaçırma</h2><p>Sınav sonuçların, sertifikaların ve sistem duyuruların tek yerde.</p></div><span class="px-hero-icon">'+icon('bell')+'</span></div>';
     if(!notes.length)return hero+'<div class="panel-card"><div class="empty-state" style="text-align:center;padding:40px"><div class="es-ico">'+icon('bell','',40)+'</div><h3>Henüz bildirim yok</h3><p>Sınav sonuçları ve sertifikalar burada görünecek.</p></div></div>';
-    return hero+'<div class="panel-card">'+cardHead('Bildirimler','Sınav ve sistem bildirimleri.')+'<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Bildirim</th><th>İçerik</th><th>Tarih</th><th>Durum</th><th></th></tr></thead><tbody>'+
-      notes.map(function(n,i){return '<tr><td><strong>'+h(n.title)+'</strong></td><td>'+h(n.message)+'</td><td class="td-nowrap"><span class="badge badge-muted">'+h(n.date)+'</span></td><td>'+(n.is_read?'<span class="badge badge-success">Okundu</span>':'<span class="badge badge-accent">Yeni</span>')+'</td><td>'+(n.is_read?'': '<button class="btn btn-outline btn-sm" data-note="'+i+'">Okundu</button>')+'</td></tr>';}).join('')+
-      '</tbody></table></div></div>';
+    return hero+'<div class="panel-card">'+cardHead('Bildirimler','Sınav ve sistem bildirimleri.',badge(notes.length+' bildirim','accent'))+
+      '<div class="nt-list">'+notes.map(function(n,i){
+        var t=tone;
+        if(n.type==='success')t='ok';else if(n.type==='warning'||n.type==='danger')t='warn';else t='info';
+        return '<div class="nt-item '+(n.is_read?'read':'')+'"><span class="nt-ic '+t+'">'+icon(n.type==='success'?'award':n.type==='warning'?'alert-triangle':'bell')+'</span>'+
+          '<div class="nt-body"><b>'+h(n.title)+'</b><p>'+h(n.message)+'</p><time>'+icon('clock')+' '+h(n.date)+'</time></div>'+
+          (n.is_read?'<span class="nt-state">Okundu</span>':'<button type="button" class="nt-read" data-note="'+i+'">Okundu işaretle</button>')+'</div>';
+      }).join('')+'</div></div>';
   }
   function renderSkills(){
     var attempts=window.TestRetry?TestRetry.attempts('career').length:0;
     var skills=[['Problem çözme',78],['Analitik düşünme',84],['İletişim',71],['Yaratıcılık',66],['Teknik beceri',58],['Zaman yönetimi',64]];
     var hero='<div class="px-page-hero"><div>'+badge('BECERİ TAKİBİ','accent')+'<h2>Güçlü yönlerini gör</h2><p>Hangi becerilerde öne çıktığını ve nerede gelişebileceğini keşfet.</p></div><span class="px-hero-icon">'+icon('layers')+'</span></div>';
     return hero+'<div class="panel-card">'+cardHead('Beceri Takibi','Güçlü yönlerin ve geliştirme alanların.')+'<div class="panel-grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">'+
-      skills.map(function(s){return '<div class="px-mini-card"><div style="display:flex;justify-content:space-between"><b>'+s[0]+'</b><span class="px-badge">'+s[1]+'</span></div><div class="px-task-bar" style="margin-top:10px"><i style="width:'+s[1]+'%"></i></div></div>';}).join('')+'</div>'+
+      skills.map(function(s,i){var n=['cpu','brain','messages-square','lightbulb','wrench','clock'][i]||'activity';return '<div class="sk-card"><span class="sk-ic">'+icon(n)+'</span><div><div class="sk-top"><b>'+s[0]+'</b><span>%'+s[1]+'</span></div><div class="px-task-bar"><i style="width:'+s[1]+'%"></i></div></div></div>';}).join('')+'</div>'+
       '<div class="muted" style="font-size:.78rem;margin-top:14px">Tamamlanan kariyer testi denemesi: <strong>'+attempts+'</strong></div></div>';
   }
   function renderLeaderboard(){
@@ -940,7 +945,7 @@
   }
   function demoOnly(){
     var s=(window.AKSession&&AKSession.get())||{};
-    if(s.demo)return null;
+    if(s.demo===true&&String(s.email||'').toLowerCase()==='demo@akillikariyer.com')return null;
     return '<div class="panel-card"><div class="empty-state" style="text-align:center;padding:48px 20px"><div class="es-ico">'+icon('lock-keyhole','',40)+'</div><h3>Bu sayfa sadece demo hesabına açıktır</h3><p class="muted">Üye verileri ve test karşılaştırmalarını yalnızca demo hesabı görüntüleyebilir.</p><a href="/dashboard/index.html" class="btn btn-accent">Panele dön</a></div></div>';
   }
   var TEST_LABELS={career:'Kariyer Testi',personality:'Kişilik Testi',interview:'Mülakat Simülatörü'};
@@ -1038,7 +1043,7 @@
       var mine=m.email===myEmail;
       var upd=cv.updatedAt?'<div class="px-member-updated">'+icon('clock')+' Son güncelleme: '+esc2(new Date(cv.updatedAt).toLocaleString('tr-TR'))+'</div>':'';
       return '<div class="px-member-card'+(mine?' me':'')+'">'+(mine?'<span class="px-badge accent" style="display:inline-block;margin-bottom:10px">Senin kaydın</span>':'')+
-        '<div class="px-member-head"><span class="px-member-avatar">'+esc2((m.name||m.email||'Ü').slice(0,1).toLocaleUpperCase('tr-TR'))+'</span><div><h3>'+esc2(m.name||m.email)+'</h3><p class="muted">'+esc2(m.email||'')+'</p></div>'+(m.demo?'<span class="px-badge accent">Demo hesap</span>':'<span class="px-badge success">Gerçek üye</span>')+'</div>'+
+        '<div class="px-member-head"><span class="px-member-avatar">'+esc2((m.name||m.email||'Ü').slice(0,1).toLocaleUpperCase('tr-TR'))+'</span><div><h3>'+esc2(m.name||m.email)+'</h3><p class="muted">'+esc2(m.email||'')+'</p></div>'+(m.demo?'<span class="px-badge accent">Demo hesap</span>':'<span class="px-badge">Örnek veri</span>')+'</div>'+
         (m.registeredAt?'<div class="muted" style="font-size:.72rem;margin:-4px 0 12px">Kayıt: '+esc2(m.registeredAt)+'</div>':'')+
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px"><div><h4 style="margin:0 0 6px;color:var(--c-primary);font-size:.85rem">CV Bilgileri</h4>'+upd+(cvRows||'<span class="muted">CV girilmemiş</span>')+'</div><div>'+(testHtml||'<p class="muted">Test cevabı yok</p>')+'</div></div></div>';
     };
