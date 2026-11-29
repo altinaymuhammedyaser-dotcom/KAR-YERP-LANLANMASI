@@ -108,42 +108,77 @@
   }
 
   /* ---------------- Genel Bakış ---------------- */
-  function renderIndex(){
-    var s=S?S.get():null, hr=new Date().getHours();
-    var greet=hr<12?'Günaydın':hr<18?'İyi günler':'İyi akşamlar';
-    var recent=careers.slice().sort(function(){return Math.random()-.5;}).slice(0,3);
-    return '<section class="dash-hero"><div class="dash-hero-glow"></div><div class="dash-hero-copy">'+
-      '<span class="dash-eyebrow">'+icon('sparkles')+' KARİYER MERKEZİ</span>'+
-      '<h2>'+greet+', <em>'+h(s&&s.name?s.name.split(' ')[0]:'Üye')+'</em> 👋</h2>'+
-      '<p>Kariyerinde bugün bir adım daha ileri git. İlerlemen, önerilerin ve araçların hazır.</p>'+
-      '<div class="panel-actions"><a class="primary" href="/career-test">'+icon('arrow-right')+' Teste devam et</a>'+
-      '<a href="/dashboard/personality-test.html" data-nav="personality-test">'+icon('brain')+' Kişilik testi</a></div></div>'+
-      '<div class="dash-hero-score"><span>Uyum skorun</span><b>94<small>/100</small></b><i>Yazılım Mühendisliği</i></div></section>'+
-      statCards()+
-      '<div class="px-two-col">'+
-        '<div class="panel-card">'+cardHead('Bugünün odağı','Küçük adımlar, büyük fark.',badge('3 görev','accent'))+
-          '<div class="px-task-list">'+
-          task((window.TestRetry&&TestRetry.attempts('career').length)?'Kariyer testi tamamlandı':'Kariyer testine başla',(window.TestRetry&&TestRetry.attempts('career').length)?100:0,'/career-test')+
-          task((window.TestRetry&&TestRetry.attempts('personality').length)?'Kişilik testi tamamlandı':'Kişilik envanterini çöz',(window.TestRetry&&TestRetry.attempts('personality').length)?100:0,'/dashboard/personality-test.html')+
-          task((window.TestRetry&&TestRetry.attempts('interview').length)?'Mülakat pratiği tamamlandı':'Mülakat pratiğini yap',(window.TestRetry&&TestRetry.attempts('interview').length)?100:0,'/dashboard/interview-sim.html')+
-          '</div></div>'+
-        '<div class="panel-card px-coach-card">'+cardHead('AI Kariyer Koçu','Aklına takılanı anında sor.',badge('Çevrimiçi','success'))+
-          '<p class="muted">Maaşlar, meslek detayları, yol haritası ve mülakat ipuçları — tek tıkla yanında.</p>'+
-          '<div class="px-prompt-grid"><button data-ask-coach="Yazılımcı maaşı ne kadar?">💰 Maaşlar</button><button data-ask-coach="Bana uygun meslekleri söyle">🎯 Öneriler</button><button data-ask-coach="Mülakata nasıl hazırlanırım?">🎤 Mülakat</button></div></div>'+
-      '</div>'+
-      '<div class="panel-card">'+cardHead('Sana özel meslekler','İlgi alanlarına göre seçilmiş örnek öneriler.','<a class="px-link" href="/dashboard/recommendations.html" data-nav="recommendations">Tümünü gör →</a>')+
-        '<div class="panel-grid">'+careers.slice(0,3).map(function(c,i){return careerCard(c,94-i*6);}).join('')+'</div></div>'+
-      '<div class="px-two-col" style="margin-top:18px">'+
-        '<div class="panel-card">'+cardHead('Son incelediklerin','Geçmişte göz attığın meslekler.')+'<div class="panel-grid">'+recent.map(function(c){return careerCard(c);}).join('')+'</div></div>'+
-        '<div class="panel-card">'+cardHead('Hareket akışın','Son aktiviteler.')+
-          '<div class="px-timeline"><div class="px-timeline-item"><span class="px-timeline-ic success">'+icon('check')+'</span><div><b>Kariyer testini tamamladın</b><small>Genel uyum %94</small></div><time>Bugün</time></div>'+
-          '<div class="px-timeline-item"><span class="px-timeline-ic accent">'+icon('eye')+'</span><div><b>Yazılım Mühendisliği incelendi</b><small>Meslek detayı</small></div><time>Dün</time></div>'+
-          '<div class="px-timeline-item"><span class="px-timeline-ic warning">'+icon('heart')+'</span><div><b>Yeni favori eklendi</b><small>Front-End Geliştirici</small></div><time>2 gün önce</time></div></div></div>'+
-      '</div>';
+  function ovStat(ic,label,value,tone){
+    return '<div class="ov-stat"><span class="ov-stat-ic '+(tone||'')+'">'+icon(ic)+'</span><div><b>'+h(value)+'</b><span>'+label+'</span></div></div>';
   }
-  function task(name,pct,link){
-    return '<a class="px-task" href="'+link+'"><span class="px-task-ic">'+icon(pct===100?'check-circle':'circle')+'</span>'+
-      '<span class="px-task-body"><b>'+name+'</b><span class="px-task-bar"><i style="width:'+pct+'%"></i></span></span><small>%'+pct+'</small></a>';
+  function ovTask(name,pct,link,ic){
+    return '<a class="ov-task" href="'+link+'"><span class="ov-task-ic'+(pct===100?' done':'')+'">'+icon(pct===100?'check':ic)+'</span>'+
+      '<span class="ov-task-body"><b>'+name+'</b><span class="ov-task-bar"><i style="width:'+pct+'%"></i></span></span>'+
+      '<small class="'+(pct===100?'ok':'')+'">'+(pct===100?'Tamamlandı':'%'+pct)+'</small>'+icon('chevron-right','width:15px;height:15px')+'</a>';
+  }
+  function renderIndex(){
+    var s=S?S.get():null, now=new Date(), hr=now.getHours();
+    var greet=hr<12?'Günaydın':hr<18?'İyi günler':'İyi akşamlar';
+    var first=(s&&s.name)?s.name.split(' ')[0]:'Üye';
+    var scores=[];
+    ['career','personality','interview'].forEach(function(k){
+      (((window.TestRetry&&TestRetry.attempts(k))||[])).forEach(function(a){if(typeof a.score==='number')scores.push(a.score);});
+    });
+    var score=scores.length?Math.round(scores.reduce(function(a,b){return a+b;},0)/scores.length):0;
+    var done=['career','personality','interview'].filter(function(k){return window.TestRetry&&TestRetry.attempts(k).length;}).length;
+    var certs=0;try{certs=JSON.parse(localStorage.getItem('akk_certificates_v1')||'[]').length;}catch(e){}
+    var date=now.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+
+    var hero='<section class="ov-hero"><span class="ov-grid"></span><span class="ov-orb"></span>'+
+      '<div class="ov-hero-main"><span class="ov-eyebrow">'+icon('sparkles')+' KARİYER MERKEZİ</span>'+
+      '<h2>'+greet+', <em>'+h(first)+'</em> <span class="ov-wave">👋</span></h2>'+
+      '<p>Kariyerinde bugün bir adım daha ileri git. İlerlemen, önerilerin ve araçların hazır.</p>'+
+      '<div class="ov-hero-actions"><a class="primary" href="/career-test">'+icon('arrow-right')+' Teste devam et</a>'+
+      '<a href="/dashboard/personality-test.html" data-nav="personality-test">'+icon('brain')+' Kişilik testi</a></div>'+
+      '<div class="ov-date">'+icon('clock')+' '+h(date)+'</div></div>'+
+      '<div class="ov-hero-side"><div class="ov-ring" style="--p:'+score+'"><div><b>'+(scores.length?score:'—')+'</b><small>/100</small></div></div>'+
+      '<span>Ortalama test skorun</span><i>'+done+' / 3 test tamamlandı</i></div></section>';
+
+    var stats='<div class="ov-stats">'+
+      ovStat('brain','Tamamlanan test',done+' / 3')+
+      ovStat('heart','Favori meslek',favs().length,'rose')+
+      ovStat('award','Sertifika',certs,'amber')+
+      ovStat('briefcase','Keşfedilecek meslek',careers.length,'violet')+'</div>';
+
+    var tasks='<div class="ov-card"><div class="ov-card-head"><div><span class="ov-kicker">GÜNLÜK HEDEF</span><h3>Bugünün odağı</h3><p>Küçük adımlar, büyük fark.</p></div>'+badge(done+' / 3','accent')+'</div>'+
+      '<div class="ov-tasks">'+
+      ovTask((window.TestRetry&&TestRetry.attempts('career').length)?'Kariyer testi tamamlandı':'Kariyer testine başla',(window.TestRetry&&TestRetry.attempts('career').length)?100:0,'/career-test','clipboard-check')+
+      ovTask((window.TestRetry&&TestRetry.attempts('personality').length)?'Kişilik testi tamamlandı':'Kişilik envanterini çöz',(window.TestRetry&&TestRetry.attempts('personality').length)?100:0,'/dashboard/personality-test.html','brain')+
+      ovTask((window.TestRetry&&TestRetry.attempts('interview').length)?'Mülakat pratiği tamamlandı':'Mülakat pratiğini yap',(window.TestRetry&&TestRetry.attempts('interview').length)?100:0,'/dashboard/interview-sim.html','mic')+
+      '</div></div>';
+
+    var coach='<div class="ov-card ov-coach"><div class="ov-card-head"><div><span class="ov-kicker">YAPAY ZEKÂ</span><h3>AI Kariyer Koçu</h3><p>Aklına takılanı anında sor.</p></div>'+badge('Çevrimiçi','success')+'</div>'+
+      '<p class="ov-muted">Maaşlar, meslek detayları, yol haritası ve mülakat ipuçları — tek tıkla yanında.</p>'+
+      '<div class="ov-prompts"><button data-ask-coach="Yazılımcı maaşı ne kadar?">'+icon('wallet')+' Maaşlar</button>'+
+      '<button data-ask-coach="Bana uygun meslekleri söyle">'+icon('target')+' Öneriler</button>'+
+      '<button data-ask-coach="Mülakata nasıl hazırlanırım?">'+icon('mic')+' Mülakat</button></div></div>';
+
+    var recs='<div class="ov-card"><div class="ov-card-head"><div><span class="ov-kicker">SANA ÖZEL</span><h3>Meslek önerileri</h3><p>Profiline göre seçilmiş meslekler.</p></div>'+
+      '<a class="ov-link" href="/dashboard/recommendations.html" data-nav="recommendations">Tümünü gör →</a></div>'+
+      '<div class="rc-grid">'+careers.slice(0,3).map(function(c,i){return recCard(c,96-i*4);}).join('')+'</div></div>';
+
+    var acts=[['check-circle','Kariyer testini tamamladın','Genel uyum '+score,'Bugün','success'],
+      ['eye','Meslek detayı incelendi',careers[0]?careers[0].name:'Yazılım Mühendisliği','Dün','accent'],
+      ['heart','Yeni favori eklendi',favs().length+' meslek favorilerinde','2 gün önce','rose']];
+    var feed='<div class="ov-card"><div class="ov-card-head"><div><span class="ov-kicker">HAREKET AKIŞIN</span><h3>Son aktiviteler</h3><p>Yolculuğundaki son adımlar.</p></div>'+
+      '<a class="ov-link" href="/dashboard/activities.html" data-nav="activities">Tümünü gör →</a></div><div class="ov-feed">'+
+      acts.map(function(a){return '<div class="ov-feed-item"><span class="ov-feed-ic '+a[4]+'">'+icon(a[0])+'</span><span><b>'+a[1]+'</b><small>'+a[2]+'</small></span><time>'+a[3]+'</time></div>';}).join('')+'</div></div>';
+
+    var tools='<div class="ov-card"><div class="ov-card-head"><div><span class="ov-kicker">HIZLI ERİŞİM</span><h3>Araçların</h3><p>En çok kullandığın alanlar.</p></div></div>'+
+      '<div class="ov-tools"><a href="/dashboard/cv-builder.html" data-nav="cv-builder">'+icon('file-text')+'<span>CV Oluşturucu</span>'+icon('chevron-right','width:15px;height:15px')+'</a>'+
+      '<a href="/dashboard/career-roadmap.html" data-nav="roadmap">'+icon('map')+'<span>Kariyer Yol Haritam</span>'+icon('chevron-right','width:15px;height:15px')+'</a>'+
+      '<a href="/dashboard/skill-gap.html" data-nav="skill-gap">'+icon('target')+'<span>Beceri Analizim</span>'+icon('chevron-right','width:15px;height:15px')+'</a>'+
+      '<a href="/dashboard/exams.html" data-nav="exams">'+icon('clipboard-list')+'<span>Sınav Merkezi</span>'+icon('chevron-right','width:15px;height:15px')+'</a></div></div>';
+
+    var cta='<div class="ov-cta"><span class="ov-cta-ic">'+icon('map')+'</span><div><h3>Kariyer yol haritanı oluştur</h3><p>Hedefine giden adımları bugün planla.</p></div>'+
+      '<a class="primary" href="/dashboard/career-roadmap.html" data-nav="roadmap">Yol haritasını aç →</a></div>';
+
+    return hero+stats+'<div class="ov-two">'+tasks+coach+'</div>'+recs+'<div class="ov-two">'+feed+tools+'</div>'+cta;
   }
 
   /* ---------------- Testler ---------------- */
