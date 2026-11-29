@@ -218,6 +218,7 @@
     var saved=null;
     try{saved=JSON.parse(localStorage.getItem('akk_test_result')||'null');}catch(e){}
     var DIM_LABEL={T:'Teknoloji İlgisi',A:'Analitik Düşünme',S:'İletişim Becerisi',Y:'Yaratıcılık'};
+    var DIM_ICON={T:'cpu',A:'brain',S:'messages-square',Y:'lightbulb'};
     var bars=saved?Object.keys(saved.scores||{}).map(function(k){return [DIM_LABEL[k]||k,saved.scores[k]];}):
       [['Teknoloji İlgisi',92],['Analitik Düşünme',88],['İletişim Becerisi',71],['Yaratıcılık',63]];
     var avg=saved?saved.average:81;
@@ -225,27 +226,58 @@
     if(!topCareers.length)topCareers=careers.slice(0,3);
     var top=(saved&&saved.top)||['Teknoloji İlgisi','Analitik Düşünme'];
     var date=saved?new Date(saved.date).toLocaleDateString('tr-TR'):'—';
-    var head=saved
-      ? cardHead('Yetenek haritan','12 soruluk kariyer testi sonucun · '+date,badge('Gerçek sonuç','success'))
-      : cardHead('Yetenek haritan','Henüz test çözmedin. Aşağıdaki örnek analizi inceleyebilirsin.',badge('Örnek','warning'));
-    var extra=saved?'<div class="panel-actions" style="margin-top:16px"><a class="primary" href="/career-test">Testi tekrar çöz</a></div>':
-      '<div class="panel-actions" style="margin-top:16px"><a class="primary" href="/career-test">Kariyer testini çöz</a></div>';
-    return '<div class="px-two-col">'+
-      '<div class="panel-card">'+head+
-        '<div class="px-radar">'+bars.map(function(b){return '<div class="px-radar-row"><span>'+h(b[0])+'</span><div class="px-radar-track"><i style="width:'+b[1]+'%"></i></div><b>%'+b[1]+'</b></div>';}).join('')+'</div>'+extra+'</div>'+
-      '<div class="panel-card px-score-card">'+cardHead('Genel uyum','En güçlü eşleşmen.')+
-        '<div class="px-donut" style="--pct:'+avg+'"><div><b>'+avg+'</b><span>/100</span></div></div>'+
-        '<h3>'+h(top[0])+'</h3><p class="muted">'+top.map(function(t){return h(t);}).join(' · ')+'</p>'+
-        '<div class="panel-actions"><a class="primary" href="/dashboard/recommendations.html" data-nav="recommendations">Tüm sonuçlar</a></div></div>'+
-      '</div>'+
-      '<div class="px-two-col" style="margin-top:18px">'+
-        '<div class="panel-card">'+cardHead('Güçlü yönlerin','Öne çıkan özellikler.')+'<div class="px-tag-cloud">'+top.map(function(t){return '<span>'+icon('check')+h(t)+'</span>';}).join('')+'</div></div>'+
-        '<div class="panel-card">'+cardHead('Sana önerilen meslekler','Test sonucuna göre.')+'<div class="panel-grid" style="margin-top:10px">'+topCareers.slice(0,3).map(function(c){return careerCard(c);}).join('')+'</div></div>'+
-      '</div>'+
-      '<div class="panel-card" style="margin-top:18px">'+cardHead('Sonuç detayları','Boyut bazında açıklamalar.')+
-        '<div class="px-detail-grid">'+bars.map(function(b){
-          return '<div class="px-detail"><div class="px-detail-top"><b>'+h(b[0])+'</b><span>%'+b[1]+'</span></div><div class="px-task-bar"><i style="width:'+b[1]+'%"></i></div><p>'+(b[1]>=70?'Bu boyutta güçlü bir potansiyelin var.':b[1]>=45?'Bu alanda gelişime açık yönlerin var.':'Bu boyutu geliştirmek için pratik yapabilirsin.')+'</p></div>';
-        }).join('')+'</div></div>';
+    var history=[];
+    ['career','personality','interview'].forEach(function(k){
+      (((window.TestRetry&&TestRetry.attempts(k))||[])).forEach(function(a){
+        history.push({label:{career:'Kariyer Testi',personality:'Kişilik Testi',interview:'Mülakat Simülatörü'}[k],
+          score:a.score||a.average||0,date:a.date||'',mode:a.mode||''});
+      });
+    });
+
+    var hero='<section class="rs-hero"><span class="rs-grid"></span><span class="rs-orb"></span><div class="rs-hero-main">'+
+      '<span class="rs-eyebrow">'+icon('file-bar-chart')+' TEST SONUÇLARIN</span>'+
+      '<h2>'+(saved?'Yetenek haritan <em>hazır</em>':'Sonuçların burada <em>görünecek</em>')+'</h2>'+
+      '<p>'+(saved?'12 soruluk kariyer testi sonucun · '+h(date):'Henüz test çözmedin. Aşağıdaki örnek analizi inceleyebilirsin.')+'</p>'+
+      '<div class="rs-hero-actions"><a class="primary" href="/career-test">'+icon('arrow-right')+' '+(saved?'Testi tekrar çöz':'Kariyer testini çöz')+'</a>'+
+      '<a href="/dashboard/tests.html" data-nav="tests">'+icon('clipboard-check')+' Tüm testler</a></div></div>'+
+      '<div class="rs-hero-side"><div class="rs-ring" style="--p:'+avg+'"><div><b>'+avg+'</b><small>/100</small></div></div>'+
+      '<span>Genel uyum skorun</span><i>'+h(top[0]||'')+'</i></div></section>';
+
+    var stats='<div class="rs-stats">'+
+      '<div class="rs-stat"><span class="rs-stat-ic teal">'+icon('target')+'</span><div><b>%'+avg+'</b><span>Genel uyum</span></div></div>'+
+      '<div class="rs-stat"><span class="rs-stat-ic violet">'+icon('sparkles')+'</span><div><b>'+h(top[0]||'—')+'</b><span>En güçlü boyut</span></div></div>'+
+      '<div class="rs-stat"><span class="rs-stat-ic amber">'+icon('clipboard-check')+'</span><div><b>'+history.length+'</b><span>Toplam deneme</span></div></div>'+
+      '<div class="rs-stat"><span class="rs-stat-ic rose">'+icon('calendar')+'</span><div><b>'+h(date)+'</b><span>Son test tarihi</span></div></div></div>';
+
+    var dimDesc=function(v){return v>=80?'Bu boyutta çok güçlü bir potansiyelin var; hedef mesleğinde avantaj sağlar.':v>=60?'Bu boyutta sağlam bir temelin var. Biraz daha pratikle güçlenebilir.':v>=40?'Bu alanda gelişime açık yönlerin var; küçük egzersizlerle ilerleyebilirsin.':'Bu boyutu geliştirmek için düzenli pratik yapmanı öneririz.';};
+    var dims='<div class="rs-card"><div class="rs-card-head"><div><span class="rs-kicker">YETENEK ANALİZİ</span><h3>Boyut bazında sonuçlar</h3><p>Her boyuttaki gücünü ve gelişim alanını gör.</p></div>'+badge(saved?'Gerçek sonuç':'Örnek analiz',saved?'success':'warning')+'</div>'+
+      '<div class="rs-dims">'+bars.map(function(b,i){
+        var tone=b[1]>=80?'high':b[1]>=60?'mid':'low';
+        return '<div class="rs-dim '+tone+'"><span class="rs-dim-ic">'+icon(DIM_ICON[Object.keys(DIM_LABEL)[i]]||'activity')+'</span>'+
+          '<div class="rs-dim-body"><div class="rs-dim-top"><b>'+h(b[0])+'</b><span>%'+b[1]+'</span></div>'+
+          '<div class="rs-dim-bar"><i style="width:'+b[1]+'%"></i></div><p>'+dimDesc(b[1])+'</p></div></div>';
+      }).join('')+'</div></div>';
+
+    var strong=bars.filter(function(b){return b[1]>=70;}),grow=bars.filter(function(b){return b[1]<70;});
+    var split='<div class="rs-two">'+
+      '<div class="rs-card rs-split-card"><div class="rs-card-head"><div><span class="rs-kicker">ÖNE ÇIKANLAR</span><h3>Güçlü yönlerin</h3></div><span class="rs-split-ic ok">'+icon('trending-up')+'</span></div>'+
+      '<div class="rs-tags">'+(strong.length?strong.map(function(b){return '<span>'+icon('check')+' '+h(b[0])+' <b>%'+b[1]+'</b></span>';}).join(''):'<p class="rs-empty">Bu kategoride henüz güçlü boyut yok.</p>')+'</div>'+
+      '<p class="rs-hint">Bu yönlerini CV ve mülakatlarda öne çıkarabilirsin.</p></div>'+
+      '<div class="rs-card rs-split-card"><div class="rs-card-head"><div><span class="rs-kicker">GELİŞİM ALANI</span><h3>Üzerine çalışabileceklerin</h3></div><span class="rs-split-ic warn">'+icon('trending-down')+'</span></div>'+
+      '<div class="rs-tags">'+(grow.length?grow.map(function(b){return '<span>'+icon('target')+' '+h(b[0])+' <b>%'+b[1]+'</b></span>';}).join(''):'<p class="rs-empty">Geliştirilmesi gereken boyut görünmüyor.</p>')+'</div>'+
+      '<p class="rs-hint">Kısa projeler ve pratik testlerle bu alanları güçlendirebilirsin.</p></div></div>';
+
+    var careersHtml='<div class="rs-card"><div class="rs-card-head"><div><span class="rs-kicker">EŞLEŞME</span><h3>Sana önerilen meslekler</h3><p>Test sonucuna göre en uygun meslekler.</p></div>'+
+      '<a class="rs-link" href="/dashboard/recommendations.html" data-nav="recommendations">Tümünü gör →</a></div>'+
+      '<div class="rc-grid">'+topCareers.slice(0,3).map(function(c,i){return recCard(c,96-i*6);}).join('')+'</div></div>';
+
+    var hist='<div class="rs-card"><div class="rs-card-head"><div><span class="rs-kicker">GEÇMİŞ</span><h3>Test denemelerin</h3><p>Yaptığın testlerin geçmişi.</p></div>'+
+      (history.length>=2?'<button type="button" class="rs-compare" data-cmp="career">'+icon('git-compare-arrows')+' Karşılaştır</button>':'')+'</div>'+
+      (history.length?'<div class="rs-history">'+history.slice().reverse().slice(0,6).map(function(a){
+        return '<div class="rs-history-item"><span class="rs-hist-ic">'+icon('clipboard-check')+'</span><span><b>'+h(a.label)+'</b><small>'+h(a.date)+(a.mode==='different'?' · Farklı sorular':a.mode==='same'?' · Aynı test':'')+'</small></span><b class="rs-hist-score">%'+a.score+'</b></div>';
+      }).join('')+'</div>':'<div class="rs-no-history">'+icon('clock')+'<b>Henüz test denemesi yok</b><p>Bir test çözdüğünde denemelerin burada listelenir.</p></div>')+'</div>';
+
+    return hero+stats+dims+split+'<div class="rs-two rs-two-wide">'+careersHtml+hist+'</div>';
   }
 
   /* ---------------- Öneriler ---------------- */
