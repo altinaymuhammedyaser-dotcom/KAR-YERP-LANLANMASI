@@ -1361,3 +1361,31 @@ img { max-width: 100%; height: auto; display: block; }
 .ak-logout-yes{border:0;background:linear-gradient(135deg,#E05A4E,#B83E34);color:#fff;box-shadow:0 12px 26px -12px rgba(224,90,78,.9)}
 .ak-logout-yes:hover{transform:translateY(-2px)}
 [data-theme="dark"] .ak-logout-box{border-color:#2A3D57}
+
+/* Google ile üyelik */
+.ak-google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:1px solid var(--c-border-dark);border-radius:13px;padding:13px 16px;background:var(--c-bg-card,#fff);color:var(--c-text);font-family:inherit;font-size:.9rem;font-weight:750;cursor:pointer;transition:.22s;box-shadow:0 6px 18px -12px rgba(12,30,53,.5)}
+.ak-google-btn:hover{border-color:#4285F4;box-shadow:0 12px 28px -14px rgba(66,133,244,.6);transform:translateY(-2px)}
+.ak-google-g{width:24px;height:24px;display:grid;place-items:center;flex:0 0 24px}
+.ak-google-g svg{width:22px;height:22px;display:block}
+.ak-google-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--c-muted);font-size:.76rem}
+.ak-google-divider:before,.ak-google-divider:after{content:"";flex:1;height:1px;background:var(--c-border)}
+.ak-google-overlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,15,28,.76);backdrop-filter:blur(6px);animation:akFade .2s ease}
+.ak-google-box{position:relative;width:100%;max-width:430px;border:1px solid var(--c-border);border-radius:22px;padding:30px;text-align:center;background:var(--c-bg-card,#fff);box-shadow:0 34px 90px -30px rgba(0,0,0,.75);animation:akPop .24s ease}
+.ak-google-close{position:absolute;top:14px;right:16px;border:0;background:var(--c-bg);color:var(--c-muted);border-radius:9px;width:30px;height:30px;cursor:pointer;font-size:.85rem}
+.ak-google-logo{width:60px;height:60px;margin:0 auto 14px;border-radius:18px;background:#fff;box-shadow:0 10px 26px -14px rgba(0,0,0,.4);display:grid;place-items:center}
+.ak-google-logo svg{width:36px;height:36px}
+.ak-google-box h3{margin:0 0 7px;color:var(--c-primary);font-size:1.12rem}
+.ak-google-box>p{margin:0 0 18px;color:var(--c-muted);font-size:.8rem;line-height:1.6}
+.ak-google-form{text-align:left}
+.ak-google-form label{display:block;font-size:.76rem;font-weight:700;color:var(--c-text);margin-bottom:7px}
+.ak-google-form input{width:100%;border:1px solid var(--c-border-dark);border-radius:12px;padding:12px 13px;background:var(--c-bg);color:var(--c-text);font-family:inherit;font-size:.88rem}
+.ak-google-form input:focus{outline:none;border-color:#4285F4;box-shadow:0 0 0 3px rgba(66,133,244,.16)}
+.ak-google-error{margin-top:8px;color:#E05A4E;font-size:.72rem}
+.ak-google-primary{width:100%;margin-top:12px;border:0;border-radius:12px;padding:12px;background:#4285F4;color:#fff;font-family:inherit;font-size:.85rem;font-weight:800;cursor:pointer;transition:.2s}
+.ak-google-primary:hover{background:#357AE8;transform:translateY(-2px)}
+.ak-google-sep{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:var(--c-muted);font-size:.72rem}
+.ak-google-sep:before,.ak-google-sep:after{content:"";flex:1;height:1px;background:var(--c-border)}
+.ak-google-create{display:block;border:1px solid var(--c-border);border-radius:12px;padding:11px;color:var(--c-accent-dark);font-size:.78rem;font-weight:750;text-decoration:none}
+.ak-google-create:hover{border-color:var(--c-accent);background:var(--c-accent-soft)}
+.ak-google-note{margin:14px 0 0!important;font-size:.68rem!important;line-height:1.5!important;opacity:.75}
+[data-theme="dark"] .ak-google-box,[data-theme="dark"] .ak-google-btn{border-color:#2A3D57}

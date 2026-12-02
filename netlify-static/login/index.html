@@ -169,6 +169,12 @@
       <h1>Giriş Yap</h1>
       <p class="ac-sub">Hesabına giriş yaparak kariyer yolculuğuna devam et.</p>
 
+      <button type="button" class="ak-google-btn" data-google-auth>
+        <span class="ak-google-g"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.1 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.9 24.6c0-1.6-.1-2.8-.4-4H24v8.6h12.8c-.5 3-2.1 5.6-4.6 7.3l7.3 5.7c4.3-4 7.4-9.8 7.4-17.6z"/><path fill="#FBBC05" d="M10.4 28.7A14.4 14.4 0 0 1 9.7 24c0-1.6.3-3.2.7-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.3-5.6l-7.3-5.7c-2 1.4-4.7 2.2-8 2.2-6.4 0-11.7-3.6-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span>
+        <span>Google ile giriş yap</span>
+      </button>
+      <div class="ak-google-divider"><span>veya e-posta ile devam et</span></div>
+
                   
       <form method="post" action="/login.html" class="auth-form" data-guard>
         <input type="hidden" name="_token" value="b41525ce34b2332e3fe5ef396c49775a950d2534a6e0643340d27e4d5cfd0dce">
@@ -440,6 +446,7 @@ window.AK.careerTpl = 'meslek/{slug}';
 window.AK.urls = {test:'career-test',personality:'dashboard/personality-test.html',interview:'dashboard/interview-sim.html',cv:'dashboard/cv-builder.html',results:'dashboard/results.html',profile:'dashboard/profile.html'};
 </script>
 <script src="/assets/js/netlify-app.js"></script>
+<script src="/assets/js/member-data.js"></script>
 <script src="/assets/js/career-coach.js"></script>
 </body>
 </html>

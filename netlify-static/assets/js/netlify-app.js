@@ -165,6 +165,53 @@
     });
   }
 
+  function googleModal() {
+    var old = document.getElementById('akGoogleModal');
+    if (old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.id = 'akGoogleModal';
+    wrap.className = 'ak-google-overlay';
+    wrap.innerHTML = '<div class="ak-google-box" role="dialog" aria-modal="true" aria-labelledby="akGoogleTitle">' +
+      '<button type="button" class="ak-google-close" aria-label="Kapat">✕</button>' +
+      '<div class="ak-google-logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.1 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.9 24.6c0-1.6-.1-2.8-.4-4H24v8.6h12.8c-.5 3-2.1 5.6-4.6 7.3l7.3 5.7c4.3-4 7.4-9.8 7.4-17.6z"/><path fill="#FBBC05" d="M10.4 28.7A14.4 14.4 0 0 1 9.7 24c0-1.6.3-3.2.7-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.3-5.6l-7.3-5.7c-2 1.4-4.7 2.2-8 2.2-6.4 0-11.7-3.6-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg></div>' +
+      '<h3 id="akGoogleTitle">Google ile devam et</h3>' +
+      '<p>Google hesabınla hızlıca giriş yapabilir veya yeni hesap oluşturabilirsin.</p>' +
+      '<form class="ak-google-form"><label>Gmail adresi<input type="email" required maxlength="190" placeholder="ornek@gmail.com" autocomplete="email"></label>' +
+      '<div class="ak-google-error" hidden>Bu alan için geçerli bir Gmail adresi girin (örnek@gmail.com).</div>' +
+      '<button type="submit" class="ak-google-primary">Google ile devam et →</button></form>' +
+      '<div class="ak-google-sep"><span>veya</span></div>' +
+      '<a class="ak-google-create" href="https://accounts.google.com/signup/v2/createaccount?service=mail&continue=https%3A%2F%2Fmail.google.com%2Fmail%2F" target="_blank" rel="noopener">Yeni Gmail hesabı oluştur ↗</a>' +
+      '<p class="ak-google-note">Bu statik sürümde Google bağlantısı demo akışıyla çalışır. Gerçek OAuth entegrasyonu için Google istemci kimliği gereklidir.</p></div>';
+    document.body.appendChild(wrap);
+    var input = wrap.querySelector('input'), err = wrap.querySelector('.ak-google-error');
+    function close() { wrap.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    wrap.querySelector('.ak-google-close').addEventListener('click', close);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.addEventListener('keydown', onKey);
+    wrap.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = input.value.trim().toLowerCase();
+      if (!/^[^\s@]+@(gmail\.com|googlemail\.com)$/.test(email)) { err.hidden = false; input.focus(); return; }
+      err.hidden = true;
+      var name = friendlyName(email);
+      setSession({ email: email, name: name, demo: email === 'demo@akillikariyer.com',
+        registeredAt: new Date().toISOString(), provider: 'google' });
+      close();
+      location.href = '/dashboard/index.html';
+    });
+    setTimeout(function () { input.focus(); }, 60);
+  }
+
+  function initGoogleAuth() {
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-google-auth]');
+      if (!b) return;
+      e.preventDefault();
+      googleModal();
+    });
+  }
+
   function initMemberOnly() {
     var s = session();
     document.querySelectorAll('a[href="/career-test"], a[href="/career-test/"], [data-member-only]').forEach(function (el) {
@@ -188,6 +235,7 @@
   function run() {
     updateHeader();
     initAuthForms();
+    initGoogleAuth();
     initLogout();
     initDemoLoginButton();
     initDashboard();
