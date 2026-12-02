@@ -208,7 +208,8 @@
       var b = e.target && e.target.closest && e.target.closest('[data-google-auth]');
       if (!b) return;
       e.preventDefault();
-      googleModal();
+      if (window.AKGoogleAuth && window.AKGoogleAuth.configured()) window.AKGoogleAuth.signIn();
+      else googleModal();
     });
   }
 
@@ -246,4 +247,5 @@
 
   window.AKSession = { get: session, set: setSession, clear: clearSession, name: friendlyName };
   window.AKConfirmLogout = confirmLogout;
+  window.AKGoogleDemo = googleModal;
 })();
