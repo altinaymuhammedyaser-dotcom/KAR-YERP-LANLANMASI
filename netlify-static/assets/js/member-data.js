@@ -38,6 +38,12 @@
     var me = identity().email;
     return me ? raw().filter(function (x) { return x.email === me; })[0] || null : null;
   }
+  /** Yalnızca hesap değiştirme için kimlik listesi (CV/test verisi içermez). */
+  function identities() {
+    return raw().map(function (m) {
+      return { email: m.email, name: m.name, demo: !!m.demo, provider: m.provider || '', registeredAt: m.registeredAt || '' };
+    });
+  }
   function seed() {
     var d = new Date().toLocaleString('tr-TR');
     var list = [
@@ -68,7 +74,7 @@
   /** Gerçek üye kaydı/girişi olduğunda üye listesine ekler. */
   function ensure(email, name, meta) {
     if (!email) return null;
-    var list = get(), m = list.filter(function (x) { return x.email === email; })[0];
+    var list = raw(), m = list.filter(function (x) { return x.email === email; })[0];
     if (!m) {
       m = { id: 'u' + Date.now(), name: name || friendly(email), email: email,
             demo: email.toLowerCase() === 'demo@akillikariyer.com',
@@ -156,5 +162,5 @@
     if (idx >= 0) list[idx] = m; else list.push(m);
     set(list);
   }
-  window.MemberData = { get: get, all: all, current: current, isDemo: isDemo, ensure: ensure, currentCV: currentCV, saveCV: saveCV, saveProfile: saveProfile, addTest: addTest, seed: seed, esc: esc };
+  window.MemberData = { get: get, all: all, current: current, identities: identities, isDemo: isDemo, ensure: ensure, currentCV: currentCV, saveCV: saveCV, saveProfile: saveProfile, addTest: addTest, seed: seed, esc: esc };
 })();

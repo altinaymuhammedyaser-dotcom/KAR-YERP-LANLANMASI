@@ -566,13 +566,25 @@
   /* ---------------- Profil ---------------- */
   function renderProfile(){
     var s=S?S.get():null;
-    return '<section class="px-profile-hero"><div class="px-profile-avatar" data-user-initials>AK</div><div><span class="dash-eyebrow">ÜYE PROFİLİ</span><h2 data-user-name>Üye</h2><p data-user-email>eposta</p></div>'+
-      '<div class="px-profile-score"><b>%82</b><span>Profil tamamlılığı</span></div></section>'+
+    var cv=(window.MemberData&&MemberData.currentCV())||{};
+    var v=function(k,d){return h(cv[k]||d||'');};
+    var accounts=(window.MemberData?MemberData.identities():[]);
+    var email=(s&&s.email)||'';
+    var switcher='<div class="panel-card px-account-switch" style="margin-bottom:18px">'+cardHead('Hesaplarım','Bu tarayıcıda kayıtlı hesaplar arasında geçiş yap.',badge(accounts.length+' hesap','accent'))+
+      '<div class="as-list">'+accounts.map(function(a){
+        var me=a.email===email;
+        return '<div class="as-item'+(me?' me':'')+'"><span class="as-av">'+h((a.name||a.email||'?').slice(0,1).toLocaleUpperCase('tr-TR'))+'</span>'+
+          '<div class="as-body"><b>'+h(a.name||a.email)+'</b><small>'+h(a.email)+(a.provider==='google'?' · Google':a.demo?' · Demo':'')+'</small></div>'+
+          (me?badge('Aktif hesap','success'):'<button type="button" class="as-btn" data-switch-account="'+h(a.email)+'">Bu hesaba geç →</button>')+'</div>';
+      }).join('')+'</div></div>';
+    var ini=((s&&s.name)||'AK').split(' ').map(function(x){return x[0];}).slice(0,2).join('').toLocaleUpperCase('tr-TR');
+    return '<section class="px-profile-hero"><div class="px-profile-avatar" data-user-initials>'+h(ini)+'</div><div><span class="dash-eyebrow">ÜYE PROFİLİ</span><h2 data-user-name>'+h((s&&s.name)||'Üye')+'</h2><p data-user-email>'+h(email||'eposta')+'</p></div>'+
+      '<div class="px-profile-score"><b>%82</b><span>Profil tamamlılığı</span></div></section>'+switcher+
       '<div class="px-two-col"><div class="panel-card">'+cardHead('Kişisel bilgiler','Profilini güncelle.')+
-      '<form class="panel-form" id="profileForm"><div class="px-form-row"><label>Ad Soyad<input name="name" value="'+h(s&&s.name)+'"></label><label>E-posta<input name="email" value="'+h(s&&s.email)+'" readonly></label></div>'+
-      '<div class="px-form-row"><label>Telefon<input name="phone" placeholder="+90 5xx xxx xx xx"></label><label>Şehir<input name="city" placeholder="İstanbul"></label></div>'+
-      '<label>İlgi alanı<input name="interest" placeholder="Örn: Teknoloji, tasarım, spor"></label>'+
-      '<label>Kısa biyografi<textarea name="bio" rows="3" placeholder="Kendini tanıt"></textarea></label>'+
+      '<form class="panel-form" id="profileForm"><div class="px-form-row"><label>Ad Soyad<input name="name" value="'+h((s&&s.name)||cv.name||'')+'"></label><label>E-posta<input name="email" value="'+h(email)+'" readonly></label></div>'+
+      '<div class="px-form-row"><label>Telefon<input name="phone" value="'+v('phone')+'" placeholder="+90 5xx xxx xx xx"></label><label>Şehir<input name="city" value="'+v('city')+'" placeholder="İstanbul"></label></div>'+
+      '<label>İlgi alanı<input name="interest" value="'+v('interest')+'" placeholder="Örn: Teknoloji, tasarım, spor"></label>'+
+      '<label>Kısa biyografi<textarea name="bio" rows="3" placeholder="Kendini tanıt">'+v('bio')+'</textarea></label>'+
       '<div class="panel-actions"><button class="primary" type="submit">Değişiklikleri kaydet</button></div></form><div id="profileMsg" class="px-success-msg"></div></div>'+
       '<div><div class="panel-card">'+cardHead('Kariyer özeti','Profilindeki veriler.')+
         '<div class="px-mini-stats"><div><b>12</b><span>test sorusu</span></div><div><b>'+favs().length+'</b><span>favori</span></div><div><b>94</b><span>uyum skoru</span></div></div></div>'+
@@ -1143,6 +1155,20 @@
       });
     }
     var pr=document.getElementById('cvPrint');if(pr)pr.addEventListener('click',function(){window.print();});
+    document.querySelectorAll('[data-switch-account]').forEach(function(b){b.addEventListener('click',function(){
+      var email=b.getAttribute('data-switch-account');
+      var acc=(window.MemberData?MemberData.identities():[]).filter(function(x){return x.email===email;})[0];
+      if(!acc||!S)return;
+      var old=S.get()||{};
+      S.set({email:acc.email,name:acc.name||old.name||acc.email.split('@')[0],demo:!!acc.demo,
+        provider:acc.provider||old.provider||'',registeredAt:acc.registeredAt||old.registeredAt||new Date().toISOString()});
+      document.querySelectorAll('[data-user-name]').forEach(function(n){if(n.tagName!=='INPUT')n.textContent=acc.name||acc.email;});
+      document.querySelectorAll('[data-user-email]').forEach(function(n){n.textContent=acc.email;});
+      var ini=(acc.name||acc.email||'AK').split(' ').map(function(x){return x[0];}).slice(0,2).join('').toLocaleUpperCase('tr-TR');
+      document.querySelectorAll('[data-user-initials]').forEach(function(n){n.textContent=ini;});
+      render();
+      window.AK && window.AK.toast && window.AK.toast(acc.name||acc.email+' hesabına geçildi.','success');
+    });});
     var pf=document.getElementById('profileForm');if(pf)pf.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(pf),s=S.get()||{};
       s.name=d.get('name')||s.name;S.set(s);
       if(window.MemberData)MemberData.saveProfile({name:d.get('name')||'',phone:d.get('phone')||'',city:d.get('city')||'',interest:d.get('interest')||'',bio:d.get('bio')||''});

@@ -1349,6 +1349,21 @@ details.px-attempt[open] summary:after{transform:rotate(180deg)}
 .panel-side-logout button{display:flex;align-items:center;gap:10px;width:100%;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 13px;background:rgba(224,90,78,.12);color:#FFD5D0;font-family:inherit;font-size:.78rem;font-weight:750;cursor:pointer;transition:.2s}
 .panel-side-logout button:hover{background:rgba(224,90,78,.24);border-color:rgba(224,90,78,.55);color:#fff;transform:translateX(2px)}
 .panel-side-logout button svg{width:17px;height:17px;flex:0 0 17px}
+/* Panel marka yazısı */
+.panel-brand,.panel-brand>span:last-child{color:#fff!important}
+.panel-brand small{color:#5FE3D8!important}
+/* ---------------- Hesap değiştirme ---------------- */
+.as-list{display:flex;flex-direction:column;gap:9px}
+.as-item{display:flex;align-items:center;gap:11px;padding:12px 13px;border:1px solid var(--c-border);border-radius:14px;background:var(--c-bg);transition:.2s}
+.as-item:hover{border-color:var(--c-accent);transform:translateX(3px)}
+.as-item.me{border:2px solid var(--c-accent);background:linear-gradient(100deg,var(--c-accent-soft),var(--c-bg-card,#fff) 65%)}
+.as-av{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#142B4A,#16B8B0);color:#fff;font-weight:850;font-size:.85rem}
+.as-body{flex:1;min-width:0}
+.as-body b{display:block;color:var(--c-primary);font-size:.82rem}
+.as-body small{display:block;color:var(--c-muted);font-size:.7rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-btn{border:1px solid var(--c-accent);border-radius:10px;padding:8px 11px;background:var(--c-accent-soft);color:var(--c-accent-dark);font-family:inherit;font-size:.71rem;font-weight:800;cursor:pointer;white-space:nowrap;transition:.2s}
+.as-btn:hover{transform:translateY(-2px);box-shadow:var(--px-shadow)}
+[data-theme="dark"] .as-item{border-color:#2A3D57}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
