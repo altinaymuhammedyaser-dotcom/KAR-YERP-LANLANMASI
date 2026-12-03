@@ -82,13 +82,21 @@
       var last = (form.querySelector('input[name="last_name"]') || {}).value || '';
       if (!/^\S+@\S+\.\S+$/.test(email)) { alert('Geçerli bir e-posta adresi girin.'); return; }
       if (!pw || pw.length < 6) { alert('Şifre en az 6 karakter olmalı.'); return; }
-      setSession({
-        email: email,
-        name: (first + ' ' + last).trim() || (nameInput && nameInput.value ? nameInput.value : friendlyName(email)),
-        registeredAt: new Date().toISOString(),
-        demo: email.toLowerCase() === 'demo@akillikariyer.com'
-      });
-      location.href = '/dashboard/index.html';
+      function proceed() {
+        setSession({
+          email: email,
+          name: (first + ' ' + last).trim() || (nameInput && nameInput.value ? nameInput.value : friendlyName(email)),
+          registeredAt: new Date().toISOString(),
+          demo: email.toLowerCase() === 'demo@akillikariyer.com'
+        });
+        location.href = '/dashboard/index.html';
+      }
+      if (window.TurnstileGuard) {
+        TurnstileGuard.verify('auth').then(function (ok) {
+          if (!ok) { alert('Cloudflare bot doğrulaması başarısız. Lütfen tekrar deneyin.'); return; }
+          proceed();
+        });
+      } else proceed();
     });
   }
 

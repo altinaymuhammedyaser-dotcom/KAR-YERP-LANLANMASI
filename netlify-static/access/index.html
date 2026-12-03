@@ -45,6 +45,7 @@ body.gate-page{margin:0;min-height:100vh;font-family:'Plus Jakarta Sans',Arial,s
     <form class="gate-form" id="gateForm">
       <label for="gateEmail">E-posta adresi</label>
       <input id="gateEmail" type="email" required placeholder="ornek@gmail.com" autocomplete="email">
+      <div class="cf-turnstile" data-form="gate" style="margin:10px 0 2px"></div>
       <button class="gate-btn" type="submit">Devam et →</button>
     </form>
     <div class="gate-error" id="gateError" hidden></div>
@@ -58,6 +59,7 @@ body.gate-page{margin:0;min-height:100vh;font-family:'Plus Jakarta Sans',Arial,s
   </div>
 </div>
 <script src="/assets/js/google-config.js"></script>
+<script src="/assets/js/turnstile.js"></script>
 <script src="/assets/js/netlify-app.js"></script>
 <script src="/assets/js/member-data.js"></script>
 <script>
@@ -71,8 +73,16 @@ body.gate-page{margin:0;min-height:100vh;font-family:'Plus Jakarta Sans',Arial,s
     var acc=accounts.filter(function(a){return a.email===email;})[0];
     if(!acc){e.hidden=false;e.innerHTML='Bu cihazda bu e-posta ile kayıtlı hesap yok. <a href="/register" style="font-weight:800">Yeni hesap oluştur</a> veya <a href="/login" style="font-weight:800">giriş yap</a>.';return;}
     e.hidden=true;
-    window.AKSession.set({email:acc.email,name:acc.name||acc.email.split('@')[0],demo:!!acc.demo,provider:acc.provider||'',registeredAt:acc.registeredAt||new Date().toISOString()});
-    location.href='/dashboard/index.html';
+    function proceed(){
+      window.AKSession.set({email:acc.email,name:acc.name||acc.email.split('@')[0],demo:!!acc.demo,provider:acc.provider||'',registeredAt:acc.registeredAt||new Date().toISOString()});
+      location.href='/dashboard/index.html';
+    }
+    if(window.TurnstileGuard){
+      TurnstileGuard.verify('gate').then(function(ok){
+        if(!ok){e.hidden=false;e.textContent='Bot doğrulaması başarısız. Lütfen tekrar deneyin.';return;}
+        proceed();
+      });
+    } else proceed();
   });
   if(window.lucide)window.lucide.createIcons();
 })();

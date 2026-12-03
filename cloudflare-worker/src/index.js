@@ -1,5 +1,6 @@
 const ORIGIN = 'https://akillikariyer.netlify.app';
 const COOKIE = 'ak_gate';
+const TURNSTILE_SECRET = '0x4AAAAAAGeRa34LloMi9mgPzebuZNKVjMs';
 
 const LOGIN_PAGE = `<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -48,6 +49,30 @@ async function fetchOrigin(request) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const origin = request.headers.get('origin') || '';
+    const cors = {
+      'access-control-allow-origin': /netlify\.app$|workers\.dev$|localhost/.test(origin) ? origin : '*',
+      'access-control-allow-methods': 'POST, OPTIONS',
+      'access-control-allow-headers': 'content-type'
+    };
+
+    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
+
+    if (url.pathname === '/__gate/verify' && request.method === 'POST') {
+      try {
+        const data = await request.json();
+        const body = new URLSearchParams({ secret: TURNSTILE_SECRET, response: String(data.token || '') });
+        const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+        const result = await res.json();
+        return new Response(JSON.stringify({ success: !!result.success }), {
+          headers: Object.assign({ 'content-type': 'application/json' }, cors)
+        });
+      } catch (e) {
+        return new Response(JSON.stringify({ success: false }), {
+          status: 500, headers: Object.assign({ 'content-type': 'application/json' }, cors)
+        });
+      }
+    }
 
     if (url.pathname === '/__gate/login' && request.method === 'POST') {
       const form = await request.formData();
