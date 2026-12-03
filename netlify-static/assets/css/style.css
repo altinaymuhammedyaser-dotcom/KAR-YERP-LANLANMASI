@@ -1389,3 +1389,15 @@ img { max-width: 100%; height: auto; display: block; }
 .ak-google-create:hover{border-color:var(--c-accent);background:var(--c-accent-soft)}
 .ak-google-note{margin:14px 0 0!important;font-size:.68rem!important;line-height:1.5!important;opacity:.75}
 [data-theme="dark"] .ak-google-box,[data-theme="dark"] .ak-google-btn{border-color:#2A3D57}
+
+/* Ben robot değilim kutusu */
+.bot-check{position:relative;display:flex;align-items:center;gap:12px;border:1px solid var(--c-border-dark);border-radius:12px;padding:13px 14px;margin:2px 0 14px;background:var(--c-bg);cursor:pointer;user-select:none;transition:.2s}
+.bot-check:hover{border-color:var(--c-accent);box-shadow:0 8px 20px -14px rgba(12,30,53,.5)}
+.bot-check .bot-box{width:24px;height:24px;flex:0 0 24px;border:2px solid #94a3b8;border-radius:5px;display:grid;place-items:center;font-size:.95rem;font-weight:900;color:transparent;transition:.2s}
+.bot-check.ok{border-color:var(--c-success);background:var(--c-success-soft)}
+.bot-check.ok .bot-box{border-color:var(--c-success);background:var(--c-success);color:#fff}
+.bot-check.loading .bot-box{animation:botPulse .8s ease infinite;color:transparent}
+@keyframes botPulse{50%{opacity:.35}}
+.bot-label b,.bot-check .bot-state{display:block;font-size:.82rem;font-weight:750;color:var(--c-text)}
+.bot-label small{display:block;font-size:.66rem;color:var(--c-muted);margin-top:2px}
+.bot-check .cf-turnstile{position:absolute!important;left:0;bottom:0;width:2px;height:2px;opacity:0;overflow:hidden;pointer-events:none}

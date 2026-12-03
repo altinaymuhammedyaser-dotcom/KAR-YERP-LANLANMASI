@@ -92,6 +92,7 @@
         location.href = '/dashboard/index.html';
       }
       if (window.TurnstileGuard) {
+        if (!TurnstileGuard.isChecked('auth')) { alert('Lütfen "Ben robot değilim" kutusunu işaretleyin.'); return; }
         TurnstileGuard.verify('auth').then(function (ok) {
           if (!ok) { alert('Cloudflare bot doğrulaması başarısız. Lütfen tekrar deneyin.'); return; }
           proceed();

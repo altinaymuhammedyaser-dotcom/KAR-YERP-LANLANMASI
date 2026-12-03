@@ -204,7 +204,10 @@
           <a href='/forgot-password' style='font-size:.87rem;font-weight:600'>Şifremi unuttum</a>
         </div>
 
-        <div class="cf-turnstile" data-form="auth" style="margin:2px 0 10px"></div>
+        <div class="bot-check" data-form="auth" role="checkbox" aria-checked="false" tabindex="0">
+          <span class="bot-box">✓</span><span class="bot-label"><span class="bot-state">Ben robot değilim</span><small>Cloudflare Turnstile ile doğrulanır</small></span>
+          <span class="cf-turnstile"></span>
+        </div>
         <button type="submit" class="btn btn-accent btn-lg btn-block btn-glow">
           <i data-lucide="log-in" class="" style="width:19px;height:19px;stroke-width:2" aria-hidden="true"></i> Giriş Yap
         </button>
