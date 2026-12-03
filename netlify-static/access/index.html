@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Güvenli Erişim — Akıllı Kariyer</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+*{box-sizing:border-box}
+body.gate-page{margin:0;min-height:100vh;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#142B4A;background:#f4f7fb;display:flex;align-items:center;justify-content:center;padding:20px}
+[data-theme="dark"] body.gate-page{background:#0e1726;color:#e7eef8}
+.gate-wrap{width:100%;max-width:430px}
+.gate-card{background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:34px;box-shadow:0 30px 80px -35px rgba(20,43,74,.45);text-align:center}
+[data-theme="dark"] .gate-card{background:#14243b;border-color:#2A3D57}
+.gate-mark{width:58px;height:58px;margin:0 auto 16px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#F6821F,#E25822);box-shadow:0 16px 30px -14px rgba(230,88,34,.85)}
+.gate-mark i{width:28px;height:28px;color:#fff}
+.gate-kicker{font-size:.66rem;font-weight:850;letter-spacing:.15em;color:#E25822}
+.gate-card h1{margin:8px 0;font-size:1.4rem;letter-spacing:-.03em}
+.gate-desc{margin:0 0 22px;color:#64748b;font-size:.82rem;line-height:1.6}
+[data-theme="dark"] .gate-desc{color:#9fb0c6}
+.gate-form{text-align:left}
+.gate-form label{display:block;font-size:.76rem;font-weight:750;margin:0 0 7px}
+.gate-form input{width:100%;border:1px solid #d6deea;border-radius:12px;padding:13px 14px;font-family:inherit;font-size:.88rem;background:#f8fafc;color:#142B4A}
+.gate-form input:focus{outline:none;border-color:#16B8B0;box-shadow:0 0 0 3px rgba(22,184,176,.16)}
+.gate-btn{width:100%;margin-top:14px;border:0;border-radius:12px;padding:13px;background:linear-gradient(135deg,#16B8B0,#0E918B);color:#fff;font-family:inherit;font-size:.88rem;font-weight:800;cursor:pointer}
+.gate-btn:hover{filter:brightness(1.05)}
+.gate-error{margin-top:12px;border-radius:11px;padding:11px;background:#FDECEA;color:#B83E34;font-size:.75rem;line-height:1.5}
+.gate-sep{display:flex;align-items:center;gap:10px;margin:20px 0 14px;color:#94a3b8;font-size:.7rem}
+.gate-sep:before,.gate-sep:after{content:"";flex:1;height:1px;background:#e2e8f0}
+.gate-note{margin:18px 0 0;text-align:center;font-size:.68rem;color:#94a3b8;line-height:1.5}
+.gate-links{display:flex;justify-content:space-between;gap:10px;margin-top:18px;font-size:.75rem}
+.gate-links a{color:#0E918B;font-weight:750;text-decoration:none}
+.gate-links a:hover{text-decoration:underline}
+</style>
+</head>
+<body class="gate-page">
+<div class="gate-wrap">
+  <div class="gate-card">
+    <div class="gate-mark"><i data-lucide="shield-check"></i></div>
+    <div class="gate-kicker">GÜVENLİ ERİŞİM</div>
+    <h1>Hesabını doğrula</h1>
+    <p class="gate-desc">Akıllı Kariyer paneli için kayıtlı e-posta adresini gir. Bu cihazda kayıtlı hesaplardan biriyle devam edersin.</p>
+    <form class="gate-form" id="gateForm">
+      <label for="gateEmail">E-posta adresi</label>
+      <input id="gateEmail" type="email" required placeholder="ornek@gmail.com" autocomplete="email">
+      <button class="gate-btn" type="submit">Devam et →</button>
+    </form>
+    <div class="gate-error" id="gateError" hidden></div>
+    <div class="gate-sep"><span>veya</span></div>
+    <button type="button" class="ak-google-btn" data-google-auth>
+      <span class="ak-google-g"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.1 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.9 24.6c0-1.6-.1-2.8-.4-4H24v8.6h12.8c-.5 3-2.1 5.6-4.6 7.3l7.3 5.7c4.3-4 7.4-9.8 7.4-17.6z"/><path fill="#FBBC05" d="M10.4 28.7A14.4 14.4 0 0 1 9.7 24c0-1.6.3-3.2.7-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.3-5.6l-7.3-5.7c-2 1.4-4.7 2.2-8 2.2-6.4 0-11.7-3.6-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span>
+      <span>Google ile devam et</span>
+    </button>
+    <div class="gate-links"><a href="/login">Şifreyle giriş</a><a href="/register">Yeni hesap oluştur</a></div>
+    <p class="gate-note">Bu ekran Netlify alan adı üzerinde çalışır. Gerçek Cloudflare Access için sizin alan adınız gereklidir.</p>
+  </div>
+</div>
+<script src="/assets/js/google-config.js"></script>
+<script src="/assets/js/netlify-app.js"></script>
+<script src="/assets/js/member-data.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('gateForm'),e=document.getElementById('gateError'),input=document.getElementById('gateEmail');
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var email=input.value.trim().toLowerCase();
+    if(!email){e.hidden=false;e.textContent='Geçerli bir e-posta adresi girin.';return;}
+    var accounts=window.MemberData?MemberData.identities():[];
+    var acc=accounts.filter(function(a){return a.email===email;})[0];
+    if(!acc){e.hidden=false;e.innerHTML='Bu cihazda bu e-posta ile kayıtlı hesap yok. <a href="/register" style="font-weight:800">Yeni hesap oluştur</a> veya <a href="/login" style="font-weight:800">giriş yap</a>.';return;}
+    e.hidden=true;
+    window.AKSession.set({email:acc.email,name:acc.name||acc.email.split('@')[0],demo:!!acc.demo,provider:acc.provider||'',registeredAt:acc.registeredAt||new Date().toISOString()});
+    location.href='/dashboard/index.html';
+  });
+  if(window.lucide)window.lucide.createIcons();
+})();
+</script>
+</body>
+</html>

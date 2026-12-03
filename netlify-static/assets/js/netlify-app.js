@@ -63,6 +63,9 @@
         a.textContent = 'Çıkış Yap';
         a.addEventListener('click', function (e) { e.preventDefault(); confirmLogout(); });
       });
+    } else {
+      if (loginLink) loginLink.href = '/access';
+      document.querySelectorAll('.mobile-nav-links a[href="/login"]').forEach(function (a) { a.href = '/access'; });
     }
   }
 
