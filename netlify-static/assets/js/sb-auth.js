@@ -12,20 +12,24 @@
   }
   function set(data) {
     if (data && data.access_token) {
+      var prev = get() || {};
+      var email = (data.user && data.user.email) || data.email || prev.email || '';
+      var name = (data.user && data.user.user_metadata && data.user.user_metadata.name) || data.name || prev.name || '';
+      var id = (data.user && data.user.id) || data.id || prev.id || '';
       localStorage.setItem(SKEY, JSON.stringify({
         access_token: data.access_token,
-        refresh_token: data.refresh_token || '',
+        refresh_token: data.refresh_token || prev.refresh_token || '',
         expires_at: data.expires_at || (Date.now() / 1000 + (data.expires_in || 3600)),
-        email: (data.user && data.user.email) || '',
-        id: (data.user && data.user.id) || '',
-        name: (data.user && data.user.user_metadata && data.user.user_metadata.name) || '',
-        demo: (data.user && data.user.email) === DEMO_EMAIL
+        email: email,
+        id: id,
+        name: name,
+        demo: email === DEMO_EMAIL
       }));
       localStorage.setItem('akk_session', JSON.stringify({
-        email: (data.user && data.user.email) || '',
-        name: (data.user && data.user.user_metadata && data.user.user_metadata.name) || '',
-        demo: (data.user && data.user.email) === DEMO_EMAIL,
-        registeredAt: new Date().toISOString()
+        email: email,
+        name: name,
+        demo: email === DEMO_EMAIL,
+        registeredAt: prev.registeredAt || new Date().toISOString()
       }));
     }
     return get();
