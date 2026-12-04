@@ -36,12 +36,12 @@
     return n.replace(/\b\w/g, function (c) { return c.toLocaleUpperCase('tr-TR'); }) || 'Üye';
   }
 
-  /* Turnstile token'ını getirir; yoksa widget'ı çalıştırır. Supabase sunucusu doğrular. */
+  /* Turnstile token'ını TEK KULLANIMLIK alır; yoksa widget'ı çalıştırır. Supabase sunucusu doğrular. */
   function ensureCaptcha(done) {
     if (!window.TurnstileGuard) { done(''); return; }
-    var t = TurnstileGuard.token('auth');
+    var t = TurnstileGuard.consume('auth');
     if (t) { done(t); return; }
-    TurnstileGuard.execute('auth').then(function (t2) { done(t2 || ''); });
+    TurnstileGuard.execute('auth').then(function (t2) { done(TurnstileGuard.consume('auth') || t2 || ''); });
   }
 
   function restrictDemoPages() {
@@ -104,14 +104,14 @@
       var last = (form.querySelector('input[name="last_name"]') || {}).value || '';
       if (!/^\S+@\S+\.\S+$/.test(email)) { alert('Geçerli bir e-posta adresi girin.'); return; }
       if (!pw || pw.length < 6) { alert('Şifre en az 6 karakter olmalı.'); return; }
-      function proceed() {
+      function proceed(tok) {
         var after = function () {
           if (window.MemberData && window.MemberData.ensure) MemberData.ensure(email, nameValue, { registeredAt: new Date().toISOString() });
           if (window.SupabaseSync) SupabaseSync.pull();
           location.href = '/dashboard/index.html';
         };
         var fail = function (msg) { alert(msg); };
-        var captcha = window.TurnstileGuard ? TurnstileGuard.token('auth') : '';
+        var captcha = tok || (window.TurnstileGuard ? TurnstileGuard.token('auth') : '');
         var nameValue = (first + ' ' + last).trim() || (nameInput && nameInput.value ? nameInput.value : friendlyName(email));
         if (window.SBAuth) {
           if (isRegister) {
@@ -142,7 +142,7 @@
           alert('Lütfen "Ben robot değilim" kutusunu işaretleyin.');
           return;
         }
-        proceed();
+        proceed(token);
       });
     });
   }

@@ -48,7 +48,12 @@
   function authError(d, fallback) {
     var msg = d.msg || d.message || d.error_description || fallback;
     if (d.error_code === 'captcha_failed' || /captcha/i.test(String(msg))) {
-      msg = 'Bot doğrulaması tamamlanmadı. Lütfen "Ben robot değilim" kutusunu işaretleyip tekrar deneyin.';
+      var raw = String(msg), det = '';
+      if (/no captcha_token/i.test(raw)) det = ' (token gidmedi)';
+      else if (/invalid-input-secret|invalid-secret/i.test(raw)) det = ' (sunucu anahtarı hatalı)';
+      else if (/timeout-or-duplicate/i.test(raw)) det = ' (token eski, kutuyu yeniden işaretleyin)';
+      else if (/invalid-input-response/i.test(raw)) det = ' (token geçersiz)';
+      msg = 'Bot doğrulaması tamamlanmadı. "Ben robot değilim" kutusunu işaretleyip tekrar deneyin.' + det;
     }
     return msg;
   }

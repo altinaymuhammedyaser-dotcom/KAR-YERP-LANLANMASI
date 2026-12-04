@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var SITEKEY = '0x4AAAAAAGeWfH54vzr8aKML';
-  var widgets = {}, tokens = {}, checked = {}, waiters = {};
+  var widgets = {}, tokens = {}, checked = {}, waiters = {}, boxes = {};
   var loaded = false;
 
   function deliver(key, token) {
@@ -75,6 +75,7 @@
           deliver(key, '');
         }
       });
+      boxes[key] = box;
       widgets[key] = id;
     });
   }
@@ -96,6 +97,19 @@
 
   function token(key) { return tokens[key || 'form'] || ''; }
   function isChecked(key) { return !!checked[key || 'form']; }
+
+  /* Token TEK KULLANIMLIKTIR: gönderirken al ve widget'ı arka planda tazele. */
+  function consume(key) {
+    key = key || 'form';
+    var t = tokens[key] || '';
+    if (t) {
+      delete tokens[key];
+      checked[key] = false;
+      if (boxes[key]) setState(boxes[key], 'loading');
+      execute(key);
+    }
+    return t;
+  }
 
   /* Token yoksa veya süresi dolduysa widget'ı yeniden çalıştırıp taze token getirir. */
   function execute(key) {
