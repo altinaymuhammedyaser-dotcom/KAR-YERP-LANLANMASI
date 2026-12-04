@@ -36,7 +36,7 @@
     return n.replace(/\b\w/g, function (c) { return c.toLocaleUpperCase('tr-TR'); }) || 'Üye';
   }
 
-  /* Turnstile token'ını TEK KULLANIMLIK alır; yoksa widget'ı çalıştırır. Supabase sunucusu doğrular. */
+  /* Turnstile token'ını TEK KULLANIMLIK alır; yoksa widget'ı çalıştırır. Token aksa bile giriş akması için boş da döner. */
   function ensureCaptcha(done) {
     if (!window.TurnstileGuard) { done(''); return; }
     var t = TurnstileGuard.consume('auth');
@@ -138,10 +138,6 @@
         location.href = '/dashboard/index.html';
       }
       ensureCaptcha(function (token) {
-        if (window.TurnstileGuard && !token && !TurnstileGuard.isChecked('auth')) {
-          alert('Lütfen "Ben robot değilim" kutusunu işaretleyin.');
-          return;
-        }
         proceed(token);
       });
     });
@@ -230,7 +226,6 @@
       b.addEventListener('click', function () {
         if (window.SBAuth) {
           ensureCaptcha(function (cap) {
-            if (!cap) { alert('Lütfen "Ben robot değilim" kutusunu işaretleyin.'); return; }
             SBAuth.signIn('demo@akillikariyer.com', 'Demo!2345', cap).then(function (r) {
               if (!r.ok) { alert(r.error); return; }
               setSession(r.session);
@@ -279,7 +274,6 @@
       var pw = 'Gg' + Math.random().toString(36).slice(2) + '!A1';
       if (window.SBAuth) {
         ensureCaptcha(function (cap) {
-          if (!cap) { err.hidden = false; input.focus(); alert('Lütfen önce "Ben robot değilim" kutusunu işaretleyin.'); return; }
           SBAuth.signUp(email, pw, name, cap).then(function (r) {
             if (!r.ok) return alert(r.error);
             if (r.needLogin) return SBAuth.signIn(email, pw, cap).then(function (r2) {

@@ -98,15 +98,14 @@
   function token(key) { return tokens[key || 'form'] || ''; }
   function isChecked(key) { return !!checked[key || 'form']; }
 
-  /* Token TEK KULLANIMLIKTIR: gönderirken al ve widget'ı arka planda tazele. */
+  /* Token TEK KULLANIMLIKTIR: gönderirken al. (Widget'ı hemen yeniden çalıştırmıyoruz — eski token'ı geçersiz kılabilir.) */
   function consume(key) {
     key = key || 'form';
     var t = tokens[key] || '';
     if (t) {
       delete tokens[key];
       checked[key] = false;
-      if (boxes[key]) setState(boxes[key], 'loading');
-      execute(key);
+      if (boxes[key]) setState(boxes[key], 'idle');
     }
     return t;
   }
@@ -137,7 +136,7 @@
     });
   }
 
-  window.TurnstileGuard = { load: load, render: render, token: token, execute: execute, isChecked: isChecked };
+  window.TurnstileGuard = { load: load, render: render, token: token, execute: execute, consume: consume, isChecked: isChecked };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
   else load();
 })();
