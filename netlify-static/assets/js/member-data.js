@@ -23,6 +23,16 @@
     return seed();
   }
   function set(list) { try { localStorage.setItem(KEY, b64e(JSON.stringify(list))); } catch (e) {} }
+  function setRemote(list) { set(list); }
+  function mergeRemote(list) {
+    var cur = raw();
+    list.forEach(function (r) {
+      var i = -1;
+      cur.forEach(function (x, n) { if (x.email === r.email) i = n; });
+      if (i >= 0) cur[i] = r; else cur.push(r);
+    });
+    set(cur);
+  }
   function isDemo() {
     var s = currentUser();
     return !!(s && s.demo === true && String(s.email || '').toLowerCase() === DEMO_EMAIL);
@@ -162,5 +172,5 @@
     if (idx >= 0) list[idx] = m; else list.push(m);
     set(list);
   }
-  window.MemberData = { get: get, all: all, current: current, identities: identities, isDemo: isDemo, ensure: ensure, currentCV: currentCV, saveCV: saveCV, saveProfile: saveProfile, addTest: addTest, seed: seed, esc: esc };
+  window.MemberData = { get: get, all: all, current: current, identities: identities, isDemo: isDemo, ensure: ensure, currentCV: currentCV, saveCV: saveCV, saveProfile: saveProfile, addTest: addTest, seed: seed, esc: esc, setRemote: setRemote, mergeRemote: mergeRemote };
 })();

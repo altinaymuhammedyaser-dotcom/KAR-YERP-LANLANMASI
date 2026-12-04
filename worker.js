@@ -1,5 +1,5 @@
-const SITEKEY = '0x4AAAAAAGeRa30R7wWxXK8Y';
-const SECRET = '0x4AAAAAAGeRa34LloMi9mgPzebuZNKVjMs';
+const SITEKEY = '0x4AAAAAAGeWfH54vzr8aKML';
+const SECRET = '0x4AAAAAAGeWfOeJFxb8aULlb4ylhi7fEvU';
 const COOKIE = 'ak_cf_gate';
 
 async function botOk(token) {
@@ -25,17 +25,22 @@ const GATE = `<!DOCTYPE html>
 .brand small{display:block;font-size:.62rem;letter-spacing:.12em;color:#16B8B0;font-weight:800}
 h2{margin:20px 0 8px;font-size:1.22rem;letter-spacing:-.03em}
 p{color:#64748b;font-size:.82rem;line-height:1.6;margin:0 0 22px}
-.box{display:flex;align-items:center;gap:12px;border:1px solid #d6deea;border-radius:12px;padding:13px 14px;background:#f8fafc;text-align:left;margin-bottom:18px}
-.box b{display:block;font-size:.82rem}.box small{display:block;font-size:.66rem;color:#94a3b8;margin-top:2px}
+.box{border:1px solid #d6deea;border-radius:12px;padding:12px;background:#f8fafc;margin-bottom:18px;display:flex;justify-content:center}
 button{width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(135deg,#16B8B0,#0E918B);color:#fff;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .note{margin-top:16px;font-size:.66rem;color:#94a3b8}
 </style></head><body><div class="card"><div class="mark">✦</div><div class="brand"><b>Akıllı Kariyer</b><small>GELECEĞİNİ KEŞFET</small></div>
 <h2>Siteye devam etmeden önce</h2><p>Bot olmadığını doğrula. Cloudflare güvenlik kontrolü.</p>
 <form method="post" action="/__gate/login">
-<div class="box"><div class="cf-turnstile" data-sitekey="${SITEKEY}"></div><div><b>Ben robot değilim</b><small>Cloudflare Turnstile doğrulaması</small></div></div>
-<button type="submit">Devam et →</button></form>
+<div class="box"><div class="cf-turnstile" data-sitekey="${SITEKEY}" data-theme="light" data-appearance="always" data-retry="auto" data-callback="cfOk" data-expired-callback="cfExp"></div></div>
+<input type="hidden" name="cf-token" id="cfToken">
+<button type="submit" id="gateBtn" disabled>Devam et →</button></form>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<div class="note">Cloudflare bot koruması</div></div></body></html>`;
+<script>
+function cfOk(t){document.getElementById('cfToken').value=t;document.getElementById('gateBtn').disabled=false;}
+function cfExp(){document.getElementById('cfToken').value='';document.getElementById('gateBtn').disabled=true;}
+</script>
+<div class="note">Cloudflare Turnstile bot koruması</div></div></body></html>`;
 
 export default {
   async fetch(request, env, ctx) {
@@ -43,7 +48,7 @@ export default {
 
     if (url.pathname === '/__gate/login' && request.method === 'POST') {
       const form = await request.formData();
-      if (!(await botOk(form.get('cf-turnstile-response')))) {
+      if (!(await botOk(form.get('cf-token')))) {
         return new Response('<div style="font-family:Arial;padding:30px;text-align:center"><h2>Bot doğrulaması başarısız</h2><a href="/">Geri dön</a></div>', {
           status: 403, headers: { 'content-type': 'text/html; charset=utf-8' }
         });
