@@ -1,0 +1,17 @@
+/assets/js/*
+  Cache-Control: no-cache
+/assets/css/*
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/login
+/login/
+/register
+/register/
+/access
+/access/
+  Cache-Control: no-cache
+/dashboard/*
+  Cache-Control: no-cache
