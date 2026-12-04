@@ -1,5 +1,5 @@
 const SITEKEY = '0x4AAAAAAGeWfH54vzr8aKML';
-const SECRET = '0x4AAAAAAGeWfOeJFxb8aULlb4ylhi7fEvU';
+const SECRET = '0x4AAAAAAGeWfOloYNxGnIe33qQjoDFKxLg';
 const COOKIE = 'ak_cf_gate';
 
 async function botOk(token) {
