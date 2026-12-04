@@ -1,45 +1,28 @@
-/* Supabase senkronizasyonu — üye/CV/test verilerini buluta yazar ve okur.
-   Her üyenin kendi erişim token'ı vardır; demo hesabı tüm kayıtları görür. */
+/* Supabase veri katmanı — tüm üye/CV/test verileri Supabase'de.
+   Kimlik ve erişim SBAuth (Supabase Auth) üzerinden gelir. */
 (function () {
   'use strict';
   var URL = window.AK_SUPABASE_URL || '';
   var KEY = window.AK_SUPABASE_KEY || '';
   var TABLE = URL + '/rest/v1/members';
-  var DEMO_EMAIL = 'demo@akillikariyer.com';
-  var DEMO_TOKEN = 'ak-demo-9f3c2';
-  var TOKENS = 'akk_sb_tokens';
 
-  function tokenMap() {
-    try { return JSON.parse(localStorage.getItem(TOKENS) || '{}'); } catch (e) { return {}; }
-  }
-  function tokenFor(email) {
-    email = String(email || '').toLowerCase();
-    if (email === DEMO_EMAIL) return DEMO_TOKEN;
-    var m = tokenMap();
-    if (!m[email]) {
-      m[email] = 'ak-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-      try { localStorage.setItem(TOKENS, JSON.stringify(m)); } catch (e) {}
-    }
-    return m[email];
-  }
-  window.TokenFor = tokenFor;
-  function currentEmail() {
-    try { return String((JSON.parse(localStorage.getItem('akk_session') || '{}')).email || '').toLowerCase(); } catch (e) { return ''; }
-  }
-  function isDemo() { return currentEmail() === DEMO_EMAIL; }
-  function headers(token, prefer) {
-    var h = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'x-ak-token': token || DEMO_TOKEN, 'Content-Type': 'application/json' };
+  function session() { return (window.SBAuth && window.SBAuth.get()) || null; }
+  function isDemo() { return !!(window.SBAuth && window.SBAuth.isDemo()); }
+  function email() { return (session() && session().email || '').toLowerCase(); }
+  function uid() { return (session() && session().id) || ''; }
+  function headers(prefer) {
+    var s = session();
+    var h = { 'apikey': KEY, 'Content-Type': 'application/json' };
+    if (s && s.access_token) h['Authorization'] = 'Bearer ' + s.access_token;
     if (prefer) h['Prefer'] = prefer;
     return h;
   }
   function toRow(m) {
-    var row = {
+    return {
       email: m.email, name: m.name || '', demo: !!m.demo, provider: m.provider || '',
-      registered_at: m.registeredAt || null, cv: m.cv || {}, tests: m.tests || {}
+      registered_at: m.registeredAt || null, cv: m.cv || {}, tests: m.tests || {},
+      user_id: uid() || null
     };
-    /* Demo tüm kayıtları güncellerken token'ı değiştirmez (üyelerin erişimi bozulmasın) */
-    if (!isDemo()) row.token = tokenFor(m.email);
-    return row;
   }
   function toMember(r) {
     return {
@@ -51,52 +34,52 @@
 
   function list() {
     if (!URL || !KEY || !window.MemberData) return Promise.resolve([]);
-    return fetch(TABLE + '?select=*', {
-      headers: headers(isDemo() ? DEMO_TOKEN : tokenFor(currentEmail()))
-    }).then(function (r) { return r.ok ? r.json() : []; })
+    return fetch(TABLE + '?select=*', { headers: headers() })
+      .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) { return Array.isArray(rows) ? rows.map(toMember) : []; })
       .catch(function () { return []; });
   }
 
   function upsert(m) {
     if (!URL || !KEY || !m || !m.email) return Promise.resolve(false);
-    var token = tokenFor(m.email);
-    var head = isDemo() ? DEMO_TOKEN : token;
     return fetch(TABLE, {
       method: 'POST',
-      headers: headers(head, 'resolution=merge-duplicates,return=minimal'),
+      headers: headers('resolution=merge-duplicates,return=minimal'),
       body: JSON.stringify([toRow(m)])
     }).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
 
   function pushAll() {
     if (!window.MemberData) return Promise.resolve(false);
-    var list = isDemo() ? (MemberData.all() || MemberData.get() || []) : (MemberData.get() || []);
+    var list = isDemo() ? (MemberData.all() || MemberData.get() || []) : [MemberData.current()].filter(Boolean);
     return Promise.all(list.map(upsert)).then(function (r) { return r.some(Boolean); });
   }
 
-  /* Yerel veriyi Supabase'den gelenle birleştir */
   function pull() {
     return list().then(function (remote) {
-      if (!remote.length || !window.MemberData) return;
-      var local = (isDemo() ? MemberData.all() : MemberData.get()) || [];
-      remote.forEach(function (r) {
-        var i = -1;
-        local.forEach(function (x, n) { if (x.email === r.email) i = n; });
-        if (i >= 0) local[i] = r; else local.push(r);
-      });
+      if (!remote.length || !window.MemberData || !session()) return;
       if (isDemo()) {
-        window.MemberData.setRemote(local);
+        window.MemberData.setRemote(remote);
       } else {
-        window.MemberData.mergeRemote(local);
+        var cur = window.MemberData.get() || [];
+        remote.forEach(function (r) {
+          var i = -1;
+          cur.forEach(function (x, n) { if (x.email === r.email) i = n; });
+          if (i >= 0) cur[i] = r; else cur.push(r);
+        });
+        window.MemberData.mergeRemote(cur);
       }
       window.dispatchEvent(new CustomEvent('akk-member-data-changed', { detail: { source: 'supabase' } }));
+      if (window.MemberData) {
+        if (isDemo()) pushAll();
+        else { var m = MemberData.current(); if (m) upsert(m); }
+      }
     });
   }
 
-  /* Yerel değişiklikleri buluta yaz */
   function onChange(e) {
     if (e && e.detail && e.detail.source === 'supabase') return;
+    if (!session()) return;
     if (isDemo()) { pushAll(); return; }
     var m = window.MemberData && window.MemberData.current && window.MemberData.current();
     if (m) upsert(m);
@@ -105,16 +88,12 @@
 
   window.SupabaseSync = {
     list: list, upsert: upsert, pull: pull, pushAll: pushAll,
-    ready: !!(URL && KEY), url: URL, tokenFor: tokenFor
+    ready: !!(URL && KEY), url: URL
   };
 
-  /* İlk açılışta uzaktan veriyi çek, sonra yerel değişiklikleri gönder */
-  if (window.SupabaseSync.ready) {
-    pull().then(function () {
-      if (!isDemo()) {
-        var m = window.MemberData && window.MemberData.current && window.MemberData.current();
-        if (m) upsert(m);
-      }
-    });
-  }
+  /* Giriş değiştiğinde veriyi yeniden çek */
+  window.addEventListener('akk-auth-changed', function () {
+    if (session()) pull(); else if (window.MemberData) window.MemberData.setRemote([]);
+  });
+  if (session()) pull();
 })();

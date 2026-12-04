@@ -1,0 +1,86 @@
+/* Gerçek Supabase Auth — e-posta + şifre ile giriş */
+(function () {
+  'use strict';
+  var URL = window.AK_SUPABASE_URL || '';
+  var KEY = window.AK_SUPABASE_KEY || '';
+  var AUTH = URL + '/auth/v1';
+  var SKEY = 'akk_sb_session';
+  var DEMO_EMAIL = 'demo@akillikariyer.com';
+
+  function get() {
+    try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { return null; }
+  }
+  function set(data) {
+    if (data && data.access_token) {
+      localStorage.setItem(SKEY, JSON.stringify({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || '',
+        expires_at: data.expires_at || (Date.now() / 1000 + (data.expires_in || 3600)),
+        email: (data.user && data.user.email) || '',
+        id: (data.user && data.user.id) || '',
+        name: (data.user && data.user.user_metadata && data.user.user_metadata.name) || '',
+        demo: (data.user && data.user.email) === DEMO_EMAIL
+      }));
+      localStorage.setItem('akk_session', JSON.stringify({
+        email: (data.user && data.user.email) || '',
+        name: (data.user && data.user.user_metadata && data.user.user_metadata.name) || '',
+        demo: (data.user && data.user.email) === DEMO_EMAIL,
+        registeredAt: new Date().toISOString()
+      }));
+    }
+    return get();
+  }
+  function clear() { localStorage.removeItem(SKEY); localStorage.removeItem('akk_session'); }
+  function isDemo() { var s = get(); return !!(s && s.demo); }
+  function token() { var s = get(); return s ? s.access_token : ''; }
+  function email() { var s = get(); return s ? s.email : ''; }
+  function name() { var s = get(); return s ? s.name : ''; }
+
+  function api(path, body, method) {
+    return fetch(AUTH + path, {
+      method: method || 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .catch(function () { return { ok: false, data: {} }; });
+  }
+
+  function signIn(e, p) {
+    return api('/token?grant_type=password', { email: e, password: p }).then(function (r) {
+      if (r.ok && r.data.access_token) return { ok: true, session: set(r.data) };
+      var msg = r.data.msg || r.data.message || r.data.error_description || 'E-posta veya şifre hatalı.';
+      return { ok: false, error: msg };
+    });
+  }
+  function signUp(e, p, nameValue) {
+    return api('/signup', { email: e, password: p, data: { name: nameValue || '' } }).then(function (r) {
+      if (r.ok && r.data.access_token) return { ok: true, session: set(r.data) };
+      if (r.ok && r.data.user) return { ok: true, needLogin: true };
+      return { ok: false, error: r.data.msg || r.data.message || 'Kayıt oluşturulamadı.' };
+    });
+  }
+  function signOut() {
+    var t = token();
+    if (t) fetch(AUTH + '/logout', { method: 'POST', headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + t } }).catch(function () {});
+    clear();
+  }
+  function refresh() {
+    var s = get();
+    if (!s || !s.refresh_token) return Promise.resolve(false);
+    return api('/token?grant_type=refresh_token', { refresh_token: s.refresh_token }).then(function (r) {
+      if (r.ok && r.data.access_token) { set(r.data); return true; }
+      return false;
+    });
+  }
+  function user() {
+    var t = token();
+    if (!t) return Promise.resolve(null);
+    return fetch(AUTH + '/user', { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + t } })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+
+  window.SBAuth = {
+    get: get, set: set, clear: clear, token: token, email: email, name: name,
+    isDemo: isDemo, signIn: signIn, signUp: signUp, signOut: signOut, refresh: refresh, user: user
+  };
+})();

@@ -6,15 +6,29 @@
   var base = '/';
 
   function session() {
+    if (window.SBAuth) {
+      var sb = window.SBAuth.get();
+      if (sb && sb.access_token) return { email: sb.email, name: sb.name, demo: !!sb.demo, registeredAt: sb.registeredAt, provider: sb.provider };
+      return null;
+    }
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
   function setSession(data) {
+    if (window.SBAuth && data && data.access_token) {
+      window.SBAuth.set(data);
+      window.dispatchEvent(new Event('akk-auth-changed'));
+      return;
+    }
     localStorage.setItem(KEY, JSON.stringify(data));
     if (window.MemberData && data && data.email) {
       MemberData.ensure(data.email, data.name, { registeredAt: data.registeredAt });
     }
   }
-  function clearSession() { localStorage.removeItem(KEY); }
+  function clearSession() {
+    if (window.SBAuth) window.SBAuth.signOut();
+    localStorage.removeItem(KEY);
+    window.dispatchEvent(new Event('akk-auth-changed'));
+  }
 
   function friendlyName(email) {
     if (!email) return 'Misafir';
@@ -83,6 +97,28 @@
       if (!/^\S+@\S+\.\S+$/.test(email)) { alert('Geçerli bir e-posta adresi girin.'); return; }
       if (!pw || pw.length < 6) { alert('Şifre en az 6 karakter olmalı.'); return; }
       function proceed() {
+        var after = function () {
+          if (window.MemberData && window.MemberData.ensure) MemberData.ensure(email, name, { registeredAt: new Date().toISOString() });
+          if (window.SupabaseSync) SupabaseSync.pull();
+          location.href = '/dashboard/index.html';
+        };
+        var fail = function (msg) { alert(msg); };
+        if (window.SBAuth) {
+          if (isRegister) {
+            SBAuth.signUp(email, pw, (first + ' ' + last).trim() || (nameInput && nameInput.value ? nameInput.value : friendlyName(email)))
+              .then(function (r) {
+                if (!r.ok) return fail(r.error);
+                if (r.needLogin) return SBAuth.signIn(email, pw).then(function (r2) { if (!r2.ok) return fail(r2.error); setSession(r2.session); after(); });
+                setSession(r.session); after();
+              });
+          } else {
+            SBAuth.signIn(email, pw).then(function (r) {
+              if (!r.ok) return fail(r.error);
+              setSession(r.session); after();
+            });
+          }
+          return;
+        }
         setSession({
           email: email,
           name: (first + ' ' + last).trim() || (nameInput && nameInput.value ? nameInput.value : friendlyName(email)),
@@ -171,6 +207,15 @@
   function initDemoLoginButton() {
     document.querySelectorAll('[data-demo-login]').forEach(function (b) {
       b.addEventListener('click', function () {
+        if (window.SBAuth) {
+          SBAuth.signIn('demo@akillikariyer.com', 'Demo!2345').then(function (r) {
+            if (!r.ok) { alert(r.error); return; }
+            setSession(r.session);
+            if (window.SupabaseSync) SupabaseSync.pull();
+            location.href = '/dashboard/index.html';
+          });
+          return;
+        }
         setSession({ email: 'demo@akillikariyer.com', name: 'Demo Kullanıcı', demo: true, registeredAt: new Date().toISOString() });
         location.href = '/dashboard/index.html';
       });
@@ -207,6 +252,20 @@
       if (!/^[^\s@]+@(gmail\.com|googlemail\.com)$/.test(email)) { err.hidden = false; input.focus(); return; }
       err.hidden = true;
       var name = friendlyName(email);
+      var pw = 'Gg' + Math.random().toString(36).slice(2) + '!A1';
+      if (window.SBAuth) {
+        SBAuth.signUp(email, pw, name).then(function (r) {
+          if (!r.ok) return alert(r.error);
+          if (r.needLogin) return SBAuth.signIn(email, pw).then(function (r2) {
+            if (!r2.ok) return alert(r2.error);
+            setSession(r2.session); if (window.SupabaseSync) SupabaseSync.pull();
+            close(); location.href = '/dashboard/index.html';
+          });
+          setSession(r.session); if (window.SupabaseSync) SupabaseSync.pull();
+          close(); location.href = '/dashboard/index.html';
+        });
+        return;
+      }
       setSession({ email: email, name: name, demo: email === 'demo@akillikariyer.com',
         registeredAt: new Date().toISOString(), provider: 'google' });
       close();
