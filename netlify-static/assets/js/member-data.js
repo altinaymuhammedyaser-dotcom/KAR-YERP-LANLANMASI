@@ -171,6 +171,7 @@
     list.forEach(function (x, i) { if (x.email === u.email) idx = i; });
     if (idx >= 0) list[idx] = m; else list.push(m);
     set(list);
+    changed(u.email);
   }
   window.MemberData = { get: get, all: all, current: current, identities: identities, isDemo: isDemo, ensure: ensure, currentCV: currentCV, saveCV: saveCV, saveProfile: saveProfile, addTest: addTest, seed: seed, esc: esc, setRemote: setRemote, mergeRemote: mergeRemote };
 })();
