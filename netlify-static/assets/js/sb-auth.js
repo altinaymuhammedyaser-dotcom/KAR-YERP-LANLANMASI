@@ -45,18 +45,30 @@
       .catch(function () { return { ok: false, data: {} }; });
   }
 
-  function signIn(e, p) {
-    return api('/token?grant_type=password', { email: e, password: p }).then(function (r) {
+  function authError(d, fallback) {
+    var msg = d.msg || d.message || d.error_description || fallback;
+    if (d.error_code === 'captcha_failed' || /captcha/i.test(String(msg))) {
+      msg = 'Bot doğrulaması tamamlanmadı. Lütfen "Ben robot değilim" kutusunu işaretleyip tekrar deneyin.';
+    }
+    return msg;
+  }
+
+  function signIn(e, p, captcha) {
+    var security = captcha ? { gotrue_meta_security: { captcha_token: captcha } } : {};
+    var body = Object.assign({ email: e, password: p }, security);
+    return api('/token?grant_type=password', body).then(function (r) {
       if (r.ok && r.data.access_token) return { ok: true, session: set(r.data) };
-      var msg = r.data.msg || r.data.message || r.data.error_description || 'E-posta veya şifre hatalı.';
+      var msg = authError(r.data, 'E-posta veya şifre hatalı.');
       return { ok: false, error: msg };
     });
   }
-  function signUp(e, p, nameValue) {
-    return api('/signup', { email: e, password: p, data: { name: nameValue || '' } }).then(function (r) {
+  function signUp(e, p, nameValue, captcha) {
+    var security = captcha ? { gotrue_meta_security: { captcha_token: captcha } } : {};
+    var body = Object.assign({ email: e, password: p, data: { name: nameValue || '' } }, security);
+    return api('/signup', body).then(function (r) {
       if (r.ok && r.data.access_token) return { ok: true, session: set(r.data) };
       if (r.ok && r.data.user) return { ok: true, needLogin: true };
-      return { ok: false, error: r.data.msg || r.data.message || 'Kayıt oluşturulamadı.' };
+      return { ok: false, error: authError(r.data, 'Kayıt oluşturulamadı.') };
     });
   }
   function signOut() {

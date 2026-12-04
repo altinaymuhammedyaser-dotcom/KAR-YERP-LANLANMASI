@@ -36,6 +36,14 @@
     return n.replace(/\b\w/g, function (c) { return c.toLocaleUpperCase('tr-TR'); }) || 'Üye';
   }
 
+  /* Turnstile token'ını getirir; yoksa widget'ı çalıştırır. Supabase sunucusu doğrular. */
+  function ensureCaptcha(done) {
+    if (!window.TurnstileGuard) { done(''); return; }
+    var t = TurnstileGuard.token('auth');
+    if (t) { done(t); return; }
+    TurnstileGuard.execute('auth').then(function (t2) { done(t2 || ''); });
+  }
+
   function restrictDemoPages() {
     var s = session();
     var isDemo = !!(s && s.demo === true && String(s.email || '').toLowerCase() === 'demo@akillikariyer.com');
@@ -98,21 +106,23 @@
       if (!pw || pw.length < 6) { alert('Şifre en az 6 karakter olmalı.'); return; }
       function proceed() {
         var after = function () {
-          if (window.MemberData && window.MemberData.ensure) MemberData.ensure(email, name, { registeredAt: new Date().toISOString() });
+          if (window.MemberData && window.MemberData.ensure) MemberData.ensure(email, nameValue, { registeredAt: new Date().toISOString() });
           if (window.SupabaseSync) SupabaseSync.pull();
           location.href = '/dashboard/index.html';
         };
         var fail = function (msg) { alert(msg); };
+        var captcha = window.TurnstileGuard ? TurnstileGuard.token('auth') : '';
+        var nameValue = (first + ' ' + last).trim() || (nameInput && nameInput.value ? nameInput.value : friendlyName(email));
         if (window.SBAuth) {
           if (isRegister) {
-            SBAuth.signUp(email, pw, (first + ' ' + last).trim() || (nameInput && nameInput.value ? nameInput.value : friendlyName(email)))
+            SBAuth.signUp(email, pw, nameValue, captcha)
               .then(function (r) {
                 if (!r.ok) return fail(r.error);
-                if (r.needLogin) return SBAuth.signIn(email, pw).then(function (r2) { if (!r2.ok) return fail(r2.error); setSession(r2.session); after(); });
+                if (r.needLogin) return SBAuth.signIn(email, pw, captcha).then(function (r2) { if (!r2.ok) return fail(r2.error); setSession(r2.session); after(); });
                 setSession(r.session); after();
               });
           } else {
-            SBAuth.signIn(email, pw).then(function (r) {
+            SBAuth.signIn(email, pw, captcha).then(function (r) {
               if (!r.ok) return fail(r.error);
               setSession(r.session); after();
             });
@@ -121,19 +131,19 @@
         }
         setSession({
           email: email,
-          name: (first + ' ' + last).trim() || (nameInput && nameInput.value ? nameInput.value : friendlyName(email)),
+          name: nameValue,
           registeredAt: new Date().toISOString(),
           demo: email.toLowerCase() === 'demo@akillikariyer.com'
         });
         location.href = '/dashboard/index.html';
       }
-      if (window.TurnstileGuard) {
-        if (!TurnstileGuard.isChecked('auth')) { alert('Lütfen "Ben robot değilim" kutusunu işaretleyin.'); return; }
-        TurnstileGuard.verify('auth').then(function (ok) {
-          if (!ok) { alert('Cloudflare bot doğrulaması başarısız. Lütfen tekrar deneyin.'); return; }
-          proceed();
-        });
-      } else proceed();
+      ensureCaptcha(function (token) {
+        if (window.TurnstileGuard && !token && !TurnstileGuard.isChecked('auth')) {
+          alert('Lütfen "Ben robot değilim" kutusunu işaretleyin.');
+          return;
+        }
+        proceed();
+      });
     });
   }
 
@@ -205,14 +215,28 @@
   }
 
   function initDemoLoginButton() {
+    var gateBox = document.querySelector('#authGate .box');
+    if (window.TurnstileGuard && gateBox && !gateBox.querySelector('.bot-check')) {
+      var box = document.createElement('div');
+      box.className = 'bot-check';
+      box.setAttribute('data-form', 'auth');
+      box.setAttribute('role', 'checkbox');
+      box.setAttribute('aria-checked', 'false');
+      box.tabIndex = 0;
+      gateBox.insertBefore(box, gateBox.querySelector('.panel-actions') || null);
+      setTimeout(function () { TurnstileGuard.render(); }, 50);
+    }
     document.querySelectorAll('[data-demo-login]').forEach(function (b) {
       b.addEventListener('click', function () {
         if (window.SBAuth) {
-          SBAuth.signIn('demo@akillikariyer.com', 'Demo!2345').then(function (r) {
-            if (!r.ok) { alert(r.error); return; }
-            setSession(r.session);
-            if (window.SupabaseSync) SupabaseSync.pull();
-            location.href = '/dashboard/index.html';
+          ensureCaptcha(function (cap) {
+            if (!cap) { alert('Lütfen "Ben robot değilim" kutusunu işaretleyin.'); return; }
+            SBAuth.signIn('demo@akillikariyer.com', 'Demo!2345', cap).then(function (r) {
+              if (!r.ok) { alert(r.error); return; }
+              setSession(r.session);
+              if (window.SupabaseSync) SupabaseSync.pull();
+              location.href = '/dashboard/index.html';
+            });
           });
           return;
         }
@@ -254,15 +278,18 @@
       var name = friendlyName(email);
       var pw = 'Gg' + Math.random().toString(36).slice(2) + '!A1';
       if (window.SBAuth) {
-        SBAuth.signUp(email, pw, name).then(function (r) {
-          if (!r.ok) return alert(r.error);
-          if (r.needLogin) return SBAuth.signIn(email, pw).then(function (r2) {
-            if (!r2.ok) return alert(r2.error);
-            setSession(r2.session); if (window.SupabaseSync) SupabaseSync.pull();
+        ensureCaptcha(function (cap) {
+          if (!cap) { err.hidden = false; input.focus(); alert('Lütfen önce "Ben robot değilim" kutusunu işaretleyin.'); return; }
+          SBAuth.signUp(email, pw, name, cap).then(function (r) {
+            if (!r.ok) return alert(r.error);
+            if (r.needLogin) return SBAuth.signIn(email, pw, cap).then(function (r2) {
+              if (!r2.ok) return alert(r2.error);
+              setSession(r2.session); if (window.SupabaseSync) SupabaseSync.pull();
+              close(); location.href = '/dashboard/index.html';
+            });
+            setSession(r.session); if (window.SupabaseSync) SupabaseSync.pull();
             close(); location.href = '/dashboard/index.html';
           });
-          setSession(r.session); if (window.SupabaseSync) SupabaseSync.pull();
-          close(); location.href = '/dashboard/index.html';
         });
         return;
       }

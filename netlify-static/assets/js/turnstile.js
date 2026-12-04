@@ -1,10 +1,18 @@
-/* Cloudflare Turnstile — Cloudflare'in kendi "Ben robot değilim" kutusu (managed) */
+/* Cloudflare Turnstile — "Ben robot değilim" kutusu.
+   Token artık Supabase Auth'a gönderilir ve doğrulamayı Supabase sunucusu yapar. */
 (function () {
   'use strict';
   var SITEKEY = '0x4AAAAAAGeWfH54vzr8aKML';
-  var VERIFY = 'https://guvenli-giris.akilli-kariyer-giris.workers.dev/__gate/verify';
-  var widgets = {}, tokens = {}, checked = {};
+  var widgets = {}, tokens = {}, checked = {}, waiters = {};
   var loaded = false;
+
+  function deliver(key, token) {
+    if (waiters[key]) {
+      var w = waiters[key];
+      delete waiters[key];
+      w(token || '');
+    }
+  }
 
   function setState(box, state) {
     var st = box.querySelector('.bot-state');
@@ -48,18 +56,23 @@
           tokens[key] = token;
           checked[key] = true;
           setState(box, 'ok');
+          deliver(key, token);
         },
         'expired-callback': function () {
           checked[key] = false;
+          delete tokens[key];
           setState(box, 'idle');
         },
         'timeout-callback': function () {
           checked[key] = false;
+          delete tokens[key];
           setState(box, 'idle');
         },
         'error-callback': function () {
           checked[key] = false;
+          delete tokens[key];
           setState(box, 'error');
+          deliver(key, '');
         }
       });
       widgets[key] = id;
@@ -84,18 +97,33 @@
   function token(key) { return tokens[key || 'form'] || ''; }
   function isChecked(key) { return !!checked[key || 'form']; }
 
-  function verify(key) {
-    var t = token(key);
-    if (!t) return Promise.resolve(false);
-    return fetch(VERIFY, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ token: t })
-    }).then(function (r) { return r.json(); }).then(function (d) { return !!d.success; })
-      .catch(function () { return false; });
+  /* Token yoksa veya süresi dolduysa widget'ı yeniden çalıştırıp taze token getirir. */
+  function execute(key) {
+    key = key || 'form';
+    if (tokens[key]) return Promise.resolve(tokens[key]);
+    return new Promise(function (resolve) {
+      var timer = null;
+      function finish(t) {
+        if (timer) { clearTimeout(timer); timer = null; }
+        resolve(t || '');
+      }
+      waiters[key] = finish;
+      function tryRun() {
+        if (window.turnstile && window.turnstile.execute && widgets[key]) {
+          try { window.turnstile.execute(widgets[key]); } catch (e) {}
+        } else if (window.turnstile && window.turnstile.render) {
+          render();
+          if (widgets[key]) { try { window.turnstile.execute(widgets[key]); } catch (e) {} }
+        } else {
+          load();
+        }
+      }
+      tryRun();
+      timer = setTimeout(function () { finish(tokens[key] || ''); }, 12000);
+    });
   }
 
-  window.TurnstileGuard = { load: load, render: render, token: token, verify: verify, isChecked: isChecked };
+  window.TurnstileGuard = { load: load, render: render, token: token, execute: execute, isChecked: isChecked };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
   else load();
 })();
