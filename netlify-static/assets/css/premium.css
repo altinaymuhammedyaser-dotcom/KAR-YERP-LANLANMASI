@@ -834,6 +834,16 @@ details.px-attempt[open] summary:after{transform:rotate(180deg)}
 .pz-scale button{border:1px solid var(--c-border-dark);border-radius:11px;background:var(--c-bg);color:var(--c-muted);padding:9px 3px;font-size:.78rem;font-weight:800;cursor:pointer;transition:.18s;font-family:inherit}
 .pz-scale button:hover{border-color:var(--page-hue);transform:translateY(-2px)}
 .pz-scale button.active{background:linear-gradient(135deg,var(--page-hue),var(--c-accent-dark));border-color:transparent;color:#fff;box-shadow:0 8px 18px -8px var(--page-hue)}
+.qopts{display:grid;gap:7px}
+.qopt{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid var(--c-border-dark);border-radius:11px;background:var(--c-bg);color:var(--c-text);padding:9px 11px;font-size:.8rem;font-weight:600;cursor:pointer;transition:.16s;font-family:inherit;line-height:1.35}
+.qopt:hover{border-color:var(--page-hue);transform:translateY(-1px)}
+.qopt .qopt-l{flex:0 0 22px;width:22px;height:22px;border-radius:7px;background:var(--c-accent-soft);color:var(--c-accent-dark);display:grid;place-items:center;font-size:.68rem;font-weight:800}
+.qopt.active{background:linear-gradient(135deg,var(--page-hue),var(--c-accent-dark));border-color:transparent;color:#fff;box-shadow:0 8px 18px -8px var(--page-hue)}
+.qopt.active .qopt-l{background:rgba(255,255,255,.22);color:#fff}
+.qrev{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--c-border);font-size:.82rem}
+.qrev:last-child{border-bottom:0}
+.qrev .qno{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:var(--c-accent-soft);color:var(--c-accent-dark);display:grid;place-items:center;font-size:.7rem;font-weight:800}
+.qrev b{color:var(--c-text);font-weight:700;line-height:1.4}
 .pz-foot{position:sticky;bottom:12px;margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--c-border);border-radius:16px;background:var(--c-bg-card,#fff);box-shadow:0 16px 40px -20px rgba(12,30,53,.45);z-index:3;flex-wrap:wrap}
 .pz-result-hero{text-align:center;padding:30px 20px}
 .pz-result-hero .big{display:inline-grid;place-items:center;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--page-hue) calc(var(--p,0)*1%),var(--c-border) 0);position:relative}

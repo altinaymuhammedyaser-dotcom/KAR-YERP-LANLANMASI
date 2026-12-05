@@ -15,7 +15,8 @@
     'personality-test.html':'personality-test','profile.html':'profile',
     'settings.html':'settings','exams.html':'exams','certificates.html':'certificates',
     'notifications.html':'notifications','skills.html':'skills','leaderboard.html':'leaderboard',
-    'test-compare.html':'test-compare','member-data.html':'member-data'
+    'test-compare.html':'test-compare','member-data.html':'member-data',
+    'sayisal-test.html':'sayisal','sozel-test.html':'sozel','genel-kultur-test.html':'genel'
   };
 
   var TITLES = {
@@ -39,7 +40,10 @@
     skills:['Becerilerim','Beceri düzeylerini takip et.'],
     leaderboard:['Liderlik Tablosu','En yüksek test skorları.'],
     'test-compare':['Test Karşılaştırma','Son iki denemeni karşılaştır.'],
-    'member-data':['Üye Verileri','Üyelerin CV ve test cevapları']
+    'member-data':['Üye Verileri','Üyelerin CV ve test cevapları'],
+    'sayisal':['Sayısal Mantık Testi','12 soruda sayı dizileri, oran-orantı ve problem çözme.'],
+    'sozel':['Sözel Mantık & Dil Testi','12 soruda eş/zıt anlam, analoji ve dil bilgisi.'],
+    'genel':['Genel Kültür & Dijital Okuryazarlık','12 soruda günlük yaşam, dijital güvenlik ve genel kültür.']
   };
 
   var NAV = [
@@ -186,7 +190,10 @@
     var items=[
       ['career','clipboard-check','Kariyer Testi','İlgi, yetenek ve çalışma tercihlerini 4 boyutta analiz eder.','12 soru','~5 dk','/career-test'],
       ['personality','brain','Kişilik Testi','Big Five modeliyle kişilik profilini çıkarır, meslek önerir.','20 soru','~6 dk','/dashboard/personality-test.html'],
-      ['interview','mic','Mülakat Simülatörü','Sorulara cevap ver, anlık puan ve geri bildirim al.','8 soru','~10 dk','/dashboard/interview-sim.html']
+      ['interview','mic','Mülakat Simülatörü','Sorulara cevap ver, anlık puan ve geri bildirim al.','8 soru','~10 dk','/dashboard/interview-sim.html'],
+      ['sayisal','sigma','Sayısal Mantık Testi','Sayı dizileri, oran-orantı ve problem çözme — gerçek sorularla.','12 soru','~6 dk','/dashboard/sayisal-test.html'],
+      ['sozel','type','Sözel Mantık & Dil Testi','Eş/zıt anlamlı, analoji ve dil bilgisi — gerçek sorularla.','12 soru','~5 dk','/dashboard/sozel-test.html'],
+      ['genel','globe','Genel Kültür & Dijital Okuryazarlık','Günlük yaşam, dijital güvenlik ve genel kültür bilgini ölç.','12 soru','~5 dk','/dashboard/genel-kultur-test.html']
     ];
     var attemptsBy=function(k){return (window.TestRetry?TestRetry.attempts(k):[])||[];};
     var history=[];
@@ -814,6 +821,99 @@
     step();
   }
 
+  /* ---------------- Yeni Testler: Sayısal · Sözel · Genel (12'şer gerçek soru) ---------------- */
+  var QUIZZES={
+    sayisal:{title:'Sayısal Mantık Testi',icon:'sigma',tagline:'Sayı dizileri, oran-orantı ve problem çözme becerini ölçen 12 gerçek soru.',
+      questions:[
+        {q:'2, 4, 8, 16, ? — sıradaki sayı nedir?',o:['18','20','24','32'],c:3},
+        {q:'1, 1, 2, 3, 5, 8, ? — sıradaki sayı nedir?',o:['11','12','13','15'],c:2},
+        {q:'3 kalem 15 TL ise 7 kalem kaç TL’dir?',o:['28','30','35','40'],c:2},
+        {q:'Saatte 90 km giden bir araç 20 dakikada kaç km gider?',o:['20','25','30','45'],c:2},
+        {q:'Çarpımları 48, toplamları 14 olan iki sayı hangisidir?',o:['4 ve 12','6 ve 8','2 ve 24','3 ve 16'],c:1},
+        {q:'150 sayısının %20’si kaçtır?',o:['15','20','30','35'],c:2},
+        {q:'3, 6, 11, 18, ? — sıradaki sayı nedir?',o:['24','25','27','30'],c:2},
+        {q:'Bir fiyat önce %25 zam, sonra %20 indirim alırsa son durum ne olur?',o:['Değişmez','%5 artar','%5 azalır','%10 artar'],c:0},
+        {q:'Ali bir işi 6 günde, Ali ve arkadaşı birlikte 4 günde bitiriyor. Arkadaşı tek başına kaç günde bitirir?',o:['8','10','12','15'],c:2},
+        {q:'Bir zar atıldığında çift sayı gelme olasılığı kaçtır?',o:['1/6','1/3','1/2','2/3'],c:2},
+        {q:'1, 4, 9, 16, 25, ? — sıradaki sayı nedir?',o:['30','32','36','49'],c:2},
+        {q:'Babası 40, çocuğu 10 yaşında. Kaç yıl sonra çocuk baba yaşının yarısı (baba çocuğun 2 katı) olur?',o:['10','15','20','25'],c:2}
+      ]},
+    sozel:{title:'Sözel Mantık & Dil Testi',icon:'type',tagline:'Eş/zıt anlamlı, analoji ve dil bilgisi üzerine 12 gerçek soru.',
+      questions:[
+        {q:'Hangi sözcük “siyah” sözcüğünün eş anlamlısıdır?',o:['koyu','kara','gece','mat'],c:1},
+        {q:'“Cömert” sözcüğünün zıt anlamlısı hangisidir?',o:['eli açık','cimri','cömertsiz','sıcak'],c:1},
+        {q:'Doktor hastanede çalışır; öğretmen nerede çalışır?',o:['Kütüphane','Okul','Atölye','Laboratuvar'],c:1},
+        {q:'Hangi sözcük yanlış yazılmıştır?',o:['herkes','herkez','yine','ancak'],c:1},
+        {q:'Kitap okuyucu içindir; film kimin içindir?',o:['yazar','izleyici','yönetmen','resim'],c:1},
+        {q:'“Öngörü” sözcüğüne en yakın anlam hangisidir?',o:['sonradan anlama','önceden sezinleme','unutma','karmaşa'],c:1},
+        {q:'Kalem yazmak içindir; kaşık ne içindir?',o:['kesmek','yemek/almak','boyamak','örmek'],c:1},
+        {q:'“Aşağı” sözcüğünün zıt anlamlısı hangisidir?',o:['yukarı','içeri','yan','dışarı'],c:0},
+        {q:'Hangisi birleşik (bileşik) bir sözcüktür?',o:['bahçe','kardeş','kuşburnu','pencere'],c:2},
+        {q:'“Analiz” sözcüğünün Türkçe karşılığı hangisidir?',o:['sentez','çözümleme','özet','giriş'],c:1},
+        {q:'“Çok acıkmıştı AMA bir şey yemedi” — “ama” hangi anlamı katar?',o:['neden','zıtlık','benzetme','artış'],c:1},
+        {q:'Hangi cümlede yazım yanlışı vardır?',o:['Her şey güzel olacak.','Birşey söylemedi.','Seni çok sevdim.','Yarın geleceğim.'],c:1}
+      ]},
+    genel:{title:'Genel Kültür & Dijital Okuryazarlık',icon:'globe',tagline:'Günlük yaşam, dijital güvenlik ve genel kültür üzerine 12 gerçek soru.',
+      questions:[
+        {q:'“E-posta” ne anlama gelir?',o:['elektronik posta','el yazısı mektup','kısa mesaj','faks'],c:0},
+        {q:'Aşağıdakilerden hangisi daha güvenli bir şifredir?',o:['1234','adım','kedi123','Tr4!yNeZ9*'],c:3},
+        {q:'“Oltaleme (phishing)” nedir?',o:['balık tutma oyunu','kişisel veri çalmayı amaçlayan tuzak','virüs temizleme','tarayıcı özelliği'],c:1},
+        {q:'Ctrl + C kısayolu ne yapar?',o:['yapıştır','kopyala','geri al','kaydet'],c:1},
+        {q:'“CV” hangi kavramın kısaltmasıdır?',o:['kurum vezni','özgeçmiş (curriculum vitae)','cari vade','kontrol valfı'],c:1},
+        {q:'Artık yıl kaç gündür?',o:['360','364','365','366'],c:3},
+        {q:'Hangisi bir web tarayıcısıdır?',o:['Chrome','Excel','Photoshop','Word'],c:0},
+        {q:'“Spam” ne demektir?',o:['istenen reklam','istenmeyen toplu mesaj','güvenlik duvarı','klasör'],c:1},
+        {q:'Türkiye’nin başkenti neresidir?',o:['İstanbul','Ankara','İzmir','Bursa'],c:1},
+        {q:'“Wi-Fi” cihazı kablosuz neye bağlar?',o:['yazıcıya','internete','televizyona','telefon rehberine'],c:1},
+        {q:'Şifre güvenliği için hangisi doğrudur?',o:['her sitede aynı şifreyi kullanmak','arkadaşlarla paylaşmak','her hesap için benzersiz ve gizli tutmak','ekrana not etmek'],c:2},
+        {q:'“Google Akademik (Scholar)” ne için kullanılır?',o:['film izlemek','akademik makale aramak','müzik indirmek','oyun oynamak'],c:1}
+      ]}
+  };
+  function runQuiz(key){
+    var QZ=QUIZZES[key]; if(!QZ){navigate('tests');return;}
+    var out=document.getElementById('panelContent'); if(!out)return;
+    var QS=QZ.questions, ans=new Array(QS.length).fill(null);
+    out.innerHTML='<div class="px-page-hero"><div>'+badge('YENİ · 12 SORU','accent')+'<h2>'+h(QZ.title)+'</h2><p>'+h(QZ.tagline)+'</p></div><span class="px-hero-icon">'+icon(QZ.icon)+'</span></div>'+
+      '<div class="panel-card" style="margin-top:18px">'+
+      '<div class="pz-head"><div class="pz-ring" id="qzRing" style="--p:0"><span id="qzRingTxt">%0</span></div>'+
+      '<div class="pz-head-copy"><h3>'+QS.length+' soruluk gerçek değerlendirme</h3><p>Her soruda doğru olduğunu düşündüğün seçeneği işaretle; sonunda puanın ve doğru/yanlış dökümün çıkacak.</p></div>'+badge('0 / '+QS.length,'accent')+'</div>'+
+      '<div class="pz-grid">'+QS.map(function(q,i){
+        return '<div class="pz-q" data-q="'+i+'"><div class="qtop"><span class="qno">'+(i+1)+'</span><div><div class="qtxt">'+h(q.q)+'</div></div></div>'+
+        '<div class="qopts" data-i="'+i+'">'+q.o.map(function(op,j){return '<button type="button" class="qopt" data-j="'+j+'"><span class="qopt-l">'+'ABCD'[j]+'</span><span>'+h(op)+'</span></button>';}).join('')+'</div></div>';
+      }).join('')+'</div>'+
+      '<div class="pz-foot"><span class="muted" id="qzHint">Tüm soruları yanıtla; puanını hesaplayalım.</span><button class="primary" id="qzSubmit" disabled>Puanımı hesapla →</button></div></div>';
+    var sb=document.getElementById('qzSubmit');
+    out.querySelectorAll('.qopts').forEach(function(w){
+      w.addEventListener('click',function(e){var b=e.target.closest('button.qopt');if(!b)return;var i=+w.getAttribute('data-i');ans[i]=+b.getAttribute('data-j');
+        Array.prototype.forEach.call(w.children,function(x){x.classList.remove('active');});b.classList.add('active');
+        var card=w.closest('.pz-q');if(card)card.classList.add('done');
+        var d=ans.filter(function(x){return x!==null;}).length,p=Math.round(d/QS.length*100);
+        var ring=document.getElementById('qzRing');if(ring){ring.style.setProperty('--p',p);document.getElementById('qzRingTxt').textContent='%'+p;}
+        var bd=document.querySelector('.pz-head .px-badge');if(bd)bd.textContent=d+' / '+QS.length;
+        var hn=document.getElementById('qzHint');if(hn)hn.textContent=d===QS.length?'Harika! Hesaplamaya hazırız.':'Kalan '+(QS.length-d)+' soru seni bekliyor.';
+        sb.disabled=d!==QS.length;});
+    });
+    sb.addEventListener('click',function(){
+      var correct=0,answers=QS.map(function(q,i){var ok=ans[i]===q.c;if(ok)correct++;return {q:q.q,a:ans[i]==null?'(boş)':q.o[ans[i]],correct:ok};});
+      var score=Math.round(correct/QS.length*100);
+      if(window.TestRetry) TestRetry.add(key,{date:new Date().toLocaleString('tr-TR'),mode:'same',answers:answers,score:score});
+      var sess=(S&&S.get())||{}; if(window.MemberData&&sess.email) MemberData.ensure(sess.email,sess.name);
+      var verdict=score>=85?'Mükemmel! Bu alanda çok güçlü bir altyapın var.':score>=65?'İyi bir seviyedesin; biraz pratikle parlar.':score>=40?'Gelişime açıksın; konuları tekrar etmeni öneririz.':'Temelden çalışmaya başlamanı öneririz.';
+      out.innerHTML='<div class="px-page-hero"><div>'+badge('SONUÇ HAZIR','accent')+'<h2>'+h(QZ.title)+' sonucu 🎯</h2><p>'+h(verdict)+'</p></div><span class="px-hero-icon">'+icon('award')+'</span></div>'+
+        '<div class="iv-layout"><div class="panel-card px-score-card" style="text-align:center"><div class="px-donut" style="--pct:'+score+'"><div><b>'+score+'</b><span>/100</span></div></div>'+
+        '<h2 style="color:var(--c-primary)">'+correct+' doğru · '+(QS.length-correct)+' yanlış</h2><p class="muted">'+h(QZ.title)+' puanın.</p>'+
+        '<div class="panel-actions" style="justify-content:center;margin-top:18px"><button class="primary" id="qzAgain">Tekrar çöz</button><a href="/dashboard/tests.html" data-nav="tests">Diğer testler</a>'+(window.TestRetry&&TestRetry.attempts(key).length>=2?'<button id="qzCompare">2 denemeyi karşılaştır</button>':'')+'</div></div>'+
+        '<div><div class="panel-card">'+cardHead('Soru dökümü','Doğru ve yanlışların')+
+          answers.map(function(a,idx){return '<div class="qrev"><span class="qno">'+(idx+1)+'</span><div style="flex:1"><b>'+h(a.q)+'</b><div class="muted" style="font-size:.74rem">Senin cevabın: '+h(a.a)+'</div></div>'+(a.correct?'<span class="badge badge-success">Doğru</span>':'<span class="badge badge-danger">Yanlış</span>')+'</div>';}).join('')+
+        '</div></div></div>';
+      var ag=document.getElementById('qzAgain');if(ag)ag.addEventListener('click',function(){runQuiz(key);});
+      var qc=document.getElementById('qzCompare');if(qc)qc.addEventListener('click',function(){TestRetry.compare(key,QZ.title+' — Deneme Karşılaştırması');});
+      refreshIcons();
+    });
+    refreshIcons();
+  }
+  function initQuiz(key){return function(){runQuiz(key);};}
+
   /* ---------------- Sınav / Sertifika / Bildirim / Beceri / Liderlik ---------------- */
   var SLS={
     get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
@@ -960,7 +1060,7 @@
     if(s.demo===true&&String(s.email||'').toLowerCase()==='demo@akillikariyer.com')return null;
     return '<div class="panel-card"><div class="empty-state" style="text-align:center;padding:48px 20px"><div class="es-ico">'+icon('lock-keyhole','',40)+'</div><h3>Bu sayfa sadece demo hesabına açıktır</h3><p class="muted">Üye verileri ve test karşılaştırmalarını yalnızca demo hesabı görüntüleyebilir.</p><a href="/dashboard/index.html" class="btn btn-accent">Panele dön</a></div></div>';
   }
-  var TEST_LABELS={career:'Kariyer Testi',personality:'Kişilik Testi',interview:'Mülakat Simülatörü'};
+  var TEST_LABELS={career:'Kariyer Testi',personality:'Kişilik Testi',interview:'Mülakat Simülatörü',sayisal:'Sayısal Mantık Testi',sozel:'Sözel Mantık & Dil Testi',genel:'Genel Kültür & Dijital Okuryazarlık'};
   function openMemberTestModal(key){
     var old=document.getElementById('acMemberModal');if(old)old.remove();
     var members=(window.MemberData?MemberData.get():[]).filter(function(m){return m.tests&&m.tests[key]&&m.tests[key].length;});
@@ -1084,7 +1184,8 @@
       'skill-gap':renderSkillGap,'cv-builder':renderCv,'personality-test':initPersonality,
       'interview-sim':initInterview,profile:renderProfile,settings:renderSettings,
       exams:renderExams,certificates:renderCertificates,notifications:renderNotifications,
-      skills:renderSkills,leaderboard:renderLeaderboard,'test-compare':renderTestCompare,'member-data':renderMemberData};
+      skills:renderSkills,leaderboard:renderLeaderboard,'test-compare':renderTestCompare,'member-data':renderMemberData,
+      sayisal:initQuiz('sayisal'),sozel:initQuiz('sozel'),genel:initQuiz('genel')};
     var rendered=(map[page]||renderIndex)();
     if(rendered!==undefined) out.innerHTML=rendered;
     var t=TITLES[page]||TITLES.index;
