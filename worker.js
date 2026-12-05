@@ -46,6 +46,21 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // Video akisi: dilim (Range) destekli akis — tarayici ileri sarma/kesintisiz oynatma icin 206 sart
+    if (/^\/assets\/video\/.+\.mp4$/.test(url.pathname)) {
+      const headers = {};
+      const range = request.headers.get('range');
+      if (range) headers.range = range;
+      const up = await fetch('https://akillikariyer.netlify.app' + url.pathname + url.search, { headers });
+      const out = new Headers();
+      for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
+        const v = up.headers.get(h);
+        if (v) out.set(h, v);
+      }
+      out.set('cache-control', 'public, max-age=3600');
+      return new Response(up.body, { status: up.status, headers: out });
+    }
+
     if (url.pathname === '/__gate/login' && request.method === 'POST') {
       const form = await request.formData();
       if (!(await botOk(form.get('cf-token')))) {
