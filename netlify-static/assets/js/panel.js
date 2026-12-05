@@ -521,18 +521,114 @@
   }
 
   /* ---------------- Beceri analizi ---------------- */
+  /* ---------------- Beceri Analizi — modern görünüm ---------------- */
+  var SG_SKILLS=[
+    {n:'Problem çözme',s:'Problem',ic:'lightbulb',cat:'Bilişsel',cur:88,tgt:92,
+      plan:['Haftada 3 vaka (case) çalışması çöz; iş ve teknoloji senaryolarıyla pratik yap.','5 Neden ve balık kılçığı gibi kök neden analizi tekniklerini öğren.','Kendi alanının dışında, belirsizliği yüksek problemlerde gönüllü görev al.'],
+      res:['Problem Çözme Teknikleri','Rehber · 8 dk okuma','book-open']},
+    {n:'Analitik düşünme',s:'Analitik',ic:'brain',cat:'Bilişsel',cur:84,tgt:90,
+      plan:['Haftada 2 veri setini uçtan uca analiz et ve sonuçlarını yazılı özetle.','SQL ve elektronik tablo ile sorgulama, Power BI / Sheets ile pano kur.','Karar süreçlerini belgeleyip varsayımlarını düzenli gözden geçir.'],
+      res:['Veri Analizi 101','Rehber · 12 dk okuma','database']},
+    {n:'İletişim',s:'İletişim',ic:'messages-square',cat:'Sosyal',cur:71,tgt:85,
+      plan:['Haftada 1 gün, 3 dakikalık doğaçlama konuşma pratiği yap.','Yazdığın e-posta ve raporlara arkadaşından somut geri bildirim al.','Toplantılarda aktif söz al; kararları özetleyen kişi sen ol.'],
+      res:['Etkili İletişim Masterclass','Video · 18 dk','video']},
+    {n:'Takım çalışması',s:'Takım',ic:'users',cat:'Sosyal',cur:76,tgt:88,
+      plan:['Bir projede koordinatör rolünü üstlen ve sorumluluk haritası çıkar.','Aktif dinleme ve yapıcı geri bildirim tekniklerini çalışma alanında dene.','Açık kaynak veya topluluk projelerine küçük katkılarla başla.'],
+      res:['Ekip İçi Geri Bildirim Rehberi','Rehber · 9 dk okuma','users']},
+    {n:'Zaman yönetimi',s:'Zaman',ic:'clock',cat:'Kişisel',cur:64,tgt:82,
+      plan:['Gününü akşamdan time-block yöntemiyle saat bloklarına böl.','Pomodoro (25 dk odak / 5 dk mola) ile derin çalışma kasını güçlendir.','Haftalık listeni Eisenhower matrisiyle önceliklendir.'],
+      res:['Zaman Yönetimi Masterclass','Video · 24 dk','timer']},
+    {n:'Teknik bilgi',s:'Teknik',ic:'cpu',cat:'Teknik',cur:58,tgt:90,
+      plan:['Python veya SQL için 8 haftalık yapılandırılmış bir yol haritası izle.','Her hafta küçük bir proje geliştirip GitHub profiline ekle.','Kariyer odaklı sertifika programlarına kayıt ol ve tamamla.'],
+      res:['Teknik Portfolyo Oluşturma','Rehber · 12 dk okuma','code']}
+  ];
   function renderSkillGap(){
-    var skills=[['Problem çözme',88,92,'güçlü'],['Analitik düşünme',84,90,'güçlü'],['İletişim',71,85,'gelişim'],['Takım çalışması',76,88,'gelişim'],['Zaman yönetimi',64,82,'öncelik'],['Teknik bilgi',58,90,'öncelik']];
-    return '<div class="px-two-col"><div class="panel-card">'+cardHead('Beceri düzeylerin','Mevcut düzey ve hedef karşılaştırması.')+
-      '<div class="px-skill-list">'+skills.map(function(s){return '<div class="px-skill"><div class="px-skill-top"><b>'+s[0]+'</b>'+badge(s[3],s[3]==='öncelik'?'danger':s[3]==='gelişim'?'warning':'success')+'</div>'+
-        '<div class="px-skill-track"><i class="cur" style="width:'+s[1]+'%"></i><i class="target" style="left:'+s[2]+'%"></i></div>'+
-        '<div class="px-skill-foot"><span>Mevcut %'+s[1]+'</span><span>Hedef %'+s[2]+'</span></div></div>';}).join('')+'</div></div>'+
-      '<div><div class="panel-card px-score-card">'+cardHead('Genel hazırlık','Hedef mesleğe göre.')+
-        '<div class="px-donut" style="--pct:72"><div><b>72</b><span>/100</span></div></div><p class="muted">Teknik bilgi ve zaman yönetimi öne çıkan gelişim alanların.</p></div>'+
-        '<div class="panel-card" style="margin-top:18px">'+cardHead('Önerilen kaynaklar','Sana özel içerikler.')+
-        '<div class="px-resource">'+icon('book-open')+'<div><b>Problem Çözme Teknikleri</b><small>Rehber · 8 dk okuma</small></div></div>'+
-        '<div class="px-resource">'+icon('video')+'<div><b>Zaman Yönetimi Masterclass</b><small>Video · 24 dk</small></div></div>'+
-        '<div class="px-resource">'+icon('code')+'<div><b>Teknik Portfolyo Oluşturma</b><small>Rehber · 12 dk okuma</small></div></div></div></div></div>';
+    var SK=SG_SKILLS,N=SK.length;
+    var st=function(x){var g=x.tgt-x.cur;return g<=6?['güçlü','success']:g>=18?['öncelik','danger']:['gelişim','warning'];};
+    var readiness=Math.round(SK.reduce(function(a,x){return a+x.cur;},0)/N);
+    var cnt={'güçlü':0,'gelişim':0,'öncelik':0};SK.forEach(function(x){cnt[st(x)[0]]++;});
+    var avgGap=Math.round(SK.reduce(function(a,x){return a+(x.tgt-x.cur);},0)/N);
+    /* radar matematiği */
+    var CX=150,CY=150,RR=104;
+    var pt=function(v,i,r){var a=(-90+i*(360/N))*Math.PI/180,rr=(r==null?RR:r)*v/100;return [(CX+rr*Math.cos(a)),(CY+rr*Math.sin(a))];};
+    var poly=function(vals){return vals.map(function(v,i){var p=pt(v,i);return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');};
+    var curV=SK.map(function(x){return x.cur;}),tgtV=SK.map(function(x){return x.tgt;});
+    var rings=[25,50,75,100].map(function(r){return '<polygon class="sg-grid-ring" points="'+poly(SK.map(function(){return r;}))+'"/>';}).join('');
+    var axes=SK.map(function(x,i){var p=pt(100,i);return '<line class="sg-axis" x1="150" y1="150" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'"/>';}).join('');
+    var dots=SK.map(function(x,i){var p=pt(x.cur,i);return '<circle class="sg-dot" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4"/>';}).join('');
+    var labels=SK.map(function(x,i){var p=pt(100,i,RR+24);return '<text class="sg-lbl" x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle">'+h(x.s)+'</text>';}).join('');
+    var radar='<svg class="sg-radar" viewBox="0 0 300 300" role="img" aria-label="Beceri radar grafiği">'+rings+axes+
+      '<polygon class="sg-poly-tgt" points="'+poly(tgtV)+'"/><polygon class="sg-poly-cur" points="'+poly(curV)+'"/>'+dots+labels+'</svg>'+
+      '<div class="sg-legend"><span><i class="cur"></i>Mevcut düzeyin</span><span><i class="tgt"></i>Hedef meslek ortalaması</span></div>';
+    /* kartlar */
+    var gapTone={'güçlü':['var(--c-success-soft)','var(--c-success)'],'gelişim':['var(--c-warning-soft)','var(--c-warning)'],'öncelik':['var(--c-danger-soft)','var(--c-danger)']};
+    var cards=SK.map(function(x){
+      var s=st(x),gt=gapTone[s[0]];
+      return '<article class="sg-card" data-status="'+s[0]+'" tabindex="0" role="button" aria-expanded="false" aria-label="'+h(x.n)+' gelişim planı">'+
+        '<span class="sg-expand-hint">'+icon('chevron-down','width:15px;height:15px')+'</span>'+
+        '<div class="sg-card-top"><div style="display:flex;gap:11px;align-items:center"><span class="sg-card-ic">'+icon(x.ic)+'</span><div><h3>'+h(x.n)+'</h3><div class="sg-sub">'+h(x.cat)+' becerisi</div></div></div>'+badge(s[0],s[1])+'</div>'+
+        '<div class="sg-pct-row"><b>'+x.cur+'</b><small>/100 mevcut</small><span class="sg-gap" style="background:'+gt[0]+';color:'+gt[1]+'">hedefe +'+(x.tgt-x.cur)+'</span></div>'+
+        '<div class="sg-bar"><i style="--w:'+x.cur+'%"></i><span class="sg-tick" style="left:'+x.tgt+'%" title="Hedef %'+x.tgt+'"></span></div>'+
+        '<div class="sg-foot"><span>Mevcut %'+x.cur+'</span><span>Hedef %'+x.tgt+'</span></div>'+
+        '<div class="sg-more"><div class="sg-plan"><h4>🎯 Sana özel gelişim planı</h4><ul>'+
+        x.plan.map(function(p){return '<li>'+icon('check-circle-2','width:15px;height:15px')+'<span>'+h(p)+'</span></li>';}).join('')+'</ul>'+
+        '<div class="sg-res">'+icon(x.res[2])+'<div><b>'+h(x.res[0])+'</b><small>'+h(x.res[1])+'</small></div></div></div></div></article>';
+    }).join('');
+    /* odak kartı: en kritik 2 alan */
+    var focus=SK.slice().sort(function(a,b){return (b.tgt-b.cur)-(a.tgt-a.cur);}).slice(0,2).map(function(x){
+      var s=st(x);
+      return '<div class="sg-focus-row"><span class="fi'+(s[0]==='gelişim'?' warn':'')+'">'+icon(x.ic,'width:17px;height:17px')+'</span>'+
+        '<div class="fb"><b>'+h(x.n)+'</b><small>Hedefe '+(x.tgt-x.cur)+' puan var · bu hafta 30 dk ayır, çarşamba yeniden ölç</small></div>'+
+        '<div class="fbar"><div class="sg-bar" style="--w:'+x.cur+'%"><i style="width:'+x.cur+'%"></i></div><div class="sg-foot" style="margin-top:5px"><span>%'+x.cur+'</span><span>%'+x.tgt+'</span></div></div></div>';
+    }).join('');
+    return '<div class="sg-root">'+
+      '<section class="sg-hero"><div class="sg-hero-in">'+
+        '<div class="sg-hero-copy"><span class="sg-eyebrow">'+icon('target','width:13px;height:13px')+' BECERİ ANALİZİ</span>'+
+        '<h2>Hazırlık seviyeni gör, boşlukları birlikte kapatalım</h2>'+
+        '<p>Becilerin, hedeflediğin mesleğin ortalamasıyla karşılaştırılır; her kart sana özel bir gelişim planı sunar.</p>'+
+        '<div class="sg-stats">'+
+          '<div class="sg-stat">'+icon('trending-up')+'<div><b>'+cnt['güçlü']+'</b> <span>güçlü alan</span></div></div>'+
+          '<div class="sg-stat">'+icon('trending-down')+'<div><b>'+cnt['gelişim']+'</b> <span>gelişim alanı</span></div></div>'+
+          '<div class="sg-stat">'+icon('flame')+'<div><b>'+cnt['öncelik']+'</b> <span>öncelikli alan</span></div></div>'+
+          '<div class="sg-stat">'+icon('gauge')+'<div><b>'+avgGap+'</b> <span>ort. boşluk (puan)</span></div></div>'+
+        '</div></div>'+
+        '<div class="sg-gauge"><svg viewBox="0 0 158 158" aria-hidden="true"><circle class="track" cx="79" cy="79" r="70"/><circle class="prog" id="sgProg" data-p="'+readiness+'" cx="79" cy="79" r="70"/></svg><div class="cap"><b id="sgGaugeNum">0</b><small>HAZIRLIK</small></div></div>'+
+      '</div></section>'+
+      '<div class="sg-grid">'+
+        '<div class="panel-card sg-radar-card">'+cardHead('Beceri haritan','Mevcut düzeyin (dolu) ve hedef meslek ortalaması (kesikli).')+radar+'</div>'+
+        '<div>'+
+          '<div class="sg-tabs" role="tablist" aria-label="Beceri filtreleri">'+
+            '<button type="button" class="sg-tab active" data-sgf="all" role="tab" aria-selected="true">Tümü <span class="n">'+N+'</span></button>'+
+            '<button type="button" class="sg-tab" data-sgf="güçlü" role="tab" aria-selected="false">💪 Güçlü <span class="n">'+cnt['güçlü']+'</span></button>'+
+            '<button type="button" class="sg-tab" data-sgf="gelişim" role="tab" aria-selected="false">🌱 Gelişim <span class="n">'+cnt['gelişim']+'</span></button>'+
+            '<button type="button" class="sg-tab" data-sgf="öncelik" role="tab" aria-selected="false">🔥 Öncelik <span class="n">'+cnt['öncelik']+'</span></button>'+
+          '</div>'+
+          '<div class="sg-cards">'+cards+'</div>'+
+          '<div class="panel-card sg-focus">'+cardHead('Bu haftanın odak alanları','En yüksek etkili iki gelişim alanı.')+'<div class="sg-focus-list">'+focus+'</div></div>'+
+        '</div>'+
+      '</div></div>';
+  }
+  function initSkillGap(){
+    var root=document.querySelector('.sg-root');if(!root)return;
+    setTimeout(function(){root.classList.add('go');},80);
+    var prog=document.getElementById('sgProg');
+    if(prog){var p=+prog.getAttribute('data-p')||0;
+      setTimeout(function(){prog.style.strokeDashoffset=String(Math.round(440*(1-p/100)));},140);
+      var cap=document.getElementById('sgGaugeNum');
+      if(cap){var t0=null;var step=function(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/1100);cap.textContent=String(Math.round(k*p));if(k<1)requestAnimationFrame(step);};
+        setTimeout(function(){requestAnimationFrame(step);},140);}
+    }
+    root.querySelectorAll('[data-sgf]').forEach(function(b){b.addEventListener('click',function(){
+      root.querySelectorAll('[data-sgf]').forEach(function(x){x.classList.remove('active');x.setAttribute('aria-selected','false');});
+      b.classList.add('active');b.setAttribute('aria-selected','true');
+      var f=b.getAttribute('data-sgf');
+      root.querySelectorAll('.sg-card').forEach(function(c){c.classList.toggle('sg-hide',!(f==='all'||c.getAttribute('data-status')===f));});
+    });});
+    root.querySelectorAll('.sg-card').forEach(function(c){
+      var tog=function(){var o=c.classList.toggle('sg-open');c.setAttribute('aria-expanded',String(o));};
+      c.addEventListener('click',tog);
+      c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}});
+    });
   }
 
   /* ---------------- CV ---------------- */
@@ -1195,6 +1291,7 @@
   }
 
   function bindPage(){
+    if(page==='skill-gap'){initSkillGap();}
     var s=document.getElementById('panelSearch');
     if(s){s.addEventListener('input',function(){renderExploreList(s.value,document.querySelector('#exploreFilters .active').getAttribute('data-cat'));});renderExploreList('','Tümü');}
     document.querySelectorAll('#exploreFilters .px-chip').forEach(function(b){b.addEventListener('click',function(){
