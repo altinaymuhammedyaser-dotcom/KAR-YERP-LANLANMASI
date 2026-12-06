@@ -1787,6 +1787,23 @@ body[data-dashboard] .sg-card:hover:after{opacity:1}
   background:#1e293b!important;border-color:#334155!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 
+/* Cam yan menu - secime bagli, sayfa arkasindaki isik mesh menuden de gorunur */
+[data-sidebar-glass] body[data-dashboard] .panel-side{
+  background:linear-gradient(165deg,rgba(14,36,61,.68),rgba(10,28,50,.64) 55%,rgba(7,21,39,.74));
+  -webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);
+  border-right:1px solid rgba(255,255,255,.18);
+  box-shadow:18px 0 60px -40px rgba(8,25,44,.9),inset 1px 0 0 rgba(255,255,255,.07);
+}
+[data-sidebar-glass] body[data-dashboard] .panel-nav a.is-active{
+  background:linear-gradient(95deg,rgba(22,184,176,.34),rgba(22,184,176,.10));
+  border:1px solid rgba(95,227,216,.22);
+  box-shadow:inset 3px 0 0 #16B8B0,0 10px 24px -16px rgba(22,184,176,.9);
+}
+[data-sidebar-glass] body[data-dashboard] .panel-nav a:hover{background:rgba(255,255,255,.12)}
+[data-theme="dark"][data-sidebar-glass] body[data-dashboard] .panel-side{
+  background:linear-gradient(165deg,rgba(9,22,42,.70),rgba(6,16,32,.66));
+}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }

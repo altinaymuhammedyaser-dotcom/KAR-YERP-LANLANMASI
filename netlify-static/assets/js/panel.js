@@ -696,6 +696,11 @@
   }
 
   /* ---------------- Ayarlar ---------------- */
+  function applySidebarGlass(){
+    var p=JSON.parse(localStorage.getItem('akk_prefs')||'{}');
+    if(p.sidebarGlass===false)document.documentElement.removeAttribute('data-sidebar-glass');
+    else document.documentElement.setAttribute('data-sidebar-glass','on');
+  }
   function renderSettings(){
     var prefs=JSON.parse(localStorage.getItem('akk_prefs')||'{}');
     var theme=localStorage.getItem('akk-theme')||(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
@@ -735,6 +740,9 @@
         '<div class="panel-card">'+cardHead('Panel yüzeyi','Kartların ve sayfa zemininin cam hissi.')+
           '<div class="px-theme-cards"><button type="button" class="px-theme-card '+(surface!=='solid'?'active':'')+'" data-surface-set="glass"><span class="px-theme-preview glass"><i></i><i></i><i></i></span><b>🪟 Cam efekti</b><small>Yarı saydam, ışık alan yüzeyler</small></button>'+
           '<button type="button" class="px-theme-card '+(surface==='solid'?'active':'')+'" data-surface-set="solid"><span class="px-theme-preview solid"><i></i><i></i><i></i></span><b>◻️ Beyaz yüzey</b><small>Klasik, tam beyaz kartlar</small></button></div></div>'+
+        '<div class="panel-card">'+cardHead('Yan menü','Sol menünün arka planı.')+
+          tog('sidebarGlass','Cam yan menü','Menü arkasını saydam, ışığı alan cam yap',prefs.sidebarGlass!==false)+
+          '<p class="muted">Kapattığında klasik lacivert, tam opak menü kullanılır.</p></div>'+
         '<div class="panel-card">'+cardHead('Vurgu rengi','Panelin ana rengini değiştir.')+'<div class="px-accent-grid">'+
           [['teal','#16B8B0'],['blue','#2D7DD2'],['violet','#8B5CF6'],['rose','#E05A4E'],['amber','#F0A43A']].map(function(a){
             return '<button type="button" class="px-accent'+(accent===a[0]?' active':'')+'" data-accent="'+a[0]+'" style="--sw:'+a[1]+'" title="'+a[0]+'"><span></span></button>';}).join('')+'</div>'+
@@ -1329,6 +1337,7 @@
       if(k<0)d.push(i);else d.splice(k,1);localStorage.setItem('akk_roadmap',JSON.stringify(d));render();});});
     document.querySelectorAll('[data-pref]').forEach(function(b){b.addEventListener('click',function(){
       var p=JSON.parse(localStorage.getItem('akk_prefs')||'{}'),k=b.getAttribute('data-pref');p[k]=!p[k];localStorage.setItem('akk_prefs',JSON.stringify(p));
+      if(k==='sidebarGlass')applySidebarGlass();
       b.classList.toggle('on');b.setAttribute('aria-pressed',String(!!p[k]));});});
     document.querySelectorAll('#settingsTabs [data-tab]').forEach(function(b){b.addEventListener('click',function(){
       document.querySelectorAll('#settingsTabs [data-tab]').forEach(function(x){x.classList.remove('active');});b.classList.add('active');
@@ -1419,6 +1428,7 @@
     var k=a.getAttribute('data-nav');if(!PAGE_BY_PATH[fileFor(k)])return;e.preventDefault();navigate(k,true);});
   window.addEventListener('popstate',function(){var f=location.pathname.split('/').pop()||'index.html';navigate(PAGE_BY_PATH[f]||'index',false);});
 
+  applySidebarGlass();
   if(careers.length){render();animatePage();}
   else fetch('/assets/data/careers.json').then(function(r){return r.json();}).then(function(d){careers=d;render();animatePage();}).catch(function(){render();animatePage();});
 })();
