@@ -1480,42 +1480,78 @@ details.px-attempt[open] summary:after{transform:rotate(180deg)}
 [data-theme="dark"] .sg-poly-cur{fill:color-mix(in srgb,var(--sg-hue) 24%,transparent)}
 
 /* ==========================================================================
-   GLASS PANEL - cam efektli panel yuzeyi
-   Acik tema: beyaz cam. Koyu tema: lacivert cam. Arka plan her zaman cam/gradyan.
+   GLASS PANEL v2 - mesh/aurora + film grain + selective frosted glass
+   Based on researched premium patterns (modgrad / Gradient-Studio /
+   Apple WWDC25 Liquid Glass guidance):
+   - layered blob mesh with slow GPU drift, baked soft falloff (no filter flicker)
+   - SVG fractal grain + fine dither overlay (kills 8-bit gradient banding)
+   - glass on navigation chrome, higher-opacity fills on data surfaces
+   - tabular numerals, @supports fallback, prefers-contrast solid mode
+   Light theme = white glass. Dark theme = navy glass. Never a flat backdrop.
    ========================================================================== */
 body[data-dashboard],
 [data-theme="dark"] body[data-dashboard]{background:transparent}
 
+:root{
+  --sg-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sg-dither:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+}
+
+/* Layer 1 - slow drifting colour field behind the mesh */
+body[data-dashboard]::before{
+  content:"";position:fixed;inset:-20%;z-index:-3;pointer-events:none;
+  background:
+    radial-gradient(42% 38% at 22% 16%,rgba(22,184,176,.26),transparent 72%),
+    radial-gradient(44% 40% at 78% 82%,rgba(28,70,109,.20),transparent 72%),
+    radial-gradient(38% 34% at 60% 44%,rgba(95,227,216,.14),transparent 74%);
+  animation:pxBlobDrift 38s ease-in-out infinite alternate;
+}
+[data-theme="dark"] body[data-dashboard]::before{
+  background:
+    radial-gradient(42% 38% at 22% 16%,rgba(22,184,176,.16),transparent 72%),
+    radial-gradient(48% 44% at 80% 80%,rgba(28,70,109,.42),transparent 74%),
+    radial-gradient(40% 36% at 60% 44%,rgba(22,184,176,.10),transparent 74%);
+}
+@keyframes pxBlobDrift{from{transform:translate3d(-2%,2%,0) scale(1.03)}to{transform:translate3d(2%,-2%,0) scale(1.10)}}
+@keyframes pxMeshDrift{from{transform:translate3d(1.5%,-1%,0) scale(1.02)}to{transform:translate3d(-1.5%,1.5%,0) scale(1.06)}}
+
+/* Layer 2 - mesh gradient + faint blueprint grid */
 .panel-layout{position:relative;isolation:isolate;background:transparent}
 .panel-layout:before{
   content:"";position:fixed;inset:-18%;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(circle at 17% 20%,rgba(22,184,176,.30),transparent 34%),
-    radial-gradient(circle at 85% 10%,rgba(28,70,109,.28),transparent 37%),
-    radial-gradient(circle at 72% 90%,rgba(22,184,176,.19),transparent 38%),
-    linear-gradient(135deg,#EAF3F9 0%,#F9FBFD 45%,#E7F3F3 100%);
-  animation:pxGlassDrift 26s ease-in-out infinite alternate;
+    linear-gradient(rgba(20,43,74,.030) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(20,43,74,.030) 1px,transparent 1px),
+    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.32),transparent 70%),
+    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.30),transparent 72%),
+    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.22),transparent 70%),
+    radial-gradient(56% 50% at 6% 96%,rgba(28,70,109,.16),transparent 72%),
+    linear-gradient(135deg,#EAF4FA 0%,#F9FBFD 46%,#E6F3F2 100%);
+  background-size:46px 46px,46px 46px,auto,auto,auto,auto,auto;
+  animation:pxMeshDrift 30s ease-in-out infinite alternate;
 }
-.panel-layout:after{
-  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background-image:linear-gradient(rgba(20,43,74,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(20,43,74,.035) 1px,transparent 1px);
-  background-size:46px 46px;
-  -webkit-mask-image:radial-gradient(circle at 50% 40%,#000 18%,transparent 80%);
-  mask-image:radial-gradient(circle at 50% 40%,#000 18%,transparent 80%);
-}
-@keyframes pxGlassDrift{from{transform:translate3d(-1.5%,1%,0) scale(1.02)}to{transform:translate3d(1.5%,-1.5%,0) scale(1.07)}}
 [data-theme="dark"] .panel-layout:before{
   background:
-    radial-gradient(circle at 15% 18%,rgba(22,184,176,.20),transparent 34%),
-    radial-gradient(circle at 86% 8%,rgba(28,70,109,.48),transparent 38%),
-    radial-gradient(circle at 70% 92%,rgba(22,184,176,.13),transparent 38%),
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),
+    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.18),transparent 72%),
+    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.48),transparent 72%),
+    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.12),transparent 72%),
+    radial-gradient(56% 50% at 6% 96%,rgba(12,30,53,.55),transparent 72%),
     linear-gradient(135deg,#0A1425 0%,#101F34 55%,#0B1A2D 100%);
 }
-[data-theme="dark"] .panel-layout:after{
-  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+
+/* Layer 3 - film grain + fine dither over the whole ambient field */
+.panel-layout:after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:var(--sg-grain),var(--sg-dither);
+  background-size:160px 160px,120px 120px;
+  opacity:.55;mix-blend-mode:overlay;
+  -webkit-mask-image:radial-gradient(circle at 50% 40%,#000 10%,rgba(0,0,0,.6) 100%);
+  mask-image:radial-gradient(circle at 50% 40%,#000 10%,rgba(0,0,0,.6) 100%);
 }
 
-/* Cam yuzey - kartlar, istatistikler, paneller */
+/* Data surfaces - glass still visible, but dense text stays crisp */
 body[data-dashboard] .panel-card,
 body[data-dashboard] .panel-stat,
 body[data-dashboard] .panel-career,
@@ -1524,10 +1560,10 @@ body[data-dashboard] .sg-card,
 body[data-dashboard] .sg-focus-row,
 body[data-dashboard] .qopts,
 body[data-dashboard] .panel-gate .box{
-  background:linear-gradient(150deg,rgba(255,255,255,.84),rgba(255,255,255,.60));
-  -webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%);
-  border:1px solid rgba(255,255,255,.92);
-  box-shadow:0 20px 48px -28px rgba(20,43,74,.42),inset 0 1px 0 rgba(255,255,255,.95);
+  background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.78));
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 22px 50px -30px rgba(20,43,74,.40),inset 0 1px 0 rgba(255,255,255,.98);
 }
 [data-theme="dark"] body[data-dashboard] .panel-card,
 [data-theme="dark"] body[data-dashboard] .panel-stat,
@@ -1537,14 +1573,14 @@ body[data-dashboard] .panel-gate .box{
 [data-theme="dark"] body[data-dashboard] .sg-focus-row,
 [data-theme="dark"] body[data-dashboard] .qopts,
 [data-theme="dark"] body[data-dashboard] .panel-gate .box{
-  background:linear-gradient(150deg,rgba(27,46,73,.78),rgba(13,27,46,.68));
-  border:1px solid rgba(255,255,255,.11);
-  box-shadow:0 24px 56px -28px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.07);
+  background:linear-gradient(150deg,rgba(27,46,73,.90),rgba(13,27,46,.82));
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 26px 58px -30px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08);
 }
 
-/* Yan menu - yari saydam lacivert cam */
+/* Navigation chrome - the clearest glass lives here */
 body[data-dashboard] .panel-side{
-  background:linear-gradient(165deg,rgba(19,45,75,.93),rgba(11,33,56,.90) 55%,rgba(8,24,42,.94));
+  background:linear-gradient(165deg,rgba(19,45,75,.92),rgba(11,33,56,.89) 55%,rgba(8,24,42,.94));
   -webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%);
   border-right:1px solid rgba(255,255,255,.14);
   box-shadow:18px 0 56px -38px rgba(8,25,44,.95);
@@ -1552,55 +1588,92 @@ body[data-dashboard] .panel-side{
 [data-theme="dark"] body[data-dashboard] .panel-side{
   background:linear-gradient(165deg,rgba(12,27,49,.94),rgba(8,19,36,.92));
 }
-
-/* Ust baslik cam seridi */
 body[data-dashboard] .panel-top{
-  background:linear-gradient(110deg,rgba(255,255,255,.80),rgba(255,255,255,.58));
-  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  background:linear-gradient(110deg,rgba(255,255,255,.82),rgba(255,255,255,.58));
+  -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
   border:1px solid rgba(255,255,255,.92);border-radius:18px;
   padding:14px 18px 15px;margin-bottom:18px;
   box-shadow:0 16px 36px -26px rgba(20,43,74,.42);
 }
 [data-theme="dark"] body[data-dashboard] .panel-top{
-  background:linear-gradient(110deg,rgba(27,46,73,.80),rgba(14,28,48,.66));
-  border-color:rgba(255,255,255,.10);
+  background:linear-gradient(110deg,rgba(27,46,73,.82),rgba(14,28,48,.68));
+  border-color:rgba(255,255,255,.11);
 }
 
-/* Formlar, inputlar ve butonlar cam */
+/* Forms, buttons, tables */
 body[data-dashboard] .panel-form input,
 body[data-dashboard] .panel-form textarea,
 body[data-dashboard] .panel-form select,
 body[data-dashboard] .panel-input{
-  background:rgba(255,255,255,.74);border-color:rgba(255,255,255,.9);
+  background:rgba(255,255,255,.76);border-color:rgba(255,255,255,.92);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
 }
 [data-theme="dark"] body[data-dashboard] .panel-form input,
 [data-theme="dark"] body[data-dashboard] .panel-form textarea,
 [data-theme="dark"] body[data-dashboard] .panel-form select,
 [data-theme="dark"] body[data-dashboard] .panel-input{
-  background:rgba(12,26,45,.58);border-color:rgba(255,255,255,.12);
+  background:rgba(12,26,45,.62);border-color:rgba(255,255,255,.13);
 }
 body[data-dashboard] .panel-actions a,
 body[data-dashboard] .panel-actions button{
-  background:rgba(255,255,255,.68);border-color:rgba(255,255,255,.92);
+  background:rgba(255,255,255,.70);border-color:rgba(255,255,255,.92);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
 body[data-dashboard] .panel-actions .primary{border-color:transparent}
 [data-theme="dark"] body[data-dashboard] .panel-actions a,
 [data-theme="dark"] body[data-dashboard] .panel-actions button{
-  background:rgba(16,32,54,.66);border-color:rgba(255,255,255,.12);
+  background:rgba(16,32,54,.68);border-color:rgba(255,255,255,.13);
 }
-
-/* Tablolar ve ilerleme cizgileri cam uyumu */
 body[data-dashboard] table{background:transparent}
-body[data-dashboard] thead th{background:rgba(22,184,176,.09);border-color:rgba(255,255,255,.6)}
+body[data-dashboard] thead th{background:rgba(22,184,176,.10);border-color:rgba(255,255,255,.6)}
 body[data-dashboard] tbody td,
 body[data-dashboard] tbody tr{border-color:rgba(20,43,74,.08)}
 body[data-dashboard] .panel-bar{background:rgba(20,43,74,.10)}
-[data-theme="dark"] body[data-dashboard] thead th{background:rgba(22,184,176,.13);border-color:rgba(255,255,255,.09)}
+[data-theme="dark"] body[data-dashboard] thead th{background:rgba(22,184,176,.14);border-color:rgba(255,255,255,.10)}
 [data-theme="dark"] body[data-dashboard] tbody td,
-[data-theme="dark"] body[data-dashboard] tbody tr{border-color:rgba(255,255,255,.08)}
+[data-theme="dark"] body[data-dashboard] tbody tr{border-color:rgba(255,255,255,.09)}
 [data-theme="dark"] body[data-dashboard] .panel-bar{background:rgba(255,255,255,.11)}
+
+/* Numbers must not jitter when live data updates */
+body[data-dashboard] .panel-stat b,
+body[data-dashboard] .ov-stat b,
+body[data-dashboard] .sg-card b{font-variant-numeric:tabular-nums}
+
+/* Fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  body[data-dashboard] .panel-card,
+  body[data-dashboard] .panel-stat,
+  body[data-dashboard] .panel-career,
+  body[data-dashboard] .chart-card,
+  body[data-dashboard] .sg-card,
+  body[data-dashboard] .sg-focus-row,
+  body[data-dashboard] .qopts{background:#fff}
+  [data-theme="dark"] body[data-dashboard] .panel-card,
+  [data-theme="dark"] body[data-dashboard] .panel-stat,
+  [data-theme="dark"] body[data-dashboard] .panel-career,
+  [data-theme="dark"] body[data-dashboard] .chart-card,
+  [data-theme="dark"] body[data-dashboard] .sg-card,
+  [data-theme="dark"] body[data-dashboard] .sg-focus-row,
+  [data-theme="dark"] body[data-dashboard] .qopts{background:#14233b}
+}
+
+/* Solid mode for users who ask for higher contrast */
+@media(prefers-contrast:more){
+  body[data-dashboard] .panel-card,
+  body[data-dashboard] .panel-stat,
+  body[data-dashboard] .panel-career,
+  body[data-dashboard] .chart-card,
+  body[data-dashboard] .sg-card,
+  body[data-dashboard] .sg-focus-row,
+  body[data-dashboard] .qopts{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+  [data-theme="dark"] body[data-dashboard] .panel-card,
+  [data-theme="dark"] body[data-dashboard] .panel-stat,
+  [data-theme="dark"] body[data-dashboard] .panel-career,
+  [data-theme="dark"] body[data-dashboard] .chart-card,
+  [data-theme="dark"] body[data-dashboard] .sg-card,
+  [data-theme="dark"] body[data-dashboard] .sg-focus-row,
+  [data-theme="dark"] body[data-dashboard] .qopts{background:#0b1524;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 
 @media(max-width:900px){
   body[data-dashboard] .panel-main{padding:16px 14px 50px}
