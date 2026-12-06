@@ -1501,16 +1501,16 @@ body[data-dashboard],
 body[data-dashboard]::before{
   content:"";position:fixed;inset:-20%;z-index:-3;pointer-events:none;
   background:
-    radial-gradient(42% 38% at 22% 16%,rgba(22,184,176,.26),transparent 72%),
-    radial-gradient(44% 40% at 78% 82%,rgba(28,70,109,.20),transparent 72%),
-    radial-gradient(38% 34% at 60% 44%,rgba(95,227,216,.14),transparent 74%);
+    radial-gradient(42% 38% at 22% 16%,rgba(22,184,176,.34),transparent 72%),
+    radial-gradient(44% 40% at 78% 82%,rgba(28,70,109,.26),transparent 72%),
+    radial-gradient(38% 34% at 60% 44%,rgba(95,227,216,.18),transparent 74%);
   animation:pxBlobDrift 38s ease-in-out infinite alternate;
 }
 [data-theme="dark"] body[data-dashboard]::before{
   background:
-    radial-gradient(42% 38% at 22% 16%,rgba(22,184,176,.16),transparent 72%),
-    radial-gradient(48% 44% at 80% 80%,rgba(28,70,109,.42),transparent 74%),
-    radial-gradient(40% 36% at 60% 44%,rgba(22,184,176,.10),transparent 74%);
+    radial-gradient(42% 38% at 22% 16%,rgba(22,184,176,.24),transparent 72%),
+    radial-gradient(48% 44% at 80% 80%,rgba(28,70,109,.52),transparent 74%),
+    radial-gradient(40% 36% at 60% 44%,rgba(22,184,176,.16),transparent 74%);
 }
 @keyframes pxBlobDrift{from{transform:translate3d(-2%,2%,0) scale(1.03)}to{transform:translate3d(2%,-2%,0) scale(1.10)}}
 @keyframes pxMeshDrift{from{transform:translate3d(1.5%,-1%,0) scale(1.02)}to{transform:translate3d(-1.5%,1.5%,0) scale(1.06)}}
@@ -1522,23 +1522,25 @@ body[data-dashboard]::before{
   background:
     linear-gradient(rgba(20,43,74,.030) 1px,transparent 1px),
     linear-gradient(90deg,rgba(20,43,74,.030) 1px,transparent 1px),
-    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.32),transparent 70%),
-    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.30),transparent 72%),
-    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.22),transparent 70%),
-    radial-gradient(56% 50% at 6% 96%,rgba(28,70,109,.16),transparent 72%),
-    linear-gradient(135deg,#EAF4FA 0%,#F9FBFD 46%,#E6F3F2 100%);
-  background-size:46px 46px,46px 46px,auto,auto,auto,auto,auto;
+    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.44),transparent 72%),
+    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.38),transparent 74%),
+    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.32),transparent 72%),
+    radial-gradient(56% 50% at 6% 96%,rgba(28,70,109,.22),transparent 74%),
+    radial-gradient(42% 36% at 54% 46%,rgba(95,227,216,.20),transparent 76%),
+    linear-gradient(135deg,#DDEFF3 0%,#F8FBFD 46%,#E3EFF9 100%);
+  background-size:46px 46px,46px 46px,auto,auto,auto,auto,auto,auto;
   animation:pxMeshDrift 30s ease-in-out infinite alternate;
 }
 [data-theme="dark"] .panel-layout:before{
   background:
     linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),
-    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.18),transparent 72%),
-    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.48),transparent 72%),
-    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.12),transparent 72%),
-    radial-gradient(56% 50% at 6% 96%,rgba(12,30,53,.55),transparent 72%),
-    linear-gradient(135deg,#0A1425 0%,#101F34 55%,#0B1A2D 100%);
+    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.28),transparent 72%),
+    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.58),transparent 74%),
+    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.18),transparent 72%),
+    radial-gradient(56% 50% at 6% 96%,rgba(12,30,53,.62),transparent 74%),
+    radial-gradient(42% 36% at 54% 46%,rgba(22,184,176,.14),transparent 76%),
+    linear-gradient(135deg,#091323 0%,#10233B 55%,#0A1A2E 100%);
 }
 
 /* Layer 3 - film grain + fine dither over the whole ambient field */
@@ -1614,15 +1616,20 @@ body[data-dashboard] .panel-input{
 [data-theme="dark"] body[data-dashboard] .panel-input{
   background:rgba(12,26,45,.62);border-color:rgba(255,255,255,.13);
 }
-body[data-dashboard] .panel-actions a,
-body[data-dashboard] .panel-actions button{
-  background:rgba(255,255,255,.70);border-color:rgba(255,255,255,.92);
+body[data-dashboard] .panel-actions a:not(.primary),
+body[data-dashboard] .panel-actions button:not(.primary){
+  background:rgba(255,255,255,.70);border-color:rgba(255,255,255,.92);color:var(--c-text);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
-body[data-dashboard] .panel-actions .primary{border-color:transparent}
-[data-theme="dark"] body[data-dashboard] .panel-actions a,
-[data-theme="dark"] body[data-dashboard] .panel-actions button{
-  background:rgba(16,32,54,.68);border-color:rgba(255,255,255,.13);
+body[data-dashboard] .panel-actions .primary{
+  background:linear-gradient(135deg,#16B8B0,#0E918B);border-color:transparent;color:#fff
+}
+[data-theme="dark"] body[data-dashboard] .panel-actions a:not(.primary),
+[data-theme="dark"] body[data-dashboard] .panel-actions button:not(.primary){
+  background:rgba(16,32,54,.68);border-color:rgba(255,255,255,.13);color:var(--c-text);
+}
+[data-theme="dark"] body[data-dashboard] .panel-actions .primary{
+  background:linear-gradient(135deg,#16B8B0,#0E918B);border-color:transparent;color:#fff
 }
 body[data-dashboard] table{background:transparent}
 body[data-dashboard] thead th{background:rgba(22,184,176,.10);border-color:rgba(255,255,255,.6)}
