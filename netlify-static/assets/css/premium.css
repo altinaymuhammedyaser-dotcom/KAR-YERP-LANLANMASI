@@ -1505,11 +1505,11 @@ body[data-dashboard],
 body[data-dashboard]::before{
   content:"";position:fixed;inset:-20%;z-index:-4;pointer-events:none;
   background:
-    linear-gradient(105deg,transparent 34%,rgba(95,227,216,.10) 46%,transparent 58%),
-    linear-gradient(75deg,transparent 58%,rgba(28,70,109,.07) 70%,transparent 82%),
-    radial-gradient(40% 36% at 20% 18%,rgba(22,184,176,.22),transparent 72%),
-    radial-gradient(42% 38% at 82% 78%,rgba(59,130,190,.16),transparent 74%),
-    radial-gradient(36% 32% at 56% 50%,rgba(95,227,216,.11),transparent 76%);
+    linear-gradient(105deg,transparent 32%,rgba(95,227,216,.14) 46%,transparent 60%),
+    linear-gradient(75deg,transparent 56%,rgba(28,70,109,.10) 70%,transparent 84%),
+    radial-gradient(40% 36% at 20% 18%,rgba(22,184,176,.30),transparent 74%),
+    radial-gradient(42% 38% at 82% 78%,rgba(59,130,190,.22),transparent 76%),
+    radial-gradient(36% 32% at 56% 50%,rgba(95,227,216,.15),transparent 78%);
   animation:pxBlobDrift 38s ease-in-out infinite alternate;
 }
 [data-theme="dark"] body[data-dashboard]::before{
@@ -1542,12 +1542,12 @@ body[data-dashboard]::after{
 .panel-layout:before{
   content:"";position:fixed;inset:-18%;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.21),transparent 72%),
-    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.18),transparent 74%),
-    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.15),transparent 72%),
-    radial-gradient(56% 50% at 6% 96%,rgba(28,70,109,.11),transparent 74%),
-    radial-gradient(42% 36% at 54% 46%,rgba(95,227,216,.10),transparent 76%),
-    linear-gradient(135deg,#F6F9FB 0%,#FCFDFE 46%,#F1F8F8 100%);
+    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.34),transparent 74%),
+    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.28),transparent 76%),
+    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.24),transparent 74%),
+    radial-gradient(56% 50% at 6% 96%,rgba(28,70,109,.17),transparent 76%),
+    radial-gradient(42% 36% at 54% 46%,rgba(95,227,216,.16),transparent 78%),
+    linear-gradient(135deg,#E8F4F5 0%,#F4F8FC 46%,#E4EFF8 100%);
   animation:pxMeshDrift 30s ease-in-out infinite alternate;
 }
 [data-theme="dark"] .panel-layout:before{
@@ -1582,8 +1582,8 @@ body[data-dashboard] .ov-stat,
 body[data-dashboard] .qopts,
 body[data-dashboard] .panel-gate .box{
   background:
-    linear-gradient(115deg,rgba(255,255,255,.72),rgba(255,255,255,0) 46%) padding-box,
-    linear-gradient(155deg,rgba(255,255,255,.74),rgba(250,253,255,.54)) padding-box,
+    linear-gradient(115deg,rgba(255,255,255,.66),rgba(255,255,255,0) 46%) padding-box,
+    linear-gradient(155deg,rgba(255,255,255,.68),rgba(250,253,255,.46)) padding-box,
     linear-gradient(135deg,rgba(22,184,176,.65),rgba(28,70,109,.14) 45%,rgba(255,255,255,.95)) border-box;
   -webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%);
   border:1px solid transparent;
@@ -1615,8 +1615,8 @@ body[data-dashboard] .panel-side{
 }
 body[data-dashboard] .panel-top{
   background:
-    linear-gradient(115deg,rgba(255,255,255,.70),rgba(255,255,255,0) 46%),
-    linear-gradient(110deg,rgba(255,255,255,.78),rgba(250,252,253,.56));
+    linear-gradient(115deg,rgba(255,255,255,.64),rgba(255,255,255,0) 46%),
+    linear-gradient(110deg,rgba(255,255,255,.70),rgba(250,252,253,.48));
   -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
   border:1px solid rgba(20,43,74,.06);border-radius:18px;
   padding:14px 18px 15px;margin-bottom:18px;
