@@ -2011,6 +2011,16 @@ body[data-dashboard] .panel-actions .primary,
 body[data-dashboard] .btn-accent{background:linear-gradient(135deg,#13A39C,#0B7D78)!important}
 body[data-dashboard] .panel-badge{background:rgba(22,184,176,.14)!important;color:#9EE4DC!important}
 
+body[data-dashboard] .ov-hero{
+  background:linear-gradient(118deg,#142B4A 0%,#193C5B 55%,#15505E 100%)!important;
+  box-shadow:0 24px 50px -30px rgba(0,0,0,.75)!important;
+}
+body[data-dashboard] .ov-hero-actions a.primary{
+  background:linear-gradient(135deg,#13A39C,#0B7D78)!important;
+  box-shadow:0 10px 22px -14px rgba(22,184,176,.5)!important;
+}
+body[data-dashboard] .ov-hero-side{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
