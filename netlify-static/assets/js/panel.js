@@ -1329,7 +1329,7 @@
     document.querySelectorAll('[data-surface-set]').forEach(function(b){b.addEventListener('click',function(){
       var v=b.getAttribute('data-surface-set');
       if(v==='solid'){document.documentElement.setAttribute('data-panel-surface','solid');localStorage.setItem('akk-panel-surface','solid');}
-      else{document.documentElement.removeAttribute('data-panel-surface');localStorage.setItem('akk-panel-surface','glass');}
+      else{document.documentElement.setAttribute('data-panel-surface','glass');localStorage.setItem('akk-panel-surface','glass');}
       var tab=document.querySelector('#settingsTabs .active');
       var key=tab?tab.getAttribute('data-tab'):null;
       render();
