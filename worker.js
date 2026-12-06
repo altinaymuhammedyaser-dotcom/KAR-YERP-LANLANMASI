@@ -86,6 +86,19 @@ export default {
       return new Response(GATE, { headers: { 'content-type': 'text/html; charset=utf-8' } });
     }
 
+    // HTML, CSS, JS ve veri dosyalari Netlify'dan taze alinir:
+    // Workers statik varlik katmani eski surumu edge cache'de tutabiliyor.
+    const isDoc = url.pathname === '/' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+    const isFreshAsset = /^\/assets\/(css|js|data)\//.test(url.pathname);
+    if (isDoc || isFreshAsset) {
+      const up = await fetch('https://akillikariyer.netlify.app' + url.pathname + url.search);
+      const out = new Headers();
+      const ct = up.headers.get('content-type');
+      if (ct) out.set('content-type', ct);
+      out.set('cache-control', 'no-store');
+      return new Response(up.body, { status: up.status, headers: out });
+    }
+
     return env.ASSETS.fetch(request);
   }
 };
