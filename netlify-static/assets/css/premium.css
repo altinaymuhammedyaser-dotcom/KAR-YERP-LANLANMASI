@@ -2437,7 +2437,7 @@ html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-
 html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-main thead th{background:rgba(22,184,176,.12)!important;color:#E7EEF6!important}
 html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-main tbody tr{border-color:rgba(220,230,240,.12)!important}
 
-/* Görseldeki menü durumu: yalnız aktif satır mavi-gri, hover satırı yumuşak teal */
+/* Görseldeki lacivert menü: gri seçili dolguyu sidebar laciverdine çevir */
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a{
   background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;
   color:rgba(255,255,255,.82)!important;
@@ -2446,9 +2446,9 @@ html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a{
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a span,
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a svg{color:rgba(255,255,255,.86)!important;stroke:rgba(255,255,255,.86)!important}
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a.is-active{
-  background:#344F68!important;
-  border-color:rgba(220,235,245,.06)!important;
-  box-shadow:none!important;
+  background:linear-gradient(100deg,#1B3851,#203E56)!important;
+  border-color:rgba(120,215,210,.22)!important;
+  box-shadow:inset 3px 0 0 #16B8B0,0 5px 14px -10px rgba(0,0,0,.5)!important;
   color:#F4F7FA!important;
 }
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a.is-active span,
