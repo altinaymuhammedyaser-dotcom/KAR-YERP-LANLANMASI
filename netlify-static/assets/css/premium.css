@@ -2164,6 +2164,23 @@ html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-
 html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a.is-active,
 html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a.is-active span{color:#E2EAF2!important}
 
+/* Beyaz yazilarin son bir kademe daha yumusatilmasi */
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a span{color:#C2CDDA!important}
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a.is-active,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a.is-active span{color:#D3DEEA!important}
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ux-page-hero *,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .dash-hero *,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-hero *{color:#C7D3E0!important}
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ux-page-hero h2,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .dash-hero h2,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-hero h2{color:#D8E1EC!important}
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card span{color:#97A8BC!important}
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-nav a,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-nav a span{color:#CBD6E2!important}
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] h2,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] b{color:#D2DDE8!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
