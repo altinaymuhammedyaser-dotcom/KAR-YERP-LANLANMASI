@@ -58,6 +58,7 @@ export default {
         if (v) out.set(h, v);
       }
       out.set('cache-control', 'public, max-age=3600');
+      out.set('x-range-debug', range || 'YOK');
       return new Response(up.body, { status: up.status, headers: out });
     }
 
