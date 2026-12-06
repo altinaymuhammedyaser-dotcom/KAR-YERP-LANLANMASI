@@ -2181,6 +2181,73 @@ html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-
 [data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] h2,
 [data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] b{color:#D2DDE8!important}
 
+/* ============================================================
+   SOFT WHITE - saf beyazlari yumusak, az parlak tonlarla degistir
+   ============================================================ */
+/* Yazi: hicbir yerde saf beyaz kalmasin */
+body[data-dashboard] .panel-nav a,
+body[data-dashboard] .panel-nav a span,
+body[data-dashboard] .panel-user b,
+body[data-dashboard] .panel-brand{color:#D0DAE5!important}
+body[data-dashboard] .panel-nav a.is-active,
+body[data-dashboard] .panel-nav a.is-active span{color:#DAE4EE!important}
+body[data-dashboard] .panel-user small{color:#A7B5C5!important}
+body[data-dashboard] .ux-page-hero *,
+body[data-dashboard] .dash-hero *,
+body[data-dashboard] .ov-hero *{color:#D4DEE9!important}
+body[data-dashboard] .ux-page-hero h2,
+body[data-dashboard] .dash-hero h2,
+body[data-dashboard] .ov-hero h2{color:#DEE6EF!important}
+body[data-dashboard] .panel-actions .primary,
+body[data-dashboard] .btn-accent,
+body[data-dashboard] .panel-actions a.primary{color:#EDF4F2!important}
+body[data-dashboard] .panel-badge{color:#B8E4DD!important}
+
+/* Koyu tema + cam: beyaz cam yuzey yerine yumusak gri-beyaz */
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-stat,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-career,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .chart-card,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .sg-card,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .sg-focus-row,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-stat,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .qopts{
+  background:linear-gradient(150deg,rgba(228,236,244,.88),rgba(210,222,234,.74))!important;
+  border:1px solid rgba(225,235,244,.75)!important;
+  color:#3B5068!important;
+}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-top{
+  background:linear-gradient(110deg,rgba(228,236,244,.88),rgba(210,222,234,.74))!important;
+  border-color:rgba(225,235,244,.75)!important;
+}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card h2,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card h3,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-top h1,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card b,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-stat b,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card p,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card li,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-top p{color:#3B5068!important}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .muted,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-stat span{color:#5E7188!important}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card span{color:#A8B8CC!important}
+
+/* Beyaz yuzey modu: #fff yerine yumusak #F2F6FA */
+[data-panel-surface="solid"] body[data-dashboard] .panel-card,
+[data-panel-surface="solid"] body[data-dashboard] .panel-stat,
+[data-panel-surface="solid"] body[data-dashboard] .panel-career,
+[data-panel-surface="solid"] body[data-dashboard] .chart-card,
+[data-panel-surface="solid"] body[data-dashboard] .sg-card,
+[data-panel-surface="solid"] body[data-dashboard] .sg-focus-row,
+[data-panel-surface="solid"] body[data-dashboard] .ov-stat,
+[data-panel-surface="solid"] body[data-dashboard] .qopts,
+[data-panel-surface="solid"] body[data-dashboard] .panel-top{background:#F2F6FA!important}
+
+/* Butonlar ve vurgular bir ton daha koyu */
+body[data-dashboard] .panel-actions .primary,
+body[data-dashboard] .btn-accent,
+body[data-dashboard] .ov-hero-actions a.primary{background:linear-gradient(135deg,#0E9E97,#0A7370)!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
