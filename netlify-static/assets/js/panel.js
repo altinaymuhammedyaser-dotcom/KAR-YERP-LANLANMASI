@@ -1479,14 +1479,14 @@
   var layer=document.createElement('div');
   layer.className='px-float-layer';
   layer.setAttribute('aria-hidden','true');
-  for(var i=0;i<22;i++){
+  for(var i=0;i<26;i++){
     var el=document.createElement('span');
     var isPhoto=i%2===0&&i%7!==0;
     el.className='px-float'+(isPhoto?' photo':'');
     if(isPhoto)el.style.backgroundImage='url("'+photos[(i/2)%photos.length]+'")';
     else if(i%7===0){el.className+=' brand';el.textContent='\u2726';}
     else el.innerHTML=icons[i%icons.length];
-    el.style.left=((i*37+11)%94)+'%';
+    el.style.left=(30+((i*37+11)%69))+'%';
     el.style.top=((i*53+7)%90)+'%';
     el.style.setProperty('--sz',(16+(i%5)*6)+'px');
     el.style.setProperty('--dur',(38+(i%7)*5)+'s');
