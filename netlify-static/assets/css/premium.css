@@ -2181,6 +2181,18 @@ html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-
 [data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] h2,
 [data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] b{color:#D2DDE8!important}
 
+/* Yan menu yazilari: eski yumusak beyaz degerine donus */
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a,
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a span,
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-user b{color:rgba(255,255,255,.78)!important;text-shadow:none!important}
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a.is-active,
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a.is-active span{color:#fff!important}
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a:hover,
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a:hover span{color:#fff!important}
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a svg{stroke:rgba(255,255,255,.78)!important;filter:none!important}
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a.is-active svg{stroke:#fff!important}
+html[data-panel-surface] body[data-dashboard] .panel-side .panel-user small{color:rgba(255,255,255,.65)!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
