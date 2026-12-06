@@ -1947,6 +1947,70 @@ html:not([data-theme="dark"]) body[data-dashboard] .ov-stat-ic{
 [data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] tbody tr{border-color:rgba(255,255,255,.09)}
 [data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-bar{background:rgba(255,255,255,.11)}
 
+/* Yumuşatilmis gece cami - parlakligi azalt, kontrasti koru */
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard]::before{
+  background:
+    linear-gradient(105deg,transparent 32%,rgba(95,227,216,.07) 46%,transparent 60%),
+    radial-gradient(42% 38% at 20% 16%,rgba(22,184,176,.15),transparent 76%),
+    radial-gradient(46% 42% at 82% 78%,rgba(28,70,109,.26),transparent 78%),
+    radial-gradient(38% 34% at 56% 48%,rgba(95,227,216,.07),transparent 80%);
+}
+[data-panel-surface="glass"]:not([data-theme="dark"]) .panel-layout:before{
+  background:
+    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.13),transparent 76%),
+    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.26),transparent 78%),
+    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.09),transparent 76%),
+    radial-gradient(42% 36% at 54% 46%,rgba(95,227,216,.06),transparent 80%),
+    linear-gradient(135deg,#070B12 0%,#0B1220 55%,#060910 100%);
+}
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard]::after{
+  background-image:radial-gradient(360px circle at var(--gx,50%) var(--gy,45%),rgba(22,184,176,.10),transparent 72%),radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.2px);
+  opacity:.85;
+}
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-card,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-stat,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-career,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .chart-card,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .sg-card,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .sg-focus-row,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .ov-stat,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .qopts{
+  background:linear-gradient(150deg,rgba(22,40,62,.76),rgba(8,16,29,.68))!important;
+  border:1px solid rgba(120,200,195,.20)!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.04),0 16px 40px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-top{
+  background:linear-gradient(110deg,rgba(20,38,58,.78),rgba(8,16,29,.68))!important;
+  border-color:rgba(120,200,195,.16)!important;
+  box-shadow:0 12px 28px -26px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] h1,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] h2,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] h3,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] b,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] strong,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-top p,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-card p,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-card li,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .ov-stat span{color:#DCE6F0!important}
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .muted,
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-card .muted{color:#9CAFC3!important}
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-nav a{color:#E2EAF2!important;text-shadow:0 1px 2px rgba(0,0,0,.5)!important}
+[data-panel-surface="glass"]:not([data-theme="dark"]) body[data-dashboard] .panel-nav a svg{filter:none!important;opacity:.92!important}
+[data-water-nav] body[data-dashboard] .panel-nav a.is-active{
+  background:linear-gradient(100deg,rgba(22,184,176,.26),rgba(28,70,109,.16) 60%,rgba(95,227,216,.08))!important;
+  border-color:rgba(160,225,215,.40)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 3px 0 0 rgba(95,227,216,.8),0 8px 20px -14px rgba(22,184,176,.5)!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.5)!important;
+}
+[data-water-nav] body[data-dashboard] .panel-nav a.is-active:after{opacity:.45}
+[data-water-nav] body[data-dashboard] .panel-nav a.is-active svg{filter:none!important}
+[data-sidebar-glass] body[data-dashboard] .panel-side{border-right-color:rgba(120,200,195,.22)!important}
+body[data-dashboard] .dash-hero{background:linear-gradient(118deg,#142B4A 0%,#193C5B 55%,#15505E 100%)!important}
+body[data-dashboard] .panel-actions .primary,
+body[data-dashboard] .btn-accent{background:linear-gradient(135deg,#13A39C,#0B7D78)!important}
+body[data-dashboard] .panel-badge{background:rgba(22,184,176,.14)!important;color:#9EE4DC!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
