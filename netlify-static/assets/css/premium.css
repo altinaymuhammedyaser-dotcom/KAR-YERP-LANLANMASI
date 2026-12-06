@@ -2462,6 +2462,21 @@ html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:not(.is-active):
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:not(.is-active):hover svg{color:#F4F7FA!important;stroke:#F4F7FA!important}
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:focus-visible{outline:2px solid #78D9D0!important;outline-offset:2px}
 
+/* Aktif menu laciverti tum modlarda gorseldeki sidebar rengine sabit */
+html[data-panel-surface] body[data-dashboard] .panel-nav a{background:transparent!important}
+html[data-panel-surface] body[data-dashboard] .panel-nav a.is-active{
+  background:linear-gradient(100deg,#1B3851,#203E56)!important;
+  color:#EAF1F7!important;border:1px solid rgba(155,205,220,.20)!important;
+  box-shadow:inset 3px 0 0 #16B8B0,0 6px 16px -12px rgba(0,0,0,.50)!important;
+}
+html[data-panel-surface] body[data-dashboard] .panel-nav a.is-active span,
+html[data-panel-surface] body[data-dashboard] .panel-nav a.is-active svg{color:#EAF1F7!important;stroke:#EAF1F7!important}
+html[data-panel-surface] body[data-dashboard] .panel-nav a.is-active:after{display:none!important}
+html[data-panel-surface] body[data-dashboard] .panel-nav a:not(.is-active):hover{
+  background:linear-gradient(90deg,rgba(22,184,176,.14),rgba(22,184,176,.04))!important;
+  box-shadow:inset 3px 0 0 rgba(22,184,176,.8)!important;
+}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
