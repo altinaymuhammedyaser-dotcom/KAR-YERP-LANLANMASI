@@ -2123,6 +2123,13 @@ body[data-dashboard] .panel-user small{color:rgba(255,255,255,.88)!important}
 }
 [data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a svg{stroke:#fff!important}
 
+/* Koyu zeminli kucuk rozet ve meta etiketlerinde yazi acik kalir */
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card span{color:#DCE6F0!important}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-badge.warning{color:#FFD98A!important}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-badge.success{color:#9BE8C8!important}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-badge.accent{color:#8FE9E1!important}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card .primary{color:#fff!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
