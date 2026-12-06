@@ -1495,5 +1495,5 @@
     el.style.setProperty('--dy',(((i%4)-1.5)*40)+'px');
     layer.appendChild(el);
   }
-  document.body.appendChild(layer);
+  (document.querySelector('.panel-layout')||document.body).appendChild(layer);
 })();
