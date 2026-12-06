@@ -2359,6 +2359,15 @@ html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-
 html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a.is-active,
 html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a.is-active span{color:#fff!important}
 
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-settings-hero,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-settings-hero *{color:#F1F6FA!important}
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-settings-tabs button,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-settings-tabs button span{color:#E7EEF6!important}
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-settings-tabs button.active,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-settings-tabs button.active span{color:#fff!important}
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-info-card,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-info-card *{color:#E7EEF6!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
