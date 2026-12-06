@@ -1405,3 +1405,19 @@
   if(careers.length){render();animatePage();}
   else fetch('/assets/data/careers.json').then(function(r){return r.json();}).then(function(d){careers=d;render();animatePage();}).catch(function(){render();animatePage();});
 })();
+
+/* Premium panel: specular sheen that follows the pointer over glass surfaces */
+(function(){
+  var last=0;
+  document.addEventListener('pointermove',function(e){
+    var now=Date.now();
+    if(now-last<40)return;
+    last=now;
+    var el=e.target&&e.target.closest?e.target.closest('.panel-card,.ov-stat,.sg-card'):null;
+    if(!el)return;
+    var r=el.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');
+    el.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
+  },{passive:true});
+})();

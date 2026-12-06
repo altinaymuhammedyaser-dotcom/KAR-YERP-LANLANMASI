@@ -1667,6 +1667,26 @@ body[data-dashboard] .panel-stat b,
 body[data-dashboard] .ov-stat b,
 body[data-dashboard] .sg-card b{font-variant-numeric:tabular-nums}
 
+/* Pointer-following specular sheen on glass cards */
+body[data-dashboard] .panel-card,
+body[data-dashboard] .ov-stat,
+body[data-dashboard] .sg-card{position:relative}
+body[data-dashboard] .panel-card:after,
+body[data-dashboard] .ov-stat:after,
+body[data-dashboard] .sg-card:after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(22,184,176,.13),transparent 70%);
+  opacity:0;transition:opacity .35s;
+}
+body[data-dashboard] .panel-card:hover:after,
+body[data-dashboard] .ov-stat:hover:after,
+body[data-dashboard] .sg-card:hover:after{opacity:1}
+[data-theme="dark"] body[data-dashboard] .panel-card:after,
+[data-theme="dark"] body[data-dashboard] .ov-stat:after,
+[data-theme="dark"] body[data-dashboard] .sg-card:after{
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(95,227,216,.12),transparent 70%);
+}
+
 /* Fallback when backdrop-filter is unsupported */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   body[data-dashboard] .panel-card,
