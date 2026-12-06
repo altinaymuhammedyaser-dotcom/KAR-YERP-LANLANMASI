@@ -2158,6 +2158,12 @@ body[data-dashboard] .panel-user small{color:rgba(255,255,255,.88)!important}
 [data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-badge.success{color:#86C6A7!important}
 [data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .px-badge.accent{color:#7FCBC3!important}
 
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a span,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-user b{color:#D5DEE9!important}
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a.is-active,
+html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a.is-active span{color:#E2EAF2!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
