@@ -1413,6 +1413,8 @@
     var now=Date.now();
     if(now-last<40)return;
     last=now;
+    document.body.style.setProperty('--gx',e.clientX+'px');
+    document.body.style.setProperty('--gy',e.clientY+'px');
     var el=e.target&&e.target.closest?e.target.closest('.panel-card,.ov-stat,.sg-card'):null;
     if(!el)return;
     var r=el.getBoundingClientRect();

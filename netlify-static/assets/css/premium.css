@@ -1501,6 +1501,8 @@ body[data-dashboard],
 body[data-dashboard]::before{
   content:"";position:fixed;inset:-20%;z-index:-4;pointer-events:none;
   background:
+    linear-gradient(105deg,transparent 34%,rgba(95,227,216,.10) 46%,transparent 58%),
+    linear-gradient(75deg,transparent 58%,rgba(28,70,109,.07) 70%,transparent 82%),
     radial-gradient(40% 36% at 20% 18%,rgba(22,184,176,.22),transparent 72%),
     radial-gradient(42% 38% at 82% 78%,rgba(59,130,190,.16),transparent 74%),
     radial-gradient(36% 32% at 56% 50%,rgba(95,227,216,.11),transparent 76%);
@@ -1508,6 +1510,7 @@ body[data-dashboard]::before{
 }
 [data-theme="dark"] body[data-dashboard]::before{
   background:
+    linear-gradient(105deg,transparent 34%,rgba(95,227,216,.07) 46%,transparent 58%),
     radial-gradient(42% 38% at 22% 16%,rgba(22,184,176,.24),transparent 72%),
     radial-gradient(48% 44% at 80% 80%,rgba(28,70,109,.52),transparent 74%),
     radial-gradient(40% 36% at 60% 44%,rgba(22,184,176,.16),transparent 74%);
@@ -1515,13 +1518,17 @@ body[data-dashboard]::before{
 /* Roaming glow over a fine dot grid — fades toward the edges */
 body[data-dashboard]::after{
   content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
-  background-image:radial-gradient(rgba(20,43,74,.10) 1px,transparent 1.2px);
-  background-size:24px 24px;
+  background-image:
+    radial-gradient(380px circle at var(--gx,50%) var(--gy,45%),rgba(22,184,176,.22),transparent 72%),
+    radial-gradient(rgba(20,43,74,.10) 1px,transparent 1.2px);
+  background-size:auto,24px 24px;
   -webkit-mask-image:radial-gradient(ellipse 82% 72% at 50% 40%,#000 8%,transparent 78%);
   mask-image:radial-gradient(ellipse 82% 72% at 50% 40%,#000 8%,transparent 78%);
 }
 [data-theme="dark"] body[data-dashboard]::after{
-  background-image:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.2px);
+  background-image:
+    radial-gradient(380px circle at var(--gx,50%) var(--gy,45%),rgba(95,227,216,.13),transparent 72%),
+    radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.2px);
 }
 @keyframes pxBlobDrift{from{transform:translate3d(-2%,2%,0) scale(1.03)}to{transform:translate3d(2%,-2%,0) scale(1.10)}}
 @keyframes pxMeshDrift{from{transform:translate3d(1.5%,-1%,0) scale(1.02)}to{transform:translate3d(-1.5%,1.5%,0) scale(1.06)}}
@@ -1571,11 +1578,12 @@ body[data-dashboard] .ov-stat,
 body[data-dashboard] .qopts,
 body[data-dashboard] .panel-gate .box{
   background:
-    linear-gradient(115deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 42%),
-    linear-gradient(155deg,rgba(255,255,255,.98),rgba(252,254,255,.92));
+    linear-gradient(115deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 42%) padding-box,
+    linear-gradient(155deg,rgba(255,255,255,.98),rgba(252,254,255,.92)) padding-box,
+    linear-gradient(135deg,rgba(22,184,176,.55),rgba(28,70,109,.10) 45%,rgba(255,255,255,.92)) border-box;
   -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
-  border:1px solid rgba(20,43,74,.07);
-  box-shadow:0 0 0 1px rgba(22,184,176,.06),0 1px 2px rgba(20,43,74,.04),0 18px 44px -26px rgba(20,43,74,.20),inset 0 1px 0 #fff;
+  border:1px solid transparent;
+  box-shadow:0 1px 2px rgba(20,43,74,.04),0 18px 44px -26px rgba(20,43,74,.20),inset 0 1px 0 #fff;
 }
 [data-theme="dark"] body[data-dashboard] .panel-card,
 [data-theme="dark"] body[data-dashboard] .panel-stat,
