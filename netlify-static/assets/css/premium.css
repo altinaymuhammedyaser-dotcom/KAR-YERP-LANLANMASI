@@ -2263,6 +2263,15 @@ html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .
 html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-nav a,
 html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-nav a span{color:rgba(255,255,255,.78)!important}
 
+/* Açık cam modunda hero beyaz, üst açıklama okunur koyu kalır */
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .ux-page-hero *,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .dash-hero *,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .ov-hero *{color:#F1F6FA!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .ux-page-hero h2,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .dash-hero h2,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .ov-hero h2{color:#FFFFFF!important}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-top p{color:#40536B!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
