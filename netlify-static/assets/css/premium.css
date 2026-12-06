@@ -519,6 +519,10 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .px-theme-preview.dark i{background:#16233A}
 .px-theme-preview.dark i:first-child{background:linear-gradient(160deg,#0F2038,#16B8B0)}
 .px-theme-preview i:last-child{flex:0 0 24%}
+.px-theme-preview.glass{background:linear-gradient(135deg,#E3F7F4,#DCE8F7);border-color:rgba(255,255,255,.8)}
+.px-theme-preview.glass i{background:rgba(255,255,255,.52);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.px-theme-preview.solid{background:#F6F8FC}
+.px-theme-preview.solid i{background:#fff}
 .px-accent-grid{display:flex;gap:12px;margin:6px 0 14px}
 .px-accent{width:42px;height:42px;border-radius:50%;border:3px solid transparent;background:transparent;cursor:pointer;padding:3px;transition:.2s}
 .px-accent span{display:block;width:100%;height:100%;border-radius:50%;background:var(--sw)}
@@ -1578,10 +1582,10 @@ body[data-dashboard] .ov-stat,
 body[data-dashboard] .qopts,
 body[data-dashboard] .panel-gate .box{
   background:
-    linear-gradient(115deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 42%) padding-box,
-    linear-gradient(155deg,rgba(255,255,255,.98),rgba(252,254,255,.92)) padding-box,
-    linear-gradient(135deg,rgba(22,184,176,.55),rgba(28,70,109,.10) 45%,rgba(255,255,255,.92)) border-box;
-  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+    linear-gradient(115deg,rgba(255,255,255,.72),rgba(255,255,255,0) 46%) padding-box,
+    linear-gradient(155deg,rgba(255,255,255,.74),rgba(250,253,255,.54)) padding-box,
+    linear-gradient(135deg,rgba(22,184,176,.65),rgba(28,70,109,.14) 45%,rgba(255,255,255,.95)) border-box;
+  -webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%);
   border:1px solid transparent;
   box-shadow:0 1px 2px rgba(20,43,74,.04),0 18px 44px -26px rgba(20,43,74,.20),inset 0 1px 0 #fff;
 }
@@ -1611,9 +1615,9 @@ body[data-dashboard] .panel-side{
 }
 body[data-dashboard] .panel-top{
   background:
-    linear-gradient(115deg,rgba(255,255,255,.82),rgba(255,255,255,0) 46%),
-    linear-gradient(110deg,rgba(255,255,255,.94),rgba(250,252,253,.82));
-  -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+    linear-gradient(115deg,rgba(255,255,255,.70),rgba(255,255,255,0) 46%),
+    linear-gradient(110deg,rgba(255,255,255,.78),rgba(250,252,253,.56));
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
   border:1px solid rgba(20,43,74,.06);border-radius:18px;
   padding:14px 18px 15px;margin-bottom:18px;
   box-shadow:0 1px 2px rgba(20,43,74,.04),0 12px 30px -24px rgba(20,43,74,.18),inset 0 1px 0 #fff;
@@ -1738,6 +1742,49 @@ body[data-dashboard] .sg-card:hover:after{opacity:1}
 @media(max-width:900px){
   body[data-dashboard] .panel-main{padding:16px 14px 50px}
   body[data-dashboard] .panel-top{padding:12px 14px}
+}
+
+/* Kullanici secimi: "Beyaz yuzey" - cam efektlerini tamamen kapatir */
+[data-panel-surface="solid"] body[data-dashboard],
+[data-panel-surface="solid"] .panel-layout{background:#F6F8FC!important}
+[data-panel-surface="solid"] body[data-dashboard]::before,
+[data-panel-surface="solid"] body[data-dashboard]::after,
+[data-panel-surface="solid"] .panel-layout:before,
+[data-panel-surface="solid"] .panel-layout:after{display:none!important}
+[data-panel-surface="solid"] body[data-dashboard] .panel-card,
+[data-panel-surface="solid"] body[data-dashboard] .panel-stat,
+[data-panel-surface="solid"] body[data-dashboard] .panel-career,
+[data-panel-surface="solid"] body[data-dashboard] .chart-card,
+[data-panel-surface="solid"] body[data-dashboard] .sg-card,
+[data-panel-surface="solid"] body[data-dashboard] .sg-focus-row,
+[data-panel-surface="solid"] body[data-dashboard] .ov-stat,
+[data-panel-surface="solid"] body[data-dashboard] .qopts,
+[data-panel-surface="solid"] body[data-dashboard] .panel-gate .box{
+  background:#fff!important;border:1px solid rgba(20,43,74,.08)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 1px 2px rgba(20,43,74,.05),0 10px 26px -20px rgba(20,43,74,.18)!important;
+}
+[data-panel-surface="solid"] body[data-dashboard] .panel-top{background:#fff!important;border-color:rgba(20,43,74,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[data-panel-surface="solid"] body[data-dashboard] .panel-side{background:linear-gradient(165deg,#142B4A,#0C1E35)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[data-panel-surface="solid"] body[data-dashboard] .panel-form input,
+[data-panel-surface="solid"] body[data-dashboard] .panel-form textarea,
+[data-panel-surface="solid"] body[data-dashboard] .panel-form select,
+[data-panel-surface="solid"] body[data-dashboard] .panel-input,
+[data-panel-surface="solid"] body[data-dashboard] .panel-actions a:not(.primary),
+[data-panel-surface="solid"] body[data-dashboard] .panel-actions button:not(.primary){
+  background:#F8FAFC!important;border-color:#E2E8F0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+[data-panel-surface="solid"] body[data-dashboard] .panel-card:after,
+[data-panel-surface="solid"] body[data-dashboard] .ov-stat:after,
+[data-panel-surface="solid"] body[data-dashboard] .sg-card:after{display:none!important}
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard],
+[data-theme="dark"][data-panel-surface="solid"] .panel-layout{background:#0f172a!important}
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .panel-card,
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .panel-stat,
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .ov-stat,
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .sg-card,
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .panel-top{
+  background:#1e293b!important;border-color:#334155!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 
 @media(prefers-reduced-motion:reduce){

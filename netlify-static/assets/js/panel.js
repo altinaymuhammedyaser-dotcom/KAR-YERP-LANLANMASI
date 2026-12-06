@@ -700,6 +700,7 @@
     var prefs=JSON.parse(localStorage.getItem('akk_prefs')||'{}');
     var theme=localStorage.getItem('akk-theme')||(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
     var accent=localStorage.getItem('akk-accent')||'teal';
+    var surface=localStorage.getItem('akk-panel-surface')||'glass';
     var tog=function(k,l,d,on){return '<div class="px-setting-row"><div><b>'+l+'</b><small>'+d+'</small></div>'+
       '<button type="button" class="px-toggle'+(on?' on':'')+'" data-pref="'+k+'" aria-pressed="'+on+'"><span></span></button></div>';};
     var tabs=[['account','Hesap','user'],['appearance','Görünüm','palette'],['notifications','Bildirimler','bell'],
@@ -731,6 +732,9 @@
         '<div class="panel-card">'+cardHead('Tema','Görünümünü seç. Değişiklik anında uygulanır.')+
           '<div class="px-theme-cards"><button type="button" class="px-theme-card '+(theme!=='dark'?'active':'')+'" data-theme-set="light"><span class="px-theme-preview light"><i></i><i></i><i></i></span><b>☀️ Açık tema</b><small>Beyaz zemin, lacivert vurgu</small></button>'+
           '<button type="button" class="px-theme-card '+(theme==='dark'?'active':'')+'" data-theme-set="dark"><span class="px-theme-preview dark"><i></i><i></i><i></i></span><b>🌙 Koyu tema</b><small>Koyu zemin, turkuaz vurgu</small></button></div></div>'+
+        '<div class="panel-card">'+cardHead('Panel yüzeyi','Kartların ve sayfa zemininin cam hissi.')+
+          '<div class="px-theme-cards"><button type="button" class="px-theme-card '+(surface!=='solid'?'active':'')+'" data-surface-set="glass"><span class="px-theme-preview glass"><i></i><i></i><i></i></span><b>🪟 Cam efekti</b><small>Yarı saydam, ışık alan yüzeyler</small></button>'+
+          '<button type="button" class="px-theme-card '+(surface==='solid'?'active':'')+'" data-surface-set="solid"><span class="px-theme-preview solid"><i></i><i></i><i></i></span><b>◻️ Beyaz yüzey</b><small>Klasik, tam beyaz kartlar</small></button></div></div>'+
         '<div class="panel-card">'+cardHead('Vurgu rengi','Panelin ana rengini değiştir.')+'<div class="px-accent-grid">'+
           [['teal','#16B8B0'],['blue','#2D7DD2'],['violet','#8B5CF6'],['rose','#E05A4E'],['amber','#F0A43A']].map(function(a){
             return '<button type="button" class="px-accent'+(accent===a[0]?' active':'')+'" data-accent="'+a[0]+'" style="--sw:'+a[1]+'" title="'+a[0]+'"><span></span></button>';}).join('')+'</div>'+
@@ -1306,6 +1310,11 @@
       var v=b.getAttribute('data-theme-set');
       if(v==='dark'){document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('akk-theme','dark');document.cookie='akk_theme=dark; path=/; max-age=31536000';}
       else{document.documentElement.removeAttribute('data-theme');localStorage.setItem('akk-theme','light');document.cookie='akk_theme=light; path=/; max-age=31536000';}
+      render();});});
+    document.querySelectorAll('[data-surface-set]').forEach(function(b){b.addEventListener('click',function(){
+      var v=b.getAttribute('data-surface-set');
+      if(v==='solid'){document.documentElement.setAttribute('data-panel-surface','solid');localStorage.setItem('akk-panel-surface','solid');}
+      else{document.documentElement.removeAttribute('data-panel-surface');localStorage.setItem('akk-panel-surface','glass');}
       render();});});
     document.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){
       var d=JSON.parse(localStorage.getItem('akk_roadmap')||'[]'),i=+b.getAttribute('data-step'),k=d.indexOf(i);
