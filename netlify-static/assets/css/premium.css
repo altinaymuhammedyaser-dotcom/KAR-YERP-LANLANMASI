@@ -2180,6 +2180,22 @@ body[data-dashboard] .panel-nav a:not(.is-active):hover span,
 body[data-dashboard] .panel-nav a:not(.is-active):hover svg{color:#F4F7FA!important;stroke:#F4F7FA!important}
 body[data-dashboard] .panel-nav a.is-active:after{display:none!important}
 
+/* Tiklanan / klavyeyle odaklanan menu tusu da lacivert kalir */
+body[data-dashboard] .panel-nav a:active,
+body[data-dashboard] .panel-nav a:focus,
+body[data-dashboard] .panel-nav a:focus-visible{
+  background:linear-gradient(100deg,#1B3851,#203E56)!important;
+  color:#EAF1F7!important;
+  border-color:rgba(155,205,220,.20)!important;
+  box-shadow:inset 3px 0 0 #16B8B0,0 6px 16px -12px rgba(0,0,0,.50)!important;
+}
+body[data-dashboard] .panel-nav a:active span,
+body[data-dashboard] .panel-nav a:focus span,
+body[data-dashboard] .panel-nav a:focus-visible span,
+body[data-dashboard] .panel-nav a:active svg,
+body[data-dashboard] .panel-nav a:focus svg,
+body[data-dashboard] .panel-nav a:focus-visible svg{color:#EAF1F7!important;stroke:#EAF1F7!important}
+
 /* Yazi parlakligini azalt - koyu+cam modunda yumusak tonlar */
 [data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-side .panel-nav a,
 [data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-user b{color:#D5DEE9!important;text-shadow:0 1px 2px rgba(0,0,0,.5)!important}
@@ -2476,6 +2492,16 @@ html[data-panel-surface] body[data-dashboard] .panel-nav a:not(.is-active):hover
   background:linear-gradient(90deg,rgba(22,184,176,.14),rgba(22,184,176,.04))!important;
   box-shadow:inset 3px 0 0 rgba(22,184,176,.8)!important;
 }
+html[data-panel-surface] body[data-dashboard] .panel-nav a:active,
+html[data-panel-surface] body[data-dashboard] .panel-nav a:focus{
+  background:linear-gradient(100deg,#1B3851,#203E56)!important;
+  color:#EAF1F7!important;border:1px solid rgba(155,205,220,.20)!important;
+  box-shadow:inset 3px 0 0 #16B8B0,0 6px 16px -12px rgba(0,0,0,.50)!important;
+}
+html[data-panel-surface] body[data-dashboard] .panel-nav a:active span,
+html[data-panel-surface] body[data-dashboard] .panel-nav a:focus span,
+html[data-panel-surface] body[data-dashboard] .panel-nav a:active svg,
+html[data-panel-surface] body[data-dashboard] .panel-nav a:focus svg{color:#EAF1F7!important;stroke:#EAF1F7!important}
 
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
