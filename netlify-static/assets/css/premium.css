@@ -2020,6 +2020,11 @@ body[data-dashboard] .ov-hero-actions a.primary{
   box-shadow:0 10px 22px -14px rgba(22,184,176,.5)!important;
 }
 body[data-dashboard] .ov-hero-side{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important}
+body[data-dashboard] .ux-page-hero{
+  background:linear-gradient(118deg,#142B4A 0%,#193C5B 55%,#15505E 100%)!important;
+  box-shadow:0 22px 48px -30px rgba(0,0,0,.6)!important;
+}
+body[data-dashboard] .ux-page-hero p{color:rgba(255,255,255,.74)!important}
 
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
