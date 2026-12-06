@@ -2193,6 +2193,76 @@ html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a svg{strok
 html[data-panel-surface] body[data-dashboard] .panel-side .panel-nav a.is-active svg{stroke:#fff!important}
 html[data-panel-surface] body[data-dashboard] .panel-side .panel-user small{color:rgba(255,255,255,.65)!important}
 
+/* Açık tema + cam efekti: açık zemin, beyaz cam kartlar (koyu tema etkilenmez) */
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard],
+html:not([data-theme="dark"])[data-panel-surface="glass"] .panel-layout{background:#F6F8FC!important}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard]::before{
+  background:
+    linear-gradient(105deg,transparent 32%,rgba(95,227,216,.10) 46%,transparent 60%),
+    radial-gradient(42% 38% at 20% 18%,rgba(22,184,176,.20),transparent 74%),
+    radial-gradient(46% 42% at 82% 78%,rgba(59,130,190,.14),transparent 76%),
+    radial-gradient(38% 34% at 56% 48%,rgba(95,227,216,.08),transparent 78%);
+}
+html:not([data-theme="dark"])[data-panel-surface="glass"] .panel-layout:before{
+  background:
+    radial-gradient(58% 52% at 12% 20%,rgba(22,184,176,.24),transparent 74%),
+    radial-gradient(54% 46% at 88% 8%,rgba(28,70,109,.19),transparent 76%),
+    radial-gradient(52% 58% at 76% 92%,rgba(22,184,176,.16),transparent 74%),
+    radial-gradient(42% 36% at 54% 46%,rgba(95,227,216,.10),transparent 78%),
+    linear-gradient(135deg,#F4F8FA 0%,#FCFDFE 46%,#EFF5F9 100%);
+}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard]::after{
+  background-image:radial-gradient(360px circle at var(--gx,50%) var(--gy,45%),rgba(22,184,176,.16),transparent 72%),radial-gradient(rgba(20,43,74,.09) 1px,transparent 1.2px);
+  opacity:1;
+}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-card,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-stat,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-career,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .chart-card,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .sg-card,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .sg-focus-row,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .ov-stat,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .qopts{
+  background:linear-gradient(155deg,rgba(255,255,255,.88),rgba(248,252,254,.72))!important;
+  -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+  border:1px solid rgba(255,255,255,.92)!important;
+  box-shadow:0 0 0 1px rgba(20,43,74,.05),0 18px 40px -28px rgba(20,43,74,.22),inset 0 1px 0 #fff!important;
+  color:#172B42!important;
+}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-top{
+  background:linear-gradient(110deg,rgba(255,255,255,.86),rgba(248,252,254,.70))!important;
+  border-color:rgba(255,255,255,.92)!important;color:#172B42!important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] h1,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] h2,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] h3,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] b,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] strong,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] p,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] li,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] span,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] label,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] td,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] th{color:#172B42!important;text-shadow:none!important}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .muted,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-card .muted,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .ov-stat span{color:#52657C!important}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-form input,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-form textarea,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-form select,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-input,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-actions a:not(.primary),
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-actions button:not(.primary){
+  background:rgba(255,255,255,.78)!important;border-color:#DDE7F0!important;color:#172B42!important;
+}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-bar{background:rgba(20,43,74,.10)!important}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] thead th{background:rgba(22,184,176,.10)!important;border-color:#E3EBF3!important}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .px-badge.warning{color:#9A6A12!important}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .px-badge.success{color:#16805C!important}
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-nav a,
+html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .panel-nav a span{color:rgba(255,255,255,.78)!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
