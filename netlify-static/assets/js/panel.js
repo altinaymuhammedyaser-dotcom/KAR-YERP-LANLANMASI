@@ -1453,3 +1453,47 @@
     el.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
   },{passive:true});
 })();
+
+/* Ambient collage: mini photos, brand marks and icons drifting behind panel pages */
+(function(){
+  if(!document.body||!document.body.hasAttribute('data-dashboard'))return;
+  if(document.querySelector('.px-float-layer'))return;
+  var photos=[
+    '/assets/img/careers/yazilim-muhendisi.jpg',
+    '/assets/img/careers/veri-bilimci.jpg',
+    '/assets/img/careers/mimar.jpg',
+    '/assets/img/careers/hemsire.jpg',
+    '/assets/img/careers/ogretmen.jpg',
+    '/assets/img/careers/siber-guvenlik-uzmani.jpg',
+    '/assets/img/careers/makine-muhendisi.jpg',
+    '/assets/img/careers/icerik-editoru.jpg'
+  ];
+  var icons=[
+    '<svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="m8 17-5-5 5-5M16 7l5 5-5 5"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-5 3 3 5-7"/></svg>'
+  ];
+  var layer=document.createElement('div');
+  layer.className='px-float-layer';
+  layer.setAttribute('aria-hidden','true');
+  for(var i=0;i<16;i++){
+    var el=document.createElement('span');
+    var isPhoto=i%2===0&&i%7!==0;
+    el.className='px-float'+(isPhoto?' photo':'');
+    if(isPhoto)el.style.backgroundImage='url("'+photos[(i/2)%photos.length]+'")';
+    else if(i%7===0){el.className+=' brand';el.textContent='\u2726';}
+    else el.innerHTML=icons[i%icons.length];
+    el.style.left=((i*37+11)%94)+'%';
+    el.style.top=((i*53+7)%90)+'%';
+    el.style.setProperty('--sz',(16+(i%5)*6)+'px');
+    el.style.setProperty('--dur',(38+(i%7)*5)+'s');
+    el.style.setProperty('--del',(-(i*3))+'s');
+    el.style.setProperty('--dx',(((i%3)-1)*64)+'px');
+    el.style.setProperty('--dy',(((i%4)-1.5)*40)+'px');
+    layer.appendChild(el);
+  }
+  document.body.appendChild(layer);
+})();
