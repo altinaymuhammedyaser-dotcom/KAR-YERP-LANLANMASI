@@ -2110,6 +2110,19 @@ body[data-dashboard] .panel-user small{color:rgba(255,255,255,.88)!important}
 [data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] tbody tr{border-color:rgba(20,43,74,.10)}
 [data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-bar{background:rgba(20,43,74,.12)}
 
+/* Koyu yazi sadece acik cam kartlarda - menude ve hero'da beyaz kalir */
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-side,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-side *,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ux-page-hero,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ux-page-hero *,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .dash-hero,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .dash-hero *,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-hero,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-hero *{
+  color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important;
+}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-nav a svg{stroke:#fff!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
