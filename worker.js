@@ -58,7 +58,6 @@ export default {
         if (v) out.set(h, v);
       }
       out.set('cache-control', 'private, no-store');
-      out.set('x-range-debug', range || 'YOK');
       return new Response(up.body, { status: up.status, headers: out });
     }
 
