@@ -1479,7 +1479,7 @@
   var layer=document.createElement('div');
   layer.className='px-float-layer';
   layer.setAttribute('aria-hidden','true');
-  for(var i=0;i<16;i++){
+  for(var i=0;i<22;i++){
     var el=document.createElement('span');
     var isPhoto=i%2===0&&i%7!==0;
     el.className='px-float'+(isPhoto?' photo':'');
