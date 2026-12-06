@@ -2055,6 +2055,61 @@ body[data-dashboard] .panel-user small{color:rgba(255,255,255,.88)!important}
   color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.85)!important;
 }
 
+/* Koyu tema + cam efekti: buzlu beyaz cam yuzeyler, koyu yazi */
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-stat,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-career,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .chart-card,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .sg-card,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .sg-focus-row,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-stat,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .qopts{
+  background:linear-gradient(150deg,rgba(255,255,255,.88),rgba(236,244,250,.72))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(155%);backdrop-filter:blur(22px) saturate(155%);
+  border:1px solid rgba(255,255,255,.92)!important;
+  box-shadow:0 0 0 1px rgba(20,43,74,.06),0 18px 44px -28px rgba(0,0,0,.75),inset 0 1px 0 #fff!important;
+  color:#142B4A!important;
+}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-top{
+  background:linear-gradient(110deg,rgba(255,255,255,.88),rgba(236,244,250,.72))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%);backdrop-filter:blur(18px) saturate(155%);
+  border-color:rgba(255,255,255,.9)!important;
+  box-shadow:0 12px 30px -26px rgba(0,0,0,.75),inset 0 1px 0 #fff!important;
+}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] h1,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] h2,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] h3,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] b,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] strong,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] p,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] li,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] span,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] label,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] td,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] th{
+  color:#142B4A!important;text-shadow:none!important;
+}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .muted,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card .muted,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-stat span{color:#4B6079!important}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card i svg,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-stat i svg,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .sg-card svg{stroke:#142B4A!important}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card .ic,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .ov-stat-ic{color:#0E918B!important}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-form input,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-form textarea,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-form select,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-input,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-actions a:not(.primary),
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-actions button:not(.primary){
+  background:rgba(255,255,255,.80)!important;border-color:#D8E2EE!important;color:#142B4A!important;
+}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] thead th{background:rgba(22,184,176,.12);border-color:#D8E2EE}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] tbody td,
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] tbody tr{border-color:rgba(20,43,74,.10)}
+[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-bar{background:rgba(20,43,74,.12)}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
