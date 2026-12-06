@@ -1479,7 +1479,7 @@
   var layer=document.createElement('div');
   layer.className='px-float-layer';
   layer.setAttribute('aria-hidden','true');
-  for(var i=0;i<26;i++){
+  for(var i=0;i<16;i++){
     var el=document.createElement('span');
     var isPhoto=i%2===0&&i%7!==0;
     el.className='px-float'+(isPhoto?' photo':'');
@@ -1488,11 +1488,11 @@
     else el.innerHTML=icons[i%icons.length];
     el.style.left=(30+((i*37+11)%69))+'%';
     el.style.top=((i*53+7)%90)+'%';
-    el.style.setProperty('--sz',(16+(i%5)*6)+'px');
-    el.style.setProperty('--dur',(38+(i%7)*5)+'s');
-    el.style.setProperty('--del',(-(i*3))+'s');
-    el.style.setProperty('--dx',(((i%3)-1)*64)+'px');
-    el.style.setProperty('--dy',(((i%4)-1.5)*40)+'px');
+    el.style.setProperty('--sz',(10+(i%4)*4)+'px');
+    el.style.setProperty('--dur',(54+(i%6)*7)+'s');
+    el.style.setProperty('--del',(-(i*5))+'s');
+    el.style.setProperty('--dx',(((i%3)-1)*34)+'px');
+    el.style.setProperty('--dy',(((i%4)-1.5)*24)+'px');
     layer.appendChild(el);
   }
   (document.querySelector('.panel-layout')||document.body).appendChild(layer);

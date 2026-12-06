@@ -2275,7 +2275,7 @@ html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .
 /* Arka plan kolaji: yavasca suzulen kucuk fotolar, ikonlar ve marka isaretleri */
 .px-float-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .px-float{
-  position:absolute;display:grid;place-items:center;border-radius:12px;opacity:.50;
+  position:absolute;display:grid;place-items:center;border-radius:10px;opacity:.13;filter:blur(.3px);
   will-change:transform;animation:pxFloatDrift var(--dur,42s) ease-in-out var(--del,0s) infinite alternate;
 }
 .px-float svg{width:var(--sz,22px);height:var(--sz,22px);stroke:#16B8B0;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -2292,7 +2292,7 @@ html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .
   from{transform:translate3d(0,0,0) rotate(-12deg)}
   to{transform:translate3d(var(--dx,40px),var(--dy,-40px),0) rotate(12deg)}
 }
-[data-theme="dark"] .px-float{opacity:.45}
+[data-theme="dark"] .px-float{opacity:.16}
 
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
