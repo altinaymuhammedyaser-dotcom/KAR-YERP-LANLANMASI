@@ -15,7 +15,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="/assets/css/style.css?v=20261207video2">
+    <link rel="stylesheet" href="/assets/css/style.css?v=20261207video3">
     
         <link rel="stylesheet" href="/assets/css/career-coach.css">
   <link rel="stylesheet" href="/assets/css/premium.css?v=20261207p">
@@ -239,16 +239,19 @@
     </div>
 
     <div class="ak-player" id="akPlayer">
-      <video id="akVideo" src="/sinema-2026-v2.mp4" poster="/assets/video/tanitim-sinema-v2-poster.jpg" playsinline preload="metadata" aria-label="Akıllı Kariyer tanıtım videosu">
-        <track id="akpCaptionsTrack" kind="subtitles" srclang="tr" label="Türkçe" src="/assets/video/tanitim-v2-altyazi-tr.vtt" default>
+      <video id="akVideo" src="/sinema-2026-v3.mp4" poster="/assets/video/tanitim-sinema-v3-poster.jpg" playsinline preload="metadata" aria-label="Akıllı Kariyer tanıtım videosu">
+        <track id="akpCaptionsTrack" kind="subtitles" srclang="tr" label="Türkçe" src="/assets/video/tanitim-v3-altyazi-tr.vtt" default>
       </video>
-      <audio id="akpNarration" src="/assets/video/tanitim-v2-konusma.mp3" preload="auto"></audio>
-      <audio id="akpMusic" src="/assets/video/tanitim-v2-muzik.mp3" preload="auto"></audio>
+      <audio id="akpNarration" src="/assets/video/tanitim-v3-konusma.mp3" preload="auto"></audio>
+      <audio id="akpMusic" src="/assets/video/tanitim-v3-muzik.mp3" preload="auto"></audio>
+      <div class="akp-scene-title" id="akpSceneTitle" aria-hidden="true"><strong id="akpSceneHeading">Geleceğini keşfet</strong><span id="akpSceneDetail">Kariyer yolculuğuna bir adım</span></div>
       <div class="akp-sound-panel" id="akpSoundPanel" hidden aria-label="Oynatma ayarları">
-        <div class="akp-sound-heading"><strong>Oynatma ayarları</strong><button type="button" id="akpSettingsClose" aria-label="Ayarları kapat">✕</button></div>
-        <div class="akp-sound-row"><button type="button" id="akpVoiceToggle" aria-pressed="true">Anlatım açık</button><label for="akpVoiceVolume">Anlatım seviyesi</label><input id="akpVoiceVolume" type="range" min="0" max="100" value="100" aria-label="Anlatım ses seviyesi"></div>
-        <div class="akp-sound-row"><button type="button" id="akpMusicToggle" aria-pressed="true">Müzik açık</button><label for="akpMusicVolume">Müzik seviyesi</label><input id="akpMusicVolume" type="range" min="0" max="100" value="25" aria-label="Müzik ses seviyesi"></div>
+        <div class="akp-sound-heading"><div><strong>Oynatma ayarları</strong><small>Ses ve görüntüyü kişiselleştir</small></div><button type="button" id="akpSettingsClose" aria-label="Ayarları kapat">✕</button></div>
+        <div class="akp-sound-row"><button type="button" id="akpMasterToggle" aria-pressed="true">Genel ses açık</button><label for="akpMasterVolume">Genel ses <output id="akpMasterValue" for="akpMasterVolume">%100</output></label><input id="akpMasterVolume" type="range" min="0" max="100" value="100" aria-label="Genel ses seviyesi"></div>
+        <div class="akp-sound-row"><button type="button" id="akpVoiceToggle" aria-pressed="true">Anlatım açık</button><label for="akpVoiceVolume">Anlatım <output id="akpVoiceValue" for="akpVoiceVolume">%100</output></label><input id="akpVoiceVolume" type="range" min="0" max="100" value="100" aria-label="Anlatım ses seviyesi"></div>
+        <div class="akp-sound-row"><button type="button" id="akpMusicToggle" aria-pressed="true">Müzik açık</button><label for="akpMusicVolume">Müzik <output id="akpMusicValue" for="akpMusicVolume">%25</output></label><input id="akpMusicVolume" type="range" min="0" max="100" value="25" aria-label="Müzik ses seviyesi"></div>
         <div class="akp-caption-row"><span>Türkçe altyazı</span><button type="button" id="akpCaptions" aria-label="Altyazıyı kapat" aria-pressed="true">Açık</button></div>
+        <div class="akp-caption-row"><span>Sahne başlıkları</span><button type="button" id="akpSceneToggle" aria-label="Sahne başlıklarını kapat" aria-pressed="true">Açık</button></div>
       </div>
       <div class="akp-sound-error" id="akpSoundError" hidden role="status"><span>Ses başlatılamadı.</span> <button type="button" id="akpSoundRetry">Sesi yeniden başlat</button></div>
 
@@ -275,7 +278,7 @@
           <svg class="akp-ic akp-ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.86l10.2-6.5a1 1 0 0 0 0-1.72L9.52 4.64A1 1 0 0 0 8 5.5Z"/></svg>
           <svg class="akp-ic akp-ic-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4.2" height="16" rx="1.2"/><rect x="13.8" y="4" width="4.2" height="16" rx="1.2"/></svg>
         </button>
-        <span class="akp-time"><span id="akpCurrent">0:00</span> / <span id="akpDuration">0:58</span></span>
+        <span class="akp-time"><span id="akpCurrent">0:00</span> / <span id="akpDuration">0:53</span></span>
         <input type="range" class="akp-progress" id="akpProgress" min="0" max="1000" value="0" step="1" aria-label="Video ilerlemesi">
         <button type="button" class="akp-btn" id="akpMute" aria-label="Sesi kapat" aria-pressed="false">
           <svg class="akp-ic akp-ic-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
@@ -318,8 +321,26 @@
   var channels = [narration, music];
   var voiceToggle = document.getElementById('akpVoiceToggle');
   var musicToggle = document.getElementById('akpMusicToggle');
+  var masterToggle = document.getElementById('akpMasterToggle');
+  var masterVolume = document.getElementById('akpMasterVolume');
   var voiceVolume = document.getElementById('akpVoiceVolume');
   var musicVolume = document.getElementById('akpMusicVolume');
+  var sceneToggle = document.getElementById('akpSceneToggle');
+  var sceneTitle = document.getElementById('akpSceneTitle');
+  var sceneHeading = document.getElementById('akpSceneHeading');
+  var sceneDetail = document.getElementById('akpSceneDetail');
+  var scenes = [
+    [0, 'Geleceğini keşfet', 'Kariyer yolculuğuna bir adım'],
+    [5.4, 'Akıllı Kariyer', 'Her şey tek bir panelde'],
+    [11.55, 'Kendini tanı', 'İlgi alanlarını ve yeteneklerini keşfet'],
+    [17.95, 'Farklı testler', 'Yeteneklerini farklı açılardan değerlendir'],
+    [22.3, 'Meslekleri incele', 'Kariyer seçeneklerini keşfet'],
+    [27.65, 'Sana uygun öneriler', 'Kariyerine yeni bir bakış'],
+    [32.9, 'Becerilerini geliştir', 'Güçlü yönlerini ve gelişim alanlarını gör'],
+    [38.65, 'Yolculuğunu planla', 'Özgeçmişini hazırla'],
+    [43.45, 'Akıllı Kariyer', 'Geleceğini keşfet · akillikariyer.netlify.app']
+  ];
+  var currentScene = -1;
   var soundPanel = document.getElementById('akpSoundPanel');
   var soundSettings = document.getElementById('akpSoundSettings');
   var settingsClose = document.getElementById('akpSettingsClose');
@@ -330,10 +351,25 @@
   var seeking = false;
 
   function updateAudioSettings() {
-    narration.volume = Number(voiceVolume.value) / 100;
-    music.volume = Number(musicVolume.value) / 100;
+    var overall = Number(masterVolume.value) / 100;
+    narration.volume = overall * (Number(voiceVolume.value) / 100);
+    music.volume = overall * (Number(musicVolume.value) / 100);
     narration.muted = masterMuted || voiceToggle.getAttribute('aria-pressed') !== 'true';
     music.muted = masterMuted || musicToggle.getAttribute('aria-pressed') !== 'true';
+    masterToggle.setAttribute('aria-pressed', String(!masterMuted));
+    masterToggle.textContent = masterMuted ? 'Genel ses kapalı' : 'Genel ses açık';
+    document.getElementById('akpMasterValue').textContent = '%' + masterVolume.value;
+    document.getElementById('akpVoiceValue').textContent = '%' + voiceVolume.value;
+    document.getElementById('akpMusicValue').textContent = '%' + musicVolume.value;
+  }
+  function updateSceneTitle() {
+    var i = scenes.length - 1;
+    while (i > 0 && video.currentTime < scenes[i][0]) i--;
+    if (i !== currentScene) {
+      currentScene = i;
+      sceneHeading.textContent = scenes[i][1];
+      sceneDetail.textContent = scenes[i][2];
+    }
   }
   function syncAudio(force) {
     channels.forEach(function (audio) {
@@ -367,7 +403,24 @@
       if (enabled) recoverAudio();
     });
   });
-  [voiceVolume, musicVolume].forEach(function (slider) { slider.addEventListener('input', updateAudioSettings); });
+  [masterVolume, voiceVolume, musicVolume].forEach(function (slider) {
+    slider.addEventListener('input', function () {
+      if (slider === masterVolume && Number(masterVolume.value) > 0) masterMuted = false;
+      updateAudioSettings(); setMuteIcon(); if (!masterMuted) recoverAudio();
+    });
+  });
+  masterToggle.addEventListener('click', function () {
+    masterMuted = !masterMuted;
+    if (!masterMuted && Number(masterVolume.value) === 0) masterVolume.value = 100;
+    updateAudioSettings(); setMuteIcon(); if (!masterMuted) recoverAudio();
+  });
+  sceneToggle.addEventListener('click', function () {
+    var enabled = sceneToggle.getAttribute('aria-pressed') !== 'true';
+    sceneToggle.setAttribute('aria-pressed', String(enabled));
+    sceneToggle.setAttribute('aria-label', enabled ? 'Sahne başlıklarını kapat' : 'Sahne başlıklarını aç');
+    sceneToggle.textContent = enabled ? 'Açık' : 'Kapalı';
+    sceneTitle.hidden = !enabled;
+  });
   function showSettings(open) {
     soundPanel.hidden = !open;
     soundSettings.setAttribute('aria-expanded', String(open));
@@ -403,10 +456,11 @@
     playPause.setAttribute('aria-label', paused ? 'Oynat' : 'Durdur');
   }
   function setMuteIcon() {
-    iconVol.style.display = masterMuted ? 'none' : 'block';
-    iconMute.style.display = masterMuted ? 'block' : 'none';
-    muteBtn.setAttribute('aria-pressed', String(masterMuted));
-    muteBtn.setAttribute('aria-label', masterMuted ? 'Sesi aç' : 'Tüm sesleri kapat');
+    var silent = masterMuted || Number(masterVolume.value) === 0;
+    iconVol.style.display = silent ? 'none' : 'block';
+    iconMute.style.display = silent ? 'block' : 'none';
+    muteBtn.setAttribute('aria-pressed', String(silent));
+    muteBtn.setAttribute('aria-label', silent ? 'Sesi aç' : 'Tüm sesleri kapat');
   }
   function setFsIcon() {
     var fs = document.fullscreenElement === player;
@@ -445,13 +499,14 @@
     player.classList.add('is-ended');
     endScreen.hidden = false;
   });
-  video.addEventListener('loadedmetadata', function () { tDur.textContent = fmt(video.duration); });
+  video.addEventListener('loadedmetadata', function () { tDur.textContent = fmt(video.duration); updateSceneTitle(); });
   tDur.textContent = fmt(video.duration);
   video.addEventListener('timeupdate', function () {
     if (!seeking && isFinite(video.duration)) {
       progress.value = Math.round((video.currentTime / video.duration) * 1000);
     }
     tCur.textContent = fmt(video.currentTime);
+    updateSceneTitle();
     if (!video.paused && !video.seeking) syncAudio(false);
   });
   progress.addEventListener('input', function () { seeking = true; });
@@ -476,7 +531,11 @@
     else if (e.key === 'Escape' && !endScreen.hidden) { endScreen.hidden = true; player.classList.remove('is-ended'); }
   });
 
-  muteBtn.addEventListener('click', function () { masterMuted = !masterMuted; updateAudioSettings(); setMuteIcon(); if (!masterMuted) recoverAudio(); });
+  muteBtn.addEventListener('click', function () {
+    if (!masterMuted && Number(masterVolume.value) === 0) { masterVolume.value = 100; }
+    else { masterMuted = !masterMuted; }
+    updateAudioSettings(); setMuteIcon(); if (!masterMuted) recoverAudio();
+  });
   fsBtn.addEventListener('click', function () {
     if (document.fullscreenElement === player) { document.exitFullscreen(); }
     else if (player.requestFullscreen) { player.requestFullscreen(); }

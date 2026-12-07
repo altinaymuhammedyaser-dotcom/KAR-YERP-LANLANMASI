@@ -47,11 +47,17 @@ export default {
     const url = new URL(request.url);
 
     // Video akisi: dilim (Range) destekli akis — tarayici ileri sarma/kesintisiz oynatma icin 206 sart
-    if (url.pathname === '/video-stream.mp4' || url.pathname === '/sinema-2026.mp4' || url.pathname === '/sinema-2026-v2.mp4') {
+    const videoFiles = {
+      '/video-stream.mp4': 'akilli-kariyer-tanitim.mp4',
+      '/sinema-2026.mp4': 'tanitim-sinema-2026.mp4',
+      '/sinema-2026-v2.mp4': 'tanitim-sinema-v2.mp4',
+      '/sinema-2026-v3.mp4': 'tanitim-sinema-v3.mp4'
+    };
+    if (Object.prototype.hasOwnProperty.call(videoFiles, url.pathname)) {
       const headers = {};
       const range = request.headers.get('range');
       if (range) headers.range = range;
-      const file = url.pathname === '/sinema-2026-v2.mp4' ? 'tanitim-sinema-v2.mp4' : (url.pathname === '/sinema-2026.mp4' ? 'tanitim-sinema-2026.mp4' : 'akilli-kariyer-tanitim.mp4');
+      const file = videoFiles[url.pathname];
       const up = await fetch('https://akillikariyer.netlify.app/assets/video/' + file, { method: request.method, headers });
       const out = new Headers();
       for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
