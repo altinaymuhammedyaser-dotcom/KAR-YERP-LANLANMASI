@@ -15,7 +15,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="/assets/css/style.css?v=20261207video1">
+    <link rel="stylesheet" href="/assets/css/style.css?v=20261207video2">
     
         <link rel="stylesheet" href="/assets/css/career-coach.css">
   <link rel="stylesheet" href="/assets/css/premium.css?v=20261207p">
@@ -239,17 +239,18 @@
     </div>
 
     <div class="ak-player" id="akPlayer">
-      <video id="akVideo" src="/sinema-2026.mp4?v=1" poster="/assets/video/tanitim-sinema-poster.jpg?v=1" playsinline preload="metadata" aria-label="Akıllı Kariyer tanıtım videosu">
-        <track id="akpCaptionsTrack" kind="subtitles" srclang="tr" label="Türkçe" src="/assets/video/tanitim-altyazi-tr.vtt?v=1" default>
+      <video id="akVideo" src="/sinema-2026-v2.mp4" poster="/assets/video/tanitim-sinema-v2-poster.jpg" playsinline preload="metadata" aria-label="Akıllı Kariyer tanıtım videosu">
+        <track id="akpCaptionsTrack" kind="subtitles" srclang="tr" label="Türkçe" src="/assets/video/tanitim-v2-altyazi-tr.vtt" default>
       </video>
-      <audio id="akpNarration" src="/assets/video/tanitim-konusma.mp3?v=1" preload="metadata"></audio>
-      <audio id="akpMusic" src="/assets/video/tanitim-muzik.mp3?v=1" preload="metadata"></audio>
-      <div class="akp-sound-panel" id="akpSoundPanel" hidden aria-label="Ses ayarları">
-        <div class="akp-sound-title">Ses ayarları</div>
+      <audio id="akpNarration" src="/assets/video/tanitim-v2-konusma.mp3" preload="auto"></audio>
+      <audio id="akpMusic" src="/assets/video/tanitim-v2-muzik.mp3" preload="auto"></audio>
+      <div class="akp-sound-panel" id="akpSoundPanel" hidden aria-label="Oynatma ayarları">
+        <div class="akp-sound-heading"><strong>Oynatma ayarları</strong><button type="button" id="akpSettingsClose" aria-label="Ayarları kapat">✕</button></div>
         <div class="akp-sound-row"><button type="button" id="akpVoiceToggle" aria-pressed="true">Anlatım açık</button><label for="akpVoiceVolume">Anlatım seviyesi</label><input id="akpVoiceVolume" type="range" min="0" max="100" value="100" aria-label="Anlatım ses seviyesi"></div>
-        <div class="akp-sound-row"><button type="button" id="akpMusicToggle" aria-pressed="true">Müzik açık</button><label for="akpMusicVolume">Müzik seviyesi</label><input id="akpMusicVolume" type="range" min="0" max="100" value="28" aria-label="Müzik ses seviyesi"></div>
+        <div class="akp-sound-row"><button type="button" id="akpMusicToggle" aria-pressed="true">Müzik açık</button><label for="akpMusicVolume">Müzik seviyesi</label><input id="akpMusicVolume" type="range" min="0" max="100" value="25" aria-label="Müzik ses seviyesi"></div>
+        <div class="akp-caption-row"><span>Türkçe altyazı</span><button type="button" id="akpCaptions" aria-label="Altyazıyı kapat" aria-pressed="true">Açık</button></div>
       </div>
-      <p class="akp-sound-error" id="akpSoundError" hidden role="status">Ses yüklenemedi. Sayfayı yenileyip tekrar deneyin.</p>
+      <div class="akp-sound-error" id="akpSoundError" hidden role="status"><span>Ses başlatılamadı.</span> <button type="button" id="akpSoundRetry">Sesi yeniden başlat</button></div>
 
       <div class="akp-endscreen" id="akpEndScreen" hidden role="dialog" aria-label="Video sona erdi — Kariyer Testine Başla">
         <span class="akp-es-kicker"><i data-lucide="check-circle-2" class="" style="width:15px;height:15px;stroke-width:2" aria-hidden="true"></i> Video sona erdi</span>
@@ -274,14 +275,13 @@
           <svg class="akp-ic akp-ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.86l10.2-6.5a1 1 0 0 0 0-1.72L9.52 4.64A1 1 0 0 0 8 5.5Z"/></svg>
           <svg class="akp-ic akp-ic-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4.2" height="16" rx="1.2"/><rect x="13.8" y="4" width="4.2" height="16" rx="1.2"/></svg>
         </button>
-        <span class="akp-time"><span id="akpCurrent">0:00</span> / <span id="akpDuration">0:46</span></span>
+        <span class="akp-time"><span id="akpCurrent">0:00</span> / <span id="akpDuration">0:58</span></span>
         <input type="range" class="akp-progress" id="akpProgress" min="0" max="1000" value="0" step="1" aria-label="Video ilerlemesi">
         <button type="button" class="akp-btn" id="akpMute" aria-label="Sesi kapat" aria-pressed="false">
           <svg class="akp-ic akp-ic-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
           <svg class="akp-ic akp-ic-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5 6 9H2v6h4l5 4V5Z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
         </button>
-        <button type="button" class="akp-btn akp-cc" id="akpCaptions" aria-label="Altyazıyı kapat" aria-pressed="true" title="Altyazı">CC</button>
-        <button type="button" class="akp-btn" id="akpSoundSettings" aria-label="Ses ayarları" aria-expanded="false" aria-controls="akpSoundPanel" title="Ses ayarları"><span aria-hidden="true">☷</span></button>
+        <button type="button" class="akp-btn" id="akpSoundSettings" aria-label="Oynatma ayarları" aria-expanded="false" aria-controls="akpSoundPanel" title="Ses ve altyazı ayarları"><svg class="akp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.6 2.77-.1-.03a1.7 1.7 0 0 0-1.8.65l-.06.09h-3.2l-.03-.1a1.7 1.7 0 0 0-1.6-1.17 1.7 1.7 0 0 0-1.6 1.17l-.03.1H6.58l-.06-.09a1.7 1.7 0 0 0-1.8-.65l-.1.03-1.6-2.77.06-.06A1.7 1.7 0 0 0 3.42 15l-.04-.1v-3.2l.1-.03a1.7 1.7 0 0 0 1.17-1.6 1.7 1.7 0 0 0-1.17-1.6l-.1-.03V5.24l.09-.06a1.7 1.7 0 0 0 .65-1.8l-.03-.1 2.77-1.6.06.06a1.7 1.7 0 0 0 1.88.34l.1-.04h3.2l.03.1a1.7 1.7 0 0 0 1.6 1.17 1.7 1.7 0 0 0 1.6-1.17l.03-.1h3.2l.06.09a1.7 1.7 0 0 0 1.8.65l.1-.03 1.6 2.77-.06.06a1.7 1.7 0 0 0-.34 1.88l.04.1v3.2l-.1.03a1.7 1.7 0 0 0-1.17 1.6 1.7 1.7 0 0 0 1.17 1.6l.1.03v3.2z" transform="translate(0 1) scale(.92)"/></svg></button>
         <button type="button" class="akp-btn" id="akpFullscreen" aria-label="Tam ekran">
           <svg class="akp-ic akp-ic-fs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
           <svg class="akp-ic akp-ic-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>
@@ -322,8 +322,10 @@
   var musicVolume = document.getElementById('akpMusicVolume');
   var soundPanel = document.getElementById('akpSoundPanel');
   var soundSettings = document.getElementById('akpSoundSettings');
+  var settingsClose = document.getElementById('akpSettingsClose');
   var captionsButton = document.getElementById('akpCaptions');
   var soundError = document.getElementById('akpSoundError');
+  var soundRetry = document.getElementById('akpSoundRetry');
   var masterMuted = false;
   var seeking = false;
 
@@ -335,44 +337,53 @@
   }
   function syncAudio(force) {
     channels.forEach(function (audio) {
-      if (audio.readyState >= 1 && (force || Math.abs(audio.currentTime - video.currentTime) > 0.4)) {
-        try { audio.currentTime = video.currentTime; } catch (e) { /* metadata may not be ready */ }
+      if (audio.readyState >= 1 && Number.isFinite(video.currentTime) && (force || Math.abs(audio.currentTime - video.currentTime) > 0.6)) {
+        try { audio.currentTime = video.currentTime; } catch (e) { /* wait for audio metadata */ }
       }
     });
   }
   function playAudio() {
-    syncAudio(true);
     channels.forEach(function (audio) {
+      if (!audio.paused || audio.ended) return;
       var playing = audio.play();
       if (playing && playing.then) playing.then(function () {
         if (channels.every(function (channel) { return !channel.error && !channel.paused; })) soundError.hidden = true;
       }).catch(function (error) {
-        if (error && error.name !== 'AbortError') soundError.hidden = false;
+        // A pause/seek can cancel an in-flight play request; that is not a media failure.
+        if (error && error.name !== 'AbortError' && !video.paused) soundError.hidden = false;
       });
     });
   }
   function pauseAudio() { channels.forEach(function (audio) { audio.pause(); }); }
+  function recoverAudio() {
+    if (!video.paused && !video.ended) { syncAudio(false); playAudio(); }
+  }
   [voiceToggle, musicToggle].forEach(function (button) {
     button.addEventListener('click', function () {
       var enabled = button.getAttribute('aria-pressed') !== 'true';
       button.setAttribute('aria-pressed', String(enabled));
       button.textContent = (button === voiceToggle ? 'Anlatım' : 'Müzik') + (enabled ? ' açık' : ' kapalı');
       updateAudioSettings();
+      if (enabled) recoverAudio();
     });
   });
   [voiceVolume, musicVolume].forEach(function (slider) { slider.addEventListener('input', updateAudioSettings); });
-  soundSettings.addEventListener('click', function () {
-    soundPanel.hidden = !soundPanel.hidden;
-    soundSettings.setAttribute('aria-expanded', String(!soundPanel.hidden));
-  });
+  function showSettings(open) {
+    soundPanel.hidden = !open;
+    soundSettings.setAttribute('aria-expanded', String(open));
+  }
+  soundSettings.addEventListener('click', function () { showSettings(soundPanel.hidden); });
+  settingsClose.addEventListener('click', function () { showSettings(false); soundSettings.focus(); });
+  soundRetry.addEventListener('click', function () { soundError.hidden = true; recoverAudio(); });
   captionsButton.addEventListener('click', function () {
     var enabled = captionsButton.getAttribute('aria-pressed') !== 'true';
     captionsButton.setAttribute('aria-pressed', String(enabled));
     captionsButton.setAttribute('aria-label', enabled ? 'Altyazıyı kapat' : 'Altyazıyı aç');
+    captionsButton.textContent = enabled ? 'Açık' : 'Kapalı';
     if (video.textTracks.length) video.textTracks[0].mode = enabled ? 'showing' : 'disabled';
   });
   channels.forEach(function (audio) {
-    audio.addEventListener('loadedmetadata', function () { syncAudio(true); });
+    audio.addEventListener('loadedmetadata', function () { syncAudio(false); });
     audio.addEventListener('error', function () { soundError.hidden = false; });
   });
   updateAudioSettings();
@@ -405,9 +416,13 @@
   }
   function togglePlay() {
     if (video.paused) {
-      playAudio();
+      syncAudio(true);
       var playing = video.play();
-      if (playing && playing.catch) playing.catch(function () { pauseAudio(); soundError.hidden = false; });
+      playAudio();
+      if (playing && playing.catch) playing.catch(function (error) {
+        pauseAudio();
+        if (error && error.name !== 'AbortError') soundError.hidden = false;
+      });
     } else { video.pause(); }
   }
 
@@ -415,7 +430,7 @@
   playPause.addEventListener('click', togglePlay);
   video.addEventListener('click', togglePlay);
   video.addEventListener('play', setPlayState);
-  video.addEventListener('playing', playAudio);
+  video.addEventListener('playing', function () { syncAudio(false); playAudio(); });
   video.addEventListener('waiting', pauseAudio);
   video.addEventListener('seeking', pauseAudio);
   video.addEventListener('seeked', function () { syncAudio(true); if (!video.paused && video.readyState >= 3) playAudio(); });
@@ -449,15 +464,19 @@
     player.classList.remove('is-ended');
     video.currentTime = 0;
     syncAudio(true);
-    playAudio();
     var playing = video.play();
-    if (playing && playing.catch) playing.catch(function () { pauseAudio(); soundError.hidden = false; });
+    playAudio();
+    if (playing && playing.catch) playing.catch(function (error) {
+      pauseAudio();
+      if (error && error.name !== 'AbortError') soundError.hidden = false;
+    });
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !endScreen.hidden) { endScreen.hidden = true; player.classList.remove('is-ended'); }
+    if (e.key === 'Escape' && !soundPanel.hidden) { showSettings(false); soundSettings.focus(); }
+    else if (e.key === 'Escape' && !endScreen.hidden) { endScreen.hidden = true; player.classList.remove('is-ended'); }
   });
 
-  muteBtn.addEventListener('click', function () { masterMuted = !masterMuted; updateAudioSettings(); setMuteIcon(); });
+  muteBtn.addEventListener('click', function () { masterMuted = !masterMuted; updateAudioSettings(); setMuteIcon(); if (!masterMuted) recoverAudio(); });
   fsBtn.addEventListener('click', function () {
     if (document.fullscreenElement === player) { document.exitFullscreen(); }
     else if (player.requestFullscreen) { player.requestFullscreen(); }
