@@ -8,6 +8,7 @@
   },
   "assets": {
     "directory": "netlify-static",
+    "binding": "ASSETS",
     "run_worker_first": true
   }
 }

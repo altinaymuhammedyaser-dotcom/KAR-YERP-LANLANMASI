@@ -1273,6 +1273,26 @@ img { max-width: 100%; height: auto; display: block; }
   accent-color: #16B8B0; background: transparent;
 }
 
+/* Ses ve altyazı kontrolleri video ve tam ekran içinde erişilebilir kalır. */
+.ak-player video::cue { color:#fff; background:rgba(5,15,28,.88); font-family:Arial,sans-serif; font-size:clamp(14px,2vw,24px); }
+.akp-cc { font-size:.8rem; font-weight:800; letter-spacing:.03em; }
+.akp-cc[aria-pressed="false"] { opacity:.58; }
+.akp-sound-panel {
+  position:absolute; z-index:6; right:16px; bottom:78px; width:min(340px,calc(100% - 32px));
+  padding:15px; border:1px solid rgba(255,255,255,.2); border-radius:16px;
+  color:#eef6fa; background:rgba(9,24,42,.96); box-shadow:0 12px 30px rgba(0,0,0,.35);
+}
+.akp-sound-panel[hidden],.akp-sound-error[hidden] { display:none; }
+.akp-sound-title { font-weight:800; font-size:.9rem; margin-bottom:10px; }
+.akp-sound-row { display:grid; grid-template-columns:110px 1fr; gap:5px 10px; align-items:center; padding:7px 0; }
+.akp-sound-row button { grid-row:span 2; border:1px solid rgba(255,255,255,.22); border-radius:9px; color:#fff; background:rgba(255,255,255,.1); padding:9px 5px; cursor:pointer; font:inherit; font-size:.76rem; }
+.akp-sound-row button[aria-pressed="false"] { opacity:.65; }
+.akp-sound-row label { font-size:.72rem; color:#d5e5f1; }
+.akp-sound-row input { width:100%; margin:0; accent-color:#16B8B0; }
+.akp-sound-error { position:absolute; z-index:6; top:12px; left:12px; right:12px; margin:0; padding:8px 12px; border-radius:9px; background:#702d24; color:#fff; font-size:.8rem; }
+.akp-sound-panel button:focus-visible,.akp-sound-panel input:focus-visible { outline:2px solid #5FE3D8; outline-offset:2px; }
+@media (max-width:576px) { .akp-controls { gap:5px; padding:28px 8px 8px; } .akp-btn { width:36px; height:36px; } .akp-sound-panel { right:8px; bottom:58px; } }
+
 .akp-credit {
   text-align: center; margin: 16px 0 0;
   font-size: .8rem; color: var(--c-muted);
