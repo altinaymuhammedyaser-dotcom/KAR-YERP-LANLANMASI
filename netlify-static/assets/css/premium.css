@@ -2132,12 +2132,12 @@ body[data-dashboard] .panel-user small{color:rgba(255,255,255,.88)!important}
 
 /* Acik tema navigasyonu: gorseldeki mavi-gri aktif buton zemini */
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:hover{
-  background:#2B465D!important;color:#F4F7FA!important;
+  background:#1C466D!important;color:#F4F7FA!important;
 }
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:hover span,
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:hover svg{color:#F4F7FA!important;stroke:#F4F7FA!important}
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a.is-active{
-  background:linear-gradient(100deg,#304C65,#2B455D)!important;
+  background:linear-gradient(100deg,#142B4A,#2B455D)!important;
   color:#F4F7FA!important;border:1px solid rgba(220,235,245,.14)!important;
   box-shadow:inset 3px 0 0 rgba(22,184,176,.85),0 6px 16px -12px rgba(8,24,40,.5)!important;
 }
@@ -2146,12 +2146,12 @@ html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a.is-active svg{co
 
 /* Açık tema sol menü: görseldeki mavi-gri buton zemini */
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:hover{
-  background:#2B465D!important;color:#F4F7FA!important;
+  background:#1C466D!important;color:#F4F7FA!important;
 }
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:hover span,
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:hover svg{color:#F4F7FA!important;stroke:#F4F7FA!important}
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a.is-active{
-  background:linear-gradient(100deg,#304C65,#2B455D)!important;
+  background:linear-gradient(100deg,#142B4A,#2B455D)!important;
   color:#F4F7FA!important;border:1px solid rgba(220,235,245,.14)!important;
   box-shadow:inset 3px 0 0 rgba(22,184,176,.85),0 6px 16px -12px rgba(8,24,40,.5)!important;
 }
@@ -2163,7 +2163,7 @@ body[data-dashboard] .panel-nav a{
   background:transparent!important;border-color:transparent!important;box-shadow:none!important;
 }
 body[data-dashboard] .panel-nav a.is-active{
-  background:#344F68!important;
+  background:#142B4A!important;
   border:1px solid rgba(255,255,255,.07)!important;
   box-shadow:none!important;
   color:#F4F7FA!important;
@@ -2184,7 +2184,7 @@ body[data-dashboard] .panel-nav a.is-active:after{display:none!important}
 body[data-dashboard] .panel-nav a:active,
 body[data-dashboard] .panel-nav a:focus,
 body[data-dashboard] .panel-nav a:focus-visible{
-  background:linear-gradient(100deg,#1B3851,#203E56)!important;
+  background:linear-gradient(100deg,#142B4A,#1C466D)!important;
   color:#EAF1F7!important;
   border-color:rgba(155,205,220,.20)!important;
   box-shadow:inset 3px 0 0 #16B8B0,0 6px 16px -12px rgba(0,0,0,.50)!important;
@@ -2462,7 +2462,7 @@ html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a{
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a span,
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a svg{color:rgba(255,255,255,.86)!important;stroke:rgba(255,255,255,.86)!important}
 html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a.is-active{
-  background:linear-gradient(100deg,#1B3851,#203E56)!important;
+  background:linear-gradient(100deg,#142B4A,#1C466D)!important;
   border-color:rgba(120,215,210,.22)!important;
   box-shadow:inset 3px 0 0 #16B8B0,0 5px 14px -10px rgba(0,0,0,.5)!important;
   color:#F4F7FA!important;
@@ -2481,7 +2481,7 @@ html:not([data-theme="dark"]) body[data-dashboard] .panel-nav a:focus-visible{ou
 /* Aktif menu laciverti tum modlarda gorseldeki sidebar rengine sabit */
 html[data-panel-surface] body[data-dashboard] .panel-nav a{background:transparent!important}
 html[data-panel-surface] body[data-dashboard] .panel-nav a.is-active{
-  background:linear-gradient(100deg,#1B3851,#203E56)!important;
+  background:linear-gradient(100deg,#142B4A,#1C466D)!important;
   color:#EAF1F7!important;border:1px solid rgba(155,205,220,.20)!important;
   box-shadow:inset 3px 0 0 #16B8B0,0 6px 16px -12px rgba(0,0,0,.50)!important;
 }
@@ -2494,7 +2494,7 @@ html[data-panel-surface] body[data-dashboard] .panel-nav a:not(.is-active):hover
 }
 html[data-panel-surface] body[data-dashboard] .panel-nav a:active,
 html[data-panel-surface] body[data-dashboard] .panel-nav a:focus{
-  background:linear-gradient(100deg,#1B3851,#203E56)!important;
+  background:linear-gradient(100deg,#142B4A,#1C466D)!important;
   color:#EAF1F7!important;border:1px solid rgba(155,205,220,.20)!important;
   box-shadow:inset 3px 0 0 #16B8B0,0 6px 16px -12px rgba(0,0,0,.50)!important;
 }
