@@ -8,7 +8,7 @@ const COACH_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
 function coachJson(data, status, origin) {
   const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'vary': 'Origin' };
-  if (origin === 'https://akillikariyer.netlify.app' || origin === 'https://akillikariyer.akilli-kariyer-giris.workers.dev' || /^https:\/\/[a-f0-9]+--akillikariyer\.netlify\.app$/.test(origin || '') || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '')) {
+  if (origin === 'https://akillikariyer.netlify.app' || /^https:\/\/[a-z0-9-]+\.akilli-kariyer-giris\.workers\.dev$/.test(origin || '') || /^https:\/\/[a-f0-9]+--akillikariyer\.netlify\.app$/.test(origin || '') || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '')) {
     headers['access-control-allow-origin'] = origin;
     headers['access-control-allow-headers'] = 'Authorization, Content-Type';
     headers['access-control-allow-methods'] = 'POST, OPTIONS';
