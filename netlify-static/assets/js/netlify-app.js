@@ -2,7 +2,8 @@
 (function () {
   'use strict';
 
-  var KEY = 'akk_session';
+  var SITE_SUFFIX = /akillikariyer-site\.akilli-kariyer-giris\.workers\.dev/.test(location.hostname) ? '_cf' : '';
+  var KEY = 'akk_session' + SITE_SUFFIX;
   var base = '/';
 
   function session() {

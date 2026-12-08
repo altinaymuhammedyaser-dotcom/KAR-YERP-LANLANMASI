@@ -18,7 +18,8 @@
   var coachDataUrl = (window.AK && window.AK.coachData) || '/assets/data/careers.json';
   var coachApiUrl = (window.AK && window.AK.coachApi) || 'https://akillikariyer.akilli-kariyer-giris.workers.dev/api/coach';
   var careers = [];
-  var MEM_KEY = 'akk_coach_v3';
+  var SITE_ID = /akillikariyer-site\.akilli-kariyer-giris\.workers\.dev/.test(location.hostname) ? 'cloudflare' : 'netlify';
+  var MEM_KEY = 'akk_coach_v3_' + SITE_ID;
   var memScope = '';
   var conversationId = '';
   var conversationPromise = null;
@@ -33,7 +34,7 @@
   }
   function selectMemoryScope() {
     var s=window.SBAuth&&window.SBAuth.get?window.SBAuth.get():null;
-    var scope=s&&s.id?'akk_coach_v4_'+s.id:'akk_coach_v3';
+    var scope=s&&s.id?'akk_coach_v4_'+s.id+'_'+SITE_ID:'akk_coach_v3_'+SITE_ID;
     if(scope!==memScope){memScope=scope;MEM_KEY=scope;mem=readMemory(scope);conversationId=mem.conversationId||'';}
     return s;
   }
@@ -62,7 +63,7 @@
     return Promise.resolve(s);
   }
   function supaHeaders(prefer) {
-    var s=supaSession(),h={'apikey':window.AK_SUPABASE_KEY||'','Content-Type':'application/json'};
+    var s=supaSession(),h={'apikey':window.AK_SUPABASE_KEY||'','Content-Type':'application/json','x-site-id':SITE_ID};
     if(s&&s.access_token)h.Authorization='Bearer '+s.access_token;
     if(prefer)h.Prefer=prefer;
     return h;
@@ -82,12 +83,12 @@
     if(conversationPromise)return conversationPromise;
     conversationPromise=freshSupaSession().then(function(s){
       if(!s||!s.id||!s.access_token)return '';
-      return supaRest('coach_conversations?select=id,title,updated_at&order=updated_at.desc&limit=1',{method:'GET'})
+      return supaRest('coach_conversations?select=id,title,updated_at&site=eq.'+SITE_ID+'&order=updated_at.desc&limit=1',{method:'GET'})
         .then(function(r){if(!r.ok)throw new Error('Sohbet kayıt tablosu erişilemiyor');return r.json();})
         .then(function(rows){
           if(Array.isArray(rows)&&rows.length){conversationId=rows[0].id;mem.conversationId=conversationId;saveMem();return conversationId;}
           var id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'coach-'+Date.now()+'-'+Math.random().toString(36).slice(2,9);
-          return supaRest('coach_conversations',{method:'POST',prefer:'return=representation',body:JSON.stringify([{id:id,user_id:s.id,title:String(title||'Yeni sohbet').slice(0,120)}])})
+          return supaRest('coach_conversations',{method:'POST',prefer:'return=representation',body:JSON.stringify([{id:id,user_id:s.id,site:SITE_ID,title:String(title||'Yeni sohbet').slice(0,120)}])})
             .then(function(r){if(!r.ok)throw new Error('Sohbet açılamadı');return r.json();})
             .then(function(rows){conversationId=rows&&rows[0]?rows[0].id:id;mem.conversationId=conversationId;saveMem();return conversationId;});
         });
@@ -100,9 +101,9 @@
       if(!s||!s.id||!s.access_token)return false;
       return ensureCloudConversation(title).then(function(id){
         if(!id)return false;
-        return supaRest('coach_messages',{method:'POST',prefer:'return=minimal',body:JSON.stringify([{conversation_id:id,user_id:s.id,role:role,content:String(content||'').slice(0,6000),source:source||'ai'}])})
+        return supaRest('coach_messages',{method:'POST',prefer:'return=minimal',body:JSON.stringify([{conversation_id:id,user_id:s.id,site:SITE_ID,role:role,content:String(content||'').slice(0,6000),source:source||'ai'}])})
           .then(function(r){if(!r.ok)throw new Error('Mesaj Supabase’e kaydedilemedi');
-            supaRest('coach_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({updated_at:new Date().toISOString(),title:String(title||'Yeni sohbet').slice(0,120)})}).catch(function(){});
+            supaRest('coach_conversations?id=eq.'+encodeURIComponent(id)+'&site=eq.'+SITE_ID,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({updated_at:new Date().toISOString(),title:String(title||'Yeni sohbet').slice(0,120)})}).catch(function(){});
             return true;
           });
       });
@@ -111,18 +112,18 @@
   function deleteCloudConversation() {
     var s=supaSession(),id=conversationId;
     if(!s||!s.access_token||!id)return Promise.resolve();
-    return supaRest('coach_conversations?id=eq.'+encodeURIComponent(id),{method:'DELETE',prefer:'return=minimal'}).catch(function(){});
+    return supaRest('coach_conversations?id=eq.'+encodeURIComponent(id)+'&site=eq.'+SITE_ID,{method:'DELETE',prefer:'return=minimal'}).catch(function(){});
   }
   function loadCloudHistory() {
     freshSupaSession().then(function(s){
       if(!s||!s.id||!s.access_token){cloudStatus('Çevrimiçi · meslek veritabanı bağlı');restoreHistory();return;}
       cloudStatus('Supabase sohbetin yükleniyor…');body.innerHTML='';
-      return supaRest('coach_conversations?select=id,title,updated_at&order=updated_at.desc&limit=1',{method:'GET'})
+      return supaRest('coach_conversations?select=id,title,updated_at&site=eq.'+SITE_ID+'&order=updated_at.desc&limit=1',{method:'GET'})
         .then(function(r){if(!r.ok)throw new Error('Sohbet tablosu bulunamadı');return r.json();})
         .then(function(rows){
           if(!Array.isArray(rows)||!rows.length){conversationId='';mem.history=[];mem.conversationId='';saveMem();body.innerHTML='';welcome();cloudMessagesReady=true;cloudStatus('Çevrimiçi · sohbet Supabase’de saklanıyor');return;}
           conversationId=rows[0].id;mem.conversationId=conversationId;
-          return supaRest('coach_messages?select=role,content,source,created_at&conversation_id=eq.'+encodeURIComponent(conversationId)+'&user_id=eq.'+encodeURIComponent(s.id)+'&order=created_at.asc,id.asc&limit=60',{method:'GET'})
+          return supaRest('coach_messages?select=role,content,source,created_at&conversation_id=eq.'+encodeURIComponent(conversationId)+'&user_id=eq.'+encodeURIComponent(s.id)+'&site=eq.'+SITE_ID+'&order=created_at.asc,id.asc&limit=60',{method:'GET'})
             .then(function(r){if(!r.ok)throw new Error('Mesajlar yüklenemedi');return r.json();})
             .then(function(items){
               body.innerHTML='';mem.history=[];

@@ -4,7 +4,9 @@
   var URL = window.AK_SUPABASE_URL || '';
   var KEY = window.AK_SUPABASE_KEY || '';
   var AUTH = URL + '/auth/v1';
-  var SKEY = 'akk_sb_session';
+  var SITE_SUFFIX = /akillikariyer-site\.akilli-kariyer-giris\.workers\.dev/.test(location.hostname) ? '_cf' : '';
+  var SKEY = 'akk_sb_session' + SITE_SUFFIX;
+  var SSESSION = 'akk_session' + SITE_SUFFIX;
   var DEMO_EMAIL = 'demo@akillikariyer.com';
 
   function get() {
@@ -25,7 +27,7 @@
         name: name,
         demo: email === DEMO_EMAIL
       }));
-      localStorage.setItem('akk_session', JSON.stringify({
+      localStorage.setItem(SSESSION, JSON.stringify({
         email: email,
         name: name,
         demo: email === DEMO_EMAIL,
@@ -34,7 +36,7 @@
     }
     return get();
   }
-  function clear() { localStorage.removeItem(SKEY); localStorage.removeItem('akk_session'); }
+  function clear() { localStorage.removeItem(SKEY); localStorage.removeItem(SSESSION); }
   function isDemo() { var s = get(); return !!(s && s.demo); }
   function token() { var s = get(); return s ? s.access_token : ''; }
   function email() { var s = get(); return s ? s.email : ''; }
