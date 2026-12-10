@@ -645,6 +645,67 @@
     if(ps[1])ps[1].textContent=d.get('edu')||'Eğitim bilgisi eklenmedi.';
     if(ps[2])ps[2].textContent=String(d.get('skills')||'').split(',').map(function(x){return x.trim();}).filter(Boolean).join(' · ')||'Beceri eklenmedi.';
   }
+  var TR_CITIES=['Adana','Adıyaman','Afyonkarahisar','Ağrı','Amasya','Ankara','Antalya','Artvin','Aydın','Balıkesir',
+    'Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Edirne',
+    'Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkâri','Hatay','Isparta','Mersin',
+    'İstanbul','İzmir','Kars','Kastamonu','Kayseri','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya',
+    'Manisa','Kahramanmaraş','Mardin','Muğla','Muş','Nevşehir','Niğde','Ordu','Rize','Sakarya','Samsun','Siirt',
+    'Sinop','Sivas','Tekirdağ','Tokat','Trabzon','Tunceli','Şanlıurfa','Uşak','Van','Yozgat','Zonguldak','Aksaray',
+    'Bayburt','Karaman','Kırıkkale','Batman','Şırnak','Bartın','Ardahan','Iğdır','Yalova','Karabük','Kilis',
+    'Osmaniye','Düzce'];
+  function cityField(current,label){
+    var value=h(String(current||''));
+    return '<label>'+h(label||'Şehir')+'<div class="city-picker" data-city-picker>'+
+      '<input name="city" class="city-input" value="'+value+'" placeholder="Şehir seç veya ara" readonly autocomplete="off">'+
+      '<div class="city-panel" hidden>'+
+        '<input type="text" class="city-search" placeholder="İl ara… (örn: isa, ankara)" autocomplete="off">'+
+        '<div class="city-list">'+TR_CITIES.map(function(c){return '<button type="button" class="city-opt">'+h(c)+'</button>';}).join('')+'</div>'+
+        '<div class="city-empty" hidden>Eşleşen il bulunamadı</div>'+
+      '</div></div></label>';
+  }
+  function initCityPickers(){
+    document.querySelectorAll('[data-city-picker]').forEach(function(wrap){
+      if(wrap.dataset.cityReady)return;
+      wrap.dataset.cityReady='1';
+      var input=wrap.querySelector('.city-input'),panel=wrap.querySelector('.city-panel'),
+          search=wrap.querySelector('.city-search'),list=wrap.querySelector('.city-list'),
+          empty=wrap.querySelector('.city-empty');
+      function filterList(q){
+        var nq=norm(q),shown=0,html='';
+        TR_CITIES.forEach(function(c){
+          if(nq&&norm(c).indexOf(nq)===-1)return;
+          shown++;
+          html+='<button type="button" class="city-opt'+(input.value===c?' sel':'')+'">'+h(c)+'</button>';
+        });
+        list.innerHTML=html;list.hidden=!shown;empty.hidden=!!shown;
+      }
+      function openPanel(){panel.hidden=false;search.value='';filterList('');search.focus();search.select();}
+      function closePanel(){panel.hidden=true;}
+      input.addEventListener('click',function(){if(panel.hidden)openPanel();else closePanel();});
+      input.addEventListener('focus',function(){if(panel.hidden)openPanel();});
+      search.addEventListener('input',function(){filterList(search.value);});
+      search.addEventListener('keydown',function(e){
+        if(e.key==='Escape'){closePanel();input.blur();}
+        if(e.key==='Enter'){e.preventDefault();var first=list.querySelector('.city-opt');if(first)first.click();}
+      });
+      input.addEventListener('keydown',function(e){if(e.key==='Escape')closePanel();});
+      list.addEventListener('click',function(e){
+        var b=e.target.closest('.city-opt');if(!b)return;
+        input.value=b.textContent;closePanel();
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+        input.blur();
+      });
+    });
+    if(!window._cityDocBound){
+      window._cityDocBound=true;
+      document.addEventListener('mousedown',function(e){
+        document.querySelectorAll('[data-city-picker]').forEach(function(w){
+          if(!w.contains(e.target)){var p=w.querySelector('.city-panel');if(p)p.hidden=true;}
+        });
+      });
+    }
+  }
   function eduField(current){
     var list=['İlkokul','Ortaokul','Lise','Meslek Lisesi','Üniversite','Lisans','Yüksek Lisans','Doktora'];
     var value=String(current||'');
@@ -661,7 +722,7 @@
     return '<div class="px-two-col cv-layout"><div><div class="panel-card">'+cardHead('CV bilgileri','Bilgiler tarayıcında kalıcı olarak saklanır; yazdıkça önizleme ve üye verileri güncellenir.')+
       up+'<form class="panel-form" id="cvForm">'+
       '<div class="px-form-row"><label>Ad Soyad<input name="name" data-user-name value="'+v('name')+'" placeholder="Ad Soyad"></label><label>E-posta<input name="email" data-user-email value="'+v('email')+'" placeholder="ornek@eposta.com"></label></div>'+
-      '<div class="px-form-row"><label>Telefon<input name="phone" value="'+v('phone')+'" placeholder="+90 5xx xxx xx xx"></label><label>Şehir<input name="city" value="'+v('city')+'" placeholder="İstanbul"></label></div>'+
+      '<div class="px-form-row"><label>Telefon<input name="phone" value="'+v('phone')+'" placeholder="+90 5xx xxx xx xx"></label>'+cityField(cv.city)+'</div>'+
       eduField(cv.edu)+
       '<label>Beceriler<textarea name="skills" rows="2" placeholder="Problem çözme, JavaScript, takım çalışması">'+v('skills')+'</textarea></label>'+
       '<label>Özet<textarea name="summary" rows="3" placeholder="Kendini kısaca anlat">'+v('summary')+'</textarea></label>'+
@@ -693,7 +754,7 @@
       '<div class="px-profile-score"><b>%82</b><span>Profil tamamlılığı</span></div></section>'+switcher+
       '<div class="px-two-col"><div class="panel-card">'+cardHead('Kişisel bilgiler','Profilini güncelle.')+
       '<form class="panel-form" id="profileForm"><div class="px-form-row"><label>Ad Soyad<input name="name" value="'+h((s&&s.name)||cv.name||'')+'"></label><label>E-posta<input name="email" value="'+h(email)+'" readonly></label></div>'+
-      '<div class="px-form-row"><label>Telefon<input name="phone" value="'+v('phone')+'" placeholder="+90 5xx xxx xx xx"></label><label>Şehir<input name="city" value="'+v('city')+'" placeholder="İstanbul"></label></div>'+
+      '<div class="px-form-row"><label>Telefon<input name="phone" value="'+v('phone')+'" placeholder="+90 5xx xxx xx xx"></label>'+cityField(cv.city)+'</div>'+
       '<label>İlgi alanı<input name="interest" value="'+v('interest')+'" placeholder="Örn: Teknoloji, tasarım, spor"></label>'+
       '<label>Kısa biyografi<textarea name="bio" rows="3" placeholder="Kendini tanıt">'+v('bio')+'</textarea></label>'+
       '<div class="panel-actions"><button class="primary" type="submit">Değişiklikleri kaydet</button></div></form><div id="profileMsg" class="px-success-msg"></div></div>'+
@@ -1434,6 +1495,7 @@
       if(window.MemberData)MemberData.saveProfile({name:d.get('name')||'',phone:d.get('phone')||'',city:d.get('city')||'',interest:d.get('interest')||'',bio:d.get('bio')||''});
       document.querySelectorAll('[data-user-name]').forEach(function(n){if(n.tagName!=='INPUT')n.textContent=s.name;});
       document.getElementById('profileMsg').textContent='✓ Değişiklikler kaydedildi ve üye verilerine yansıdı.';});
+    initCityPickers();
     document.querySelectorAll('[data-start-exam]').forEach(function(b){b.addEventListener('click',function(){startExam(+b.getAttribute('data-start-exam'));});});
     document.querySelectorAll('[data-note]').forEach(function(b){b.addEventListener('click',function(){var a=SLS.get('akk_notifications_v1',[]),i=+b.getAttribute('data-note');if(a[i]){a[i].is_read=true;SLS.set('akk_notifications_v1',a);render();}});});
     document.querySelectorAll('[data-cmp]').forEach(function(b){b.addEventListener('click',function(){if(window.TestRetry){var k=b.getAttribute('data-cmp');var t={career:'Kariyer Testi',personality:'Kişilik Testi',interview:'Mülakat'}[k];TestRetry.compare(k,t+' — Deneme Karşılaştırması');}});});
