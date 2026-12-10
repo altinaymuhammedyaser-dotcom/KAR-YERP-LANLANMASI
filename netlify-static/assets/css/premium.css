@@ -2651,6 +2651,18 @@ html[data-panel-surface] body[data-dashboard] .panel-side-logout.panel-side-logo
 [data-theme="dark"] .city-opt.sel{background:#0E918B;color:#fff}
 [data-theme="dark"] .city-empty{color:#8299B5}
 
+/* CV önizleme kağıdı: tema/yüzey kombinasyonu ne olursa olsun okunaklı kalır.
+   Glass yüzeyin açık renk !important yazı kuralları kağıdın üstüne binmesin.
+   (.panel-main :is(...) kuralının (0,4,3) özgüllüğünü geçmek için sınıf tekrarı kullanıldı.) */
+body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper{background:#fff!important;color:#1B2B40!important}
+body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper .px-cv-head{border-bottom-color:#142B4A!important}
+body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper .px-cv-head h3{color:#142B4A!important}
+body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper .px-cv-head p{color:#16B8B0!important}
+body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper .px-cv-head span{color:#748399!important}
+body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper .px-cv-section{color:#1B2B40!important}
+body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper .px-cv-section h4{color:#142B4A!important;border-bottom-color:#E6ECF5!important}
+body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper .px-cv-section p{color:#44546A!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }

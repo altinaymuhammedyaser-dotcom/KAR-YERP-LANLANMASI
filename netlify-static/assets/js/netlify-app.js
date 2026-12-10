@@ -365,6 +365,7 @@
     initDashboard();
     initMemberOnly();
     restrictDemoPages();
+    window.addEventListener('akk-auth-changed', restrictDemoPages);
     if (window.lucide) window.lucide.createIcons();
   }
 
