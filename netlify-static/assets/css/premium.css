@@ -1823,6 +1823,18 @@ body[data-dashboard] .sg-card:hover:after{opacity:1}
 [data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .panel-top{
   background:#1e293b!important;border-color:#334155!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .panel-gate .box{
+  background:#1e293b!important;border-color:#475569!important;color:#f8fafc!important;
+  box-shadow:0 26px 70px -30px rgba(0,0,0,.85)!important;
+}
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .panel-gate input,
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .panel-gate textarea,
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .panel-actions a:not(.primary),
+[data-theme="dark"][data-panel-surface="solid"] body[data-dashboard] .panel-actions button:not(.primary){
+  background:#0f172a!important;border-color:#475569!important;color:#f8fafc!important;
+}
+[data-theme="dark"] .panel-gate input::placeholder,
+[data-theme="dark"] .panel-gate textarea::placeholder{color:#9AA8BC!important}
 
 /* Cam yan menu - secime bagli, sayfa arkasindaki isik mesh menuden de gorunur */
 [data-sidebar-glass] body[data-dashboard] .panel-side{
