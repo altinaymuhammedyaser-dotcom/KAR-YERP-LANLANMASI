@@ -21,20 +21,32 @@ kişiselleştirilmiş meslek önerileri sunan, PHP 8.2 + MySQL tabanlı tam kaps
 
 ---
 
+## 🧩 ENTEGRE ÖZELLİKLER
+
+- **AI Kariyer Koçu:** Cloudflare Workers AI (`llama-3.3-70b-instruct-fp8-fast`) ile Türkçe, meslek verisine dayalı yanıtlar.
+- **Supabase sohbet geçmişi:** Kullanıcıya özel `coach_conversations` / `coach_messages`; RLS ile hesap ve site izolasyonu.
+- **Üyelik ve güvenlik:** Supabase Auth, Cloudflare Turnstile (“Ben robot değilim”).
+- **Sınav merkezi:** A/B/C/D şıklı soru arayüzü, geri sayım, doğru/yanlış geri bildirimi ve sertifika üretimi.
+- **Tema sistemi:** Açık/koyu tema ve cam/katı panel; tüm hero, rozet ve panel yazıları her kombinasyonda okunaklı.
+- **Git dağıtımı:** Cloudflare Worker hem statik siteyi hem `/api/coach` uç noktasını sunar.
+
+---
+
 ## 📋 İÇİNDEKİLER
 
 0. [Canlı Siteler](#-canlı-siteler)
-1. [Öne Çıkan Özellikler](#-öne-çıkan-özellikler)
-2. [Teknoloji Altyapısı](#-teknoloji-altyapısı)
-3. [Kurulum Rehberi (XAMPP)](#-kurulum-rehberi-xampp)
-4. [Varsayılan Hesaplar](#-varsayılan-hesaplar)
-5. [Proje Dosya Yapısı](#-proje-dosya-yapısı)
-6. [Veritabanı Mimarisi](#-veritabanı-mimarisi)
-7. [Eşleştirme Algoritması](#-eşleştirme-algoritması)
-8. [Güvenlik Önlemleri](#-güvenlik-önlemleri)
-9. [Yönetim Paneli Kullanımı](#-yönetim-paneli-kullanımı)
-10. [Sık Sorulan Sorular](#-sık-sorulan-sorular)
-11. [Sorun Giderme](#-sorun-giderme)
+1. [Entegre Özellikler](#-entegre-özellikler)
+2. [Öne Çıkan Özellikler](#-öne-çıkan-özellikler)
+3. [Teknoloji Altyapısı](#-teknoloji-altyapısı)
+4. [Kurulum Rehberi (XAMPP)](#-kurulum-rehberi-xampp)
+5. [Varsayılan Hesaplar](#-varsayılan-hesaplar)
+6. [Proje Dosya Yapısı](#-proje-dosya-yapısı)
+7. [Veritabanı Mimarisi](#-veritabanı-mimarisi)
+8. [Eşleştirme Algoritması](#-eşleştirme-algoritması)
+9. [Güvenlik Önlemleri](#-güvenlik-önlemleri)
+10. [Yönetim Paneli Kullanımı](#-yönetim-paneli-kullanımı)
+11. [Sık Sorulan Sorular](#-sık-sorulan-sorular)
+12. [Sorun Giderme](#-sorun-giderme)
 
 ---
 
