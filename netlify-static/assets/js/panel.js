@@ -1038,7 +1038,7 @@
   var EXAMS=[
     {id:1,title:'Temel Beceriler Sınavı',cat:'Teknoloji',min:5,pass:70,q:[
       {q:'Hangisi veritabanı yönetim sistemidir?',o:['MySQL','Photoshop','Word','Excel'],c:0},
-      {q:'HTML bir programlama dili midir?',o:['Evet','Hayır'],c:1},
+      {q:'HTML hakkında hangisi doğrudur?',o:['Bir programlama dilidir','Bir işaretleme (markup) dilidir','Veritabanı yönetim sistemidir','Bir işletim sistemidir'],c:1},
       {q:'CSS neyi tanımlar?',o:['Sunucu','Stil ve görünüm','Veritabanı','İşletim sistemi'],c:1}
     ]},
     {id:2,title:'İşletme ve Yönetim',cat:'İşletme',min:5,pass:70,q:[
@@ -1069,15 +1069,36 @@
   }
   function startExam(id){
     var e=EXAMS.filter(function(x){return x.id===id;})[0];if(!e)return;
-    var out=document.getElementById('panelContent'),qi=0,score=0,left=e.min*60;
-    var timer=setInterval(function(){left--;var t=document.getElementById('examTime');if(t)t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(timer);finishExam();}},1000);
+    var out=document.getElementById('panelContent'),qi=0,score=0,left=e.min*60,answered=false;
+    function clock(){return Math.floor(left/60)+':'+String(left%60).padStart(2,'0');}
+    var timer=setInterval(function(){left--;var t=document.getElementById('examTime');if(t)t.textContent=clock();if(left<=0){clearInterval(timer);finishExam();}},1000);
     function draw(){
       if(qi>=e.q.length){clearInterval(timer);finishExam();return;}
-      var q=e.q[qi];
-      out.innerHTML='<div class="panel-card"><div class="pc-head"><div><h2>'+e.title+'</h2><p class="pc-sub">Soru '+(qi+1)+' / '+e.q.length+'</p></div><span class="px-badge accent" id="examTime">'+e.min+':00</span></div>'+
-        '<div class="ct-question" style="font-size:1.1rem;font-weight:700;margin-bottom:16px">'+h(q.q)+'</div>'+
-        '<div class="ct-options">'+q.o.map(function(o,k){return '<button type="button" class="ct-opt" data-o="'+k+'"><span class="ct-letter">'+String.fromCharCode(65+k)+'</span><span>'+h(o)+'</span></button>';}).join('')+'</div></div>';
-      out.querySelectorAll('[data-o]').forEach(function(b){b.addEventListener('click',function(){if(+b.getAttribute('data-o')===q.c)score++;qi++;draw();});});
+      answered=false;
+      var q=e.q[qi],progress=Math.round(qi/e.q.length*100);
+      out.innerHTML='<div class="panel-card ex-quiz">'+
+        '<div class="ex-quiz-head"><div class="ex-quiz-title"><span class="ex-quiz-icon">'+icon('clipboard-list')+'</span><div><h2>'+h(e.title)+'</h2><p>Soru '+(qi+1)+' / '+e.q.length+' · '+h(e.cat)+'</p></div></div><span class="px-badge accent" id="examTime">'+clock()+'</span></div>'+
+        '<div class="ex-progress"><span style="width:'+progress+'%"></span></div>'+
+        '<div class="ex-qtext"><span class="ex-qnum">'+(qi+1)+'</span><p>'+h(q.q)+'</p></div>'+
+        '<div class="ex-options">'+q.o.map(function(o,k){return '<button type="button" class="ex-option" data-o="'+k+'"><span class="ex-letter">'+String.fromCharCode(65+k)+'</span><span class="ex-option-text">'+h(o)+'</span><span class="ex-check"></span></button>';}).join('')+'</div>'+
+        '<div class="ex-quiz-foot"><span class="ex-hint">Cevabını seç, sonra devam et.</span><button type="button" class="primary" data-next disabled>'+(qi===e.q.length-1?'Sınavı bitir':'Sonraki soru')+' →</button></div></div>';
+      var next=out.querySelector('[data-next]');
+      out.querySelectorAll('[data-o]').forEach(function(b){
+        b.addEventListener('click',function(){
+          if(answered)return;
+          answered=true;
+          var picked=+b.getAttribute('data-o');
+          out.querySelectorAll('[data-o]').forEach(function(x){
+            x.disabled=true;
+            var k=+x.getAttribute('data-o');
+            if(k===q.c)x.classList.add('is-correct');
+            else if(k===picked)x.classList.add('is-wrong');
+          });
+          if(picked===q.c)score++;
+          next.disabled=false;
+        });
+      });
+      next.addEventListener('click',function(){qi++;draw();});
     }
     function finishExam(){
       clearInterval(timer);
