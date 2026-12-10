@@ -2573,6 +2573,28 @@ body[data-dashboard] .panel-user{
 body[data-dashboard] .panel-user b{color:#fff!important}
 body[data-dashboard] .panel-user small{color:rgba(255,255,255,.78)!important}
 
+/* Son söz: koyu zeminlerde okunabilirlik için kritik yazılar her zaman açık renk */
+body[data-dashboard] .panel-brand,
+body[data-dashboard] .panel-brand b,
+body[data-dashboard] .panel-brand span,
+body[data-dashboard] .panel-brand small{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
+.px-page-hero h2,
+.px-page-hero h3,
+.px-page-hero p,
+.px-page-hero b,
+.px-page-hero strong{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
+.px-page-hero p{color:rgba(255,255,255,.88)!important}
+html[data-theme="dark"] .panel-actions a:not(.primary),
+html[data-theme="dark"] .panel-actions button:not(.primary){color:#fff!important}
+html:not([data-theme="dark"]) body[data-dashboard] .ex-quiz .ex-qtext p,
+html:not([data-theme="dark"]) body[data-dashboard] .ex-quiz .ex-quiz-title h2,
+html:not([data-theme="dark"]) body[data-dashboard] .ex-quiz .ex-quiz-title p,
+html:not([data-theme="dark"]) body[data-dashboard] .ex-quiz .ex-hint{color:#172B42!important}
+html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-qtext p,
+html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-quiz-title h2,
+html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-quiz-title p,
+html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-hint{color:#F1F5F9!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
