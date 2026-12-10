@@ -2616,6 +2616,17 @@ html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-quiz-title p,
 html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-hint{color:#F1F5F9!important}
 html[data-theme="dark"] body[data-dashboard] :is(.rm-kicker,.rm-step b,.tag){color:#C4B5FD!important}
 
+/* Tüm gradyanlı hero/CTA alanlarında yazı tema ne olursa olsun beyaz */
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] :is(.rc-intro,.rm-hero,.px-settings-hero,.ov-cta,.px-page-hero,.ux-page-hero,.dash-hero,.ov-hero,.rs-hero,.sg-hero) :is(h1,h2,h3,p,b,strong,span,small,i,li),
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] :is(.rc-intro,.rm-hero,.px-settings-hero,.ov-cta,.px-page-hero,.ux-page-hero,.dash-hero,.ov-hero,.rs-hero,.sg-hero) :is(h1,h2,h3,p,b,strong,span,small,i,li){color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] :is(.rc-intro,.rm-hero,.px-settings-hero,.ov-cta,.px-page-hero,.ux-page-hero,.dash-hero,.ov-hero,.rs-hero,.sg-hero) p,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] :is(.rc-intro,.rm-hero,.px-settings-hero,.ov-cta,.px-page-hero,.ux-page-hero,.dash-hero,.ov-hero,.rs-hero,.sg-hero) p{color:rgba(255,255,255,.9)!important}
+html[data-theme="dark"] body[data-dashboard] .rm-card.rm-tip :is(b,p,span){color:#F1F5F9!important}
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .panel-side a{color:#fff!important}
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .ac-fab-tip.ac-fab-tip,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .ac-fab-tip.ac-fab-tip,
+html[data-panel-surface] .ac-fab-tip.ac-fab-tip{color:#fff!important}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
