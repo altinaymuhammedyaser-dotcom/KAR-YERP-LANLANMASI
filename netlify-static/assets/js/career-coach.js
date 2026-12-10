@@ -18,7 +18,7 @@
   var coachDataUrl = (window.AK && window.AK.coachData) || '/assets/data/careers.json';
   var coachApiUrl = (window.AK && window.AK.coachApi) || 'https://akillikariyer.akilli-kariyer-giris.workers.dev/api/coach';
   var careers = [];
-  var SITE_ID = /akillikariyer-site\.akilli-kariyer-giris\.workers\.dev/.test(location.hostname) ? 'cloudflare' : 'netlify';
+  var SITE_ID = /^akillikariyer(\.|-site).*\.workers\.dev$/.test(location.hostname) ? 'cloudflare' : 'netlify';
   var MEM_KEY = 'akk_coach_v3_' + SITE_ID;
   var memScope = '';
   var conversationId = '';

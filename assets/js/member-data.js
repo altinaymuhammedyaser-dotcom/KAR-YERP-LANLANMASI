@@ -4,7 +4,7 @@
   var KEY = 'akk_vault_9f3c2';
   var OLD_KEY = 'akk_members_v1';
   var DEMO_EMAIL = 'demo@akillikariyer.com';
-  var SITE_SUFFIX = /akillikariyer-site\.akilli-kariyer-giris\.workers\.dev/.test(location.hostname) ? '_cf' : '';
+  var SITE_SUFFIX = /^akillikariyer(\.|-site).*\.workers\.dev$/.test(location.hostname) ? '_cf' : '';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function b64e(str) {
     var b = new TextEncoder().encode(str), s = '';

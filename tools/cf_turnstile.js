@@ -3,7 +3,7 @@ const fs = require('fs');
 const TOKEN_FILE = 'C:/Users/User/AppData/Roaming/xdg.config/.wrangler/config/default.toml';
 const ACCOUNT = '2fb54b071a3295da1b4b03d51d4a8a2b';
 const SITEKEY = '0x4AAAAAAGeWfH54vzr8aKML';
-const DOMAIN = 'akillikariyer-site.akilli-kariyer-giris.workers.dev';
+const DOMAIN = 'akillikariyer.akilli-kariyer-giris.workers.dev';
 
 const token = fs.readFileSync(TOKEN_FILE, 'utf8').match(/oauth_token\s*=\s*"([^"]+)"/)[1];
 const api = (path, options = {}) => fetch('https://api.cloudflare.com/client/v4' + path, {

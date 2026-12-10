@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var SITE_SUFFIX = /akillikariyer-site\.akilli-kariyer-giris\.workers\.dev/.test(location.hostname) ? '_cf' : '';
+  var SITE_SUFFIX = /^akillikariyer(\.|-site).*\.workers\.dev$/.test(location.hostname) ? '_cf' : '';
   var KEY = 'akk_session' + SITE_SUFFIX;
   var base = '/';
 

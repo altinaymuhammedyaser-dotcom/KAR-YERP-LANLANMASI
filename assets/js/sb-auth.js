@@ -4,7 +4,7 @@
   var URL = window.AK_SUPABASE_URL || '';
   var KEY = window.AK_SUPABASE_KEY || '';
   var AUTH = URL + '/auth/v1';
-  var SITE_SUFFIX = /akillikariyer-site\.akilli-kariyer-giris\.workers\.dev/.test(location.hostname) ? '_cf' : '';
+  var SITE_SUFFIX = /^akillikariyer(\.|-site).*\.workers\.dev$/.test(location.hostname) ? '_cf' : '';
   var SKEY = 'akk_sb_session' + SITE_SUFFIX;
   var SSESSION = 'akk_session' + SITE_SUFFIX;
   var DEMO_EMAIL = 'demo@akillikariyer.com';
