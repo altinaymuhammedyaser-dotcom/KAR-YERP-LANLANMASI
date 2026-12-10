@@ -2408,6 +2408,7 @@ html:not([data-theme="dark"])[data-panel-surface="glass"] body[data-dashboard] .
   to{transform:translate3d(var(--dx,40px),var(--dy,-40px),0) rotate(12deg)}
 }
 [data-theme="dark"] .px-float{opacity:.16}
+html[data-theme="dark"] body[data-dashboard] .px-float.brand{color:#fff!important}
 
 /* ÖNİZLEME GÖRÜNÜMÜ: koyu tema + cam efekti = koyu cam kartlar, açık yazı */
 html[data-theme="dark"][data-panel-surface="glass"] body[data-dashboard] .panel-card,
