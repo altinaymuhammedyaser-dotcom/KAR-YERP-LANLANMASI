@@ -681,8 +681,11 @@
       }
       function openPanel(){panel.hidden=false;search.value='';filterList('');search.focus();search.select();}
       function closePanel(){panel.hidden=true;}
-      input.addEventListener('click',function(){if(panel.hidden)openPanel();else closePanel();});
-      input.addEventListener('focus',function(){if(panel.hidden)openPanel();});
+      /* Tıklamada önce focus tetiklenir ve paneli açar; click'te tekrar
+         toggle etmek paneli anında kapatıyordu. Panel artık yalnızca
+         focus ile açılır; dışarı tıklama / Esc / seçim ile kapanır. */
+      input.addEventListener('focus',function(){openPanel();});
+      input.addEventListener('mousedown',function(e){e.preventDefault();openPanel();});
       search.addEventListener('input',function(){filterList(search.value);});
       search.addEventListener('keydown',function(e){
         if(e.key==='Escape'){closePanel();input.blur();}
