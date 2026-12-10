@@ -7,8 +7,23 @@ kişiselleştirilmiş meslek önerileri sunan, PHP 8.2 + MySQL tabanlı tam kaps
 
 ---
 
+## 🌐 CANLI SİTELER
+
+| Ortam | Site Adresi |
+|---|---|
+| **Netlify** | [https://akillikariyer.netlify.app](https://akillikariyer.netlify.app) |
+| **Cloudflare Workers** | [https://akillikariyer.akilli-kariyer-giris.workers.dev](https://akillikariyer.akilli-kariyer-giris.workers.dev) |
+
+![Akıllı Kariyer ana sayfa görünümü](docs/site-preview.jpg)
+
+> Cloudflare sürümünde **AI Kariyer Koçu** ve **Supabase sohbet geçmişi** etkindir.
+> İki sitenin sohbet verileri Supabase içinde `site` kolonu ve RLS kurallarıyla birbirinden ayrılır.
+
+---
+
 ## 📋 İÇİNDEKİLER
 
+0. [Canlı Siteler](#-canlı-siteler)
 1. [Öne Çıkan Özellikler](#-öne-çıkan-özellikler)
 2. [Teknoloji Altyapısı](#-teknoloji-altyapısı)
 3. [Kurulum Rehberi (XAMPP)](#-kurulum-rehberi-xampp)
