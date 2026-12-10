@@ -645,6 +645,14 @@
     if(ps[1])ps[1].textContent=d.get('edu')||'Eğitim bilgisi eklenmedi.';
     if(ps[2])ps[2].textContent=String(d.get('skills')||'').split(',').map(function(x){return x.trim();}).filter(Boolean).join(' · ')||'Beceri eklenmedi.';
   }
+  function eduField(current){
+    var list=['İlkokul','Ortaokul','Lise','Meslek Lisesi','Üniversite','Lisans','Yüksek Lisans','Doktora'];
+    var value=String(current||'');
+    var opts='<option value="">Eğitim seviyesi seçin</option>'+
+      list.map(function(x){return '<option value="'+h(x)+'"'+(value===x?' selected':'')+'>'+h(x)+'</option>';}).join('');
+    if(value&&list.indexOf(value)===-1)opts+='<option value="'+h(value)+'" selected>'+h(value)+'</option>';
+    return '<label>Eğitim<select name="edu">'+opts+'</select></label>';
+  }
   function renderCv(){
     var cv=(window.MemberData&&MemberData.currentCV())||{};
     var v=function(k,d){return h(cv[k]||d||'');};
@@ -654,7 +662,7 @@
       up+'<form class="panel-form" id="cvForm">'+
       '<div class="px-form-row"><label>Ad Soyad<input name="name" data-user-name value="'+v('name')+'" placeholder="Ad Soyad"></label><label>E-posta<input name="email" data-user-email value="'+v('email')+'" placeholder="ornek@eposta.com"></label></div>'+
       '<div class="px-form-row"><label>Telefon<input name="phone" value="'+v('phone')+'" placeholder="+90 5xx xxx xx xx"></label><label>Şehir<input name="city" value="'+v('city')+'" placeholder="İstanbul"></label></div>'+
-      '<label>Eğitim<input name="edu" value="'+v('edu')+'" placeholder="Örn: Bilgisayar Mühendisliği, Lisans"></label>'+
+      eduField(cv.edu)+
       '<label>Beceriler<textarea name="skills" rows="2" placeholder="Problem çözme, JavaScript, takım çalışması">'+v('skills')+'</textarea></label>'+
       '<label>Özet<textarea name="summary" rows="3" placeholder="Kendini kısaca anlat">'+v('summary')+'</textarea></label>'+
       '<div class="panel-actions"><button class="primary" type="submit">Kaydet ve önizle</button><button type="button" id="cvPrint">Yazdır / PDF</button></div></form></div>'+
@@ -894,7 +902,9 @@
     var out=document.getElementById('panelContent'),i=0,total=0,answers=[];
     function step(){
       if(i>=IQ.length){var avg=Math.round(total/IQ.length);
-        if(window.TestRetry) TestRetry.add('interview',{date:new Date().toLocaleString('tr-TR'),mode:different?'different':'same',answers:answers.slice(),score:avg});
+        var ivAttempt={date:new Date().toLocaleString('tr-TR'),mode:different?'different':'same',answers:answers.slice(),score:avg};
+        if(window.TestRetry) TestRetry.add('interview',ivAttempt);
+        if(window.MemberData) MemberData.addTest('interview',ivAttempt);
         out.innerHTML='<div class="px-page-hero"><div>'+badge('MÜLAKAT TAMAMLANDI','accent')+'<h2>Cevapların puanlandı 🎯</h2><p>STAR yöntemiyle Kurduğun cevaplar özgüvenini artırır; her denemede daha iyi olacaksın.</p></div><span class="px-hero-icon">'+icon('award')+'</span></div>'+
           '<div class="iv-layout"><div class="panel-card px-score-card" style="text-align:center"><div class="px-donut" style="--pct:'+avg+'"><div><b>'+avg+'</b><span>/100</span></div></div>'+
           '<h2 style="color:var(--c-primary)">Mülakat tamamlandı!</h2><p class="muted">Cevaplarının ortalama puanı.</p>'+
@@ -1399,7 +1409,9 @@
       cv.addEventListener('submit',function(e){e.preventDefault();clearTimeout(cvTimer);cvPreviewUpdate(cv);persistCv();
         var s=S.get()||{},d=new FormData(cv);s.name=d.get('name')||s.name;S.set(s);
         document.querySelectorAll('[data-user-name]').forEach(function(n){if(n.tagName!=='INPUT')n.textContent=s.name;});
-        window.AK && window.AK.toast && window.AK.toast('CV kaydedildi ve üye verilerine eklendi.','success');
+        var st=document.getElementById('cvSavedAt');
+        if(st)st.textContent='✓ Bilgiler güncellendi · üye verilerine yansıdı';
+        window.AK && window.AK.toast && window.AK.toast('Bilgiler güncellendi; demo hesabındaki üye verilerinde görebilirsin.','success');
       });
     }
     var pr=document.getElementById('cvPrint');if(pr)pr.addEventListener('click',function(){window.print();});

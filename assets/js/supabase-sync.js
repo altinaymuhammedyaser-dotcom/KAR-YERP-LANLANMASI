@@ -67,20 +67,21 @@
   }
 
   /* SALT OKUMA: uzak veriyi çekip yerel kasaya birleştirir. Yazma yapmaz. */
+  function stamp(m) { return String((m && m.cv && m.cv.updatedAt) || ''); }
+  function mergeNewest(remote) {
+    var cur = window.MemberData.get() || [];
+    remote.forEach(function (r) {
+      var i = -1;
+      cur.forEach(function (x, n) { if (x.email === r.email) i = n; });
+      if (i < 0) cur.push(r);
+      else if (stamp(r) > stamp(cur[i])) cur[i] = r;
+    });
+    window.MemberData.setRemote(cur);
+  }
   function pull() {
     return list().then(function (remote) {
       if (!remote.length || !window.MemberData || !session()) return;
-      if (isDemo()) {
-        window.MemberData.setRemote(remote);
-      } else {
-        var cur = window.MemberData.get() || [];
-        remote.forEach(function (r) {
-          var i = -1;
-          cur.forEach(function (x, n) { if (x.email === r.email) i = n; });
-          if (i >= 0) cur[i] = r; else cur.push(r);
-        });
-        window.MemberData.mergeRemote(cur);
-      }
+      mergeNewest(remote);
       window.dispatchEvent(new CustomEvent('akk-member-data-changed', { detail: { source: 'supabase' } }));
     });
   }
