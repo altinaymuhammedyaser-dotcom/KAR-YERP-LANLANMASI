@@ -2626,6 +2626,8 @@ html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .panel-si
 html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .ac-fab-tip.ac-fab-tip,
 html[data-theme="dark"][data-panel-surface] body[data-dashboard] .ac-fab-tip.ac-fab-tip,
 html[data-panel-surface] .ac-fab-tip.ac-fab-tip{color:#fff!important}
+html[data-panel-surface] body[data-dashboard] .panel-side-logout.panel-side-logout button,
+html[data-panel-surface] body[data-dashboard] .panel-side-logout.panel-side-logout button span{color:#FFD5D0!important}
 
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
