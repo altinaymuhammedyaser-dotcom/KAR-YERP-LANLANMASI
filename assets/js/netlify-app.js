@@ -7,6 +7,10 @@
   var base = '/';
 
   function session() {
+    try {
+      var local = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (local && local.localSwitch) return local;
+    } catch (e) {}
     if (window.SBAuth) {
       var sb = window.SBAuth.get();
       if (sb && sb.access_token) return { email: sb.email, name: sb.name, demo: !!sb.demo, registeredAt: sb.registeredAt, provider: sb.provider };
@@ -15,19 +19,45 @@
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
   function setSession(data) {
+    var backupKey = 'akk_auth_backup' + SITE_SUFFIX, switchKey = 'akk_auth_switch' + SITE_SUFFIX;
     if (window.SBAuth && data && data.access_token) {
+      localStorage.removeItem(switchKey);
       window.SBAuth.set(data);
+      var loginEmail = (data.user && data.user.email) || data.email || window.SBAuth.email();
+      if (window.MemberData && loginEmail) {
+        MemberData.ensure(loginEmail, window.SBAuth.name() || data.name, { registeredAt: data.registeredAt });
+      }
       window.dispatchEvent(new Event('akk-auth-changed'));
       return;
     }
-    localStorage.setItem(KEY, JSON.stringify(data));
+    if (window.SBAuth) {
+      var current = window.SBAuth.get(), backup = null;
+      try { backup = JSON.parse(localStorage.getItem(backupKey) || 'null'); } catch (e) {}
+      if (data && data.demo && ((current && current.access_token && current.email === data.email) || (backup && backup.access_token && backup.email === data.email))) {
+        window.SBAuth.set(current && current.access_token ? current : backup);
+        localStorage.removeItem(switchKey);
+        localStorage.removeItem(backupKey);
+        window.dispatchEvent(new Event('akk-auth-changed'));
+        return;
+      }
+      if (current && current.access_token) {
+        try { localStorage.setItem(backupKey, JSON.stringify(current)); } catch (e) {}
+      }
+      window.SBAuth.clear();
+    }
+    var local = Object.assign({}, data || {}, { localSwitch: true });
+    localStorage.setItem(switchKey, '1');
+    localStorage.setItem(KEY, JSON.stringify(local));
     if (window.MemberData && data && data.email) {
       MemberData.ensure(data.email, data.name, { registeredAt: data.registeredAt });
     }
+    window.dispatchEvent(new Event('akk-auth-changed'));
   }
   function clearSession() {
     if (window.SBAuth) window.SBAuth.signOut();
     localStorage.removeItem(KEY);
+    localStorage.removeItem('akk_auth_switch' + SITE_SUFFIX);
+    localStorage.removeItem('akk_auth_backup' + SITE_SUFFIX);
     window.dispatchEvent(new Event('akk-auth-changed'));
   }
 

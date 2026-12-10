@@ -114,6 +114,8 @@
 
   /* Giriş değiştiğinde veriyi yeniden çek */
   window.addEventListener('akk-auth-changed', function () {
+    var ui = window.AKSession && window.AKSession.get();
+    if (ui && ui.localSwitch) return; /* yerel hesap değiştirme: Supabase verisini sıfırlama */
     if (session()) pull(); else if (window.MemberData) window.MemberData.setRemote([]);
   });
   if (session()) pull();
