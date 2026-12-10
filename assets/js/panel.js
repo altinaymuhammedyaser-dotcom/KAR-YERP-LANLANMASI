@@ -1130,7 +1130,7 @@
     if(!notes.length)return hero+'<div class="panel-card"><div class="empty-state" style="text-align:center;padding:40px"><div class="es-ico">'+icon('bell','',40)+'</div><h3>Henüz bildirim yok</h3><p>Sınav sonuçları ve sertifikalar burada görünecek.</p></div></div>';
     return hero+'<div class="panel-card">'+cardHead('Bildirimler','Sınav ve sistem bildirimleri.',badge(notes.length+' bildirim','accent'))+
       '<div class="nt-list">'+notes.map(function(n,i){
-        var t=tone;
+        var t='info';
         if(n.type==='success')t='ok';else if(n.type==='warning'||n.type==='danger')t='warn';else t='info';
         return '<div class="nt-item '+(n.is_read?'read':'')+'"><span class="nt-ic '+t+'">'+icon(n.type==='success'?'award':n.type==='warning'?'alert-triangle':'bell')+'</span>'+
           '<div class="nt-body"><b>'+h(n.title)+'</b><p>'+h(n.message)+'</p><time>'+icon('clock')+' '+h(n.date)+'</time></div>'+
