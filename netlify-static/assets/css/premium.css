@@ -2573,17 +2573,37 @@ body[data-dashboard] .panel-user{
 body[data-dashboard] .panel-user b{color:#fff!important}
 body[data-dashboard] .panel-user small{color:rgba(255,255,255,.78)!important}
 
-/* Son söz: koyu zeminlerde okunabilirlik için kritik yazılar her zaman açık renk */
-body[data-dashboard] .panel-brand,
-body[data-dashboard] .panel-brand b,
-body[data-dashboard] .panel-brand span,
-body[data-dashboard] .panel-brand small{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
-.px-page-hero h2,
-.px-page-hero h3,
-.px-page-hero p,
-.px-page-hero b,
-.px-page-hero strong{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
-.px-page-hero p{color:rgba(255,255,255,.88)!important}
+/* Son söz: tema/panel kombinasyonu ne olursa olsun kritik yazılar okunur kalır */
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .panel-brand,
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .panel-brand b,
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .panel-brand span,
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .panel-brand small,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .panel-brand,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .panel-brand b,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .panel-brand span,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .panel-brand small{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.5)!important}
+
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .px-page-hero h2,
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .px-page-hero h3,
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .px-page-hero p,
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .px-page-hero b,
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .px-page-hero strong,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .px-page-hero h2,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .px-page-hero h3,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .px-page-hero p,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .px-page-hero b,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .px-page-hero strong{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.45)!important}
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .px-page-hero p,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .px-page-hero p{color:rgba(255,255,255,.9)!important}
+
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] :is(.ov-eyebrow,.dash-eyebrow,.rs-eyebrow,.rm-eyebrow,.sg-eyebrow),
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] :is(.ov-eyebrow,.dash-eyebrow,.rs-eyebrow,.rm-eyebrow,.sg-eyebrow){color:#fff!important}
+
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .rc-card-cat,
+html[data-panel-surface]:not([data-theme="dark"]) body[data-dashboard] .px-badge.accent{color:#0E6E68!important}
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .rc-card-cat,
+html[data-theme="dark"][data-panel-surface] body[data-dashboard] .px-badge.accent{color:#7EF0E6!important}
+
 html[data-theme="dark"] .panel-actions a:not(.primary),
 html[data-theme="dark"] .panel-actions button:not(.primary){color:#fff!important}
 html:not([data-theme="dark"]) body[data-dashboard] .ex-quiz .ex-qtext p,
@@ -2594,6 +2614,7 @@ html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-qtext p,
 html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-quiz-title h2,
 html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-quiz-title p,
 html[data-theme="dark"] body[data-dashboard] .ex-quiz .ex-hint{color:#F1F5F9!important}
+html[data-theme="dark"] body[data-dashboard] :is(.rm-kicker,.rm-step b,.tag){color:#C4B5FD!important}
 
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
