@@ -59,8 +59,26 @@ window.AKKPages = window.AKKPages || {};
     });
   }
 
-  function buildContext() {
-    var ctx = { shared: true };
+  /* Sohbet geçmişi Supabase advisor_messages'ta kalıcıdır (kullanıcı + site RLS). */
+  function loadHistory() {
+    return D.list('advisor_messages', D.ownFilter('select=role,content,created_at&order=created_at.asc&limit=100'))
+      .then(function (rows) {
+        if (Array.isArray(rows)) {
+          state.history = rows.map(function (r) { return { role: r.role === 'assistant' ? 'assistant' : 'user', content: r.content }; });
+        }
+      }).catch(function () { /* geçmiş yüklenemezse boş devam */ });
+  }
+  function saveMessage(role, content) {
+    content = String(content || '').slice(0, role === 'assistant' ? 5000 : 2000);
+    if (!content) return Promise.resolve();
+    return D.create('advisor_messages', D.ownRow({ role: role, content: content }))
+      .catch(function () { /* kayıt hatası sohbeti engellemez */ });
+  }
+  function clearHistory() {
+    return D.remove('advisor_messages', D.ownFilter('')).catch(function () {});
+  }
+
+  function buildContext() {    var ctx = { shared: true };
     try {
       var MD = window.MemberData || {};
       var m = MD.current ? MD.current() : null;
@@ -244,6 +262,7 @@ window.AKKPages = window.AKKPages || {};
     if (!isRetry) {
       state.history.push({ role: 'user', content: text.slice(0, 2000) });
       state.pending = text;
+      saveMessage('user', text.slice(0, 2000));
     }
     renderThread();
     var inp = document.getElementById('akAdvisorInput');
@@ -259,6 +278,7 @@ window.AKKPages = window.AKKPages || {};
       reply = (res && (res.reply || res.text || res.message || res.answer)) || '';
       if (!String(reply).trim()) throw new Error('AI servisinden boş yanıt döndü.');
       state.history.push({ role: 'assistant', content: String(reply).slice(0, 5000) });
+      saveMessage('assistant', String(reply).slice(0, 5000));
       state.error = '';
     }).catch(function (err) {
       state.error = 'AI yanıtı alınamadı: ' + apiError(err);
@@ -322,6 +342,7 @@ window.AKKPages = window.AKKPages || {};
         state.history = []; state.pending = ''; state.error = ''; state.localOpen = false;
         renderThread(); refreshError();
         U.toast('Sohbet temizlendi', 'success');
+        clearHistory();
       });
     };
     var chk = root.querySelector('[data-ak-share-check]');
@@ -341,6 +362,8 @@ window.AKKPages = window.AKKPages || {};
     return ready().then(function (ok) {
       if (!ok) throw new Error('Bu işlem için giriş yapmalısın.');
       return loadPrefs();
+    }).then(function () {
+      return loadHistory();
     }).then(function () {
       if (!state.share) { state.context = {}; return null; }
       return buildContext();

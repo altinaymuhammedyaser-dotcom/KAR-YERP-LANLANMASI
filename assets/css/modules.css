@@ -233,3 +233,85 @@ body[data-dashboard] .panel-main .ak-module.ak-module a:hover{text-decoration:un
   body[data-dashboard] .panel-main .ak-module.ak-module,
   body[data-dashboard] .panel-main .ak-module.ak-module *{color:#142B4A!important}
 }
+
+/* ==========================================================================
+   PREMIUM KATMANI (2026-12-11) — derinlik, gradyan parlaklığı, hareket
+   Yalnızca ek iyileştirme; yapısal kuralların üstüne yazmaz.
+   ========================================================================== */
+.ak-module{
+  --ak-glow:0 0 0 1px rgba(22,184,176,.14),0 16px 40px -18px rgba(22,184,176,.28);
+  --ak-elev:0 1px 2px rgba(16,42,67,.05),0 12px 32px -18px rgba(16,42,67,.28);
+  --ak-elev-hi:0 2px 6px rgba(16,42,67,.07),0 24px 48px -20px rgba(16,42,67,.34);
+}
+[data-theme="dark"] .ak-module{
+  --ak-glow:0 0 0 1px rgba(79,216,204,.18),0 18px 44px -20px rgba(79,216,204,.22);
+  --ak-elev:0 1px 2px rgba(0,0,0,.4),0 14px 34px -18px rgba(0,0,0,.65);
+  --ak-elev-hi:0 2px 8px rgba(0,0,0,.5),0 26px 52px -22px rgba(0,0,0,.7);
+}
+/* Kartlar: hafif degrade yüzey + asansörlü hover */
+.ak-module .ak-card{box-shadow:var(--ak-elev);background:linear-gradient(180deg,var(--ak-card),color-mix(in srgb,var(--ak-card) 92%,var(--ak-soft)))}
+.ak-module .ak-card.hover{will-change:transform}
+.ak-module .ak-card.hover:hover{box-shadow:var(--ak-elev-hi),var(--ak-glow)}
+/* Başlık şeridi: ince aksan geçişi */
+.ak-module .ak-card-head{position:relative;padding-bottom:10px}
+.ak-module .ak-card-head:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,var(--ak-accent),transparent 58%);opacity:.45}
+/* İstatistik kartları: büyük rakama degrade, üstünde aksan çizgisi */
+.ak-module .ak-stat{position:relative;overflow:hidden;box-shadow:var(--ak-elev)}
+.ak-module .ak-stat:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;
+  background:linear-gradient(90deg,var(--ak-accent),var(--ak-accent-dark) 55%,transparent)}
+.ak-module .ak-stat b{background:linear-gradient(135deg,var(--ak-text),var(--ak-accent-dark) 130%);
+  -webkit-background-clip:text;background-clip:text}
+[data-theme="dark"] .ak-module .ak-stat b{background:linear-gradient(135deg,#F4F8FD,var(--ak-accent) 150%);
+  -webkit-background-clip:text;background-clip:text}
+.ak-module .ak-stat span{letter-spacing:.03em;text-transform:uppercase;font-size:.68rem}
+/* Butonlar: iç parlaklık + renkli gölge */
+.ak-module .ak-btn{box-shadow:0 1px 2px rgba(16,42,67,.06)}
+.ak-module .ak-btn.primary{box-shadow:0 8px 20px -10px rgba(22,184,176,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.ak-module .ak-btn.primary:hover{box-shadow:0 12px 26px -10px rgba(22,184,176,.65),inset 0 1px 0 rgba(255,255,255,.22)}
+/* Sekmeler: aktif pilde yumuşak geçiş */
+.ak-module .ak-tab{transition:color .18s,background .18s,box-shadow .18s}
+.ak-module .ak-tab.active{background:linear-gradient(180deg,var(--ak-card),var(--ak-soft));
+  box-shadow:0 4px 14px rgba(16,42,67,.14),inset 0 0 0 1px var(--ak-border)}
+/* Girişler: odakta aksan halkası */
+.ak-module .ak-input:focus,.ak-module .ak-select:focus,.ak-module .ak-textarea:focus{
+  background:var(--ak-card);box-shadow:0 0 0 3px color-mix(in srgb,var(--ak-accent) 22%,transparent)}
+.ak-module :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--ak-accent);outline-offset:2px}
+/* Çipler */
+.ak-module .ak-chip.active{box-shadow:0 6px 16px -8px rgba(22,184,176,.6)}
+/* Tablolar: yapışkan başlık + zarif satır ayracı */
+.ak-module .ak-table th{position:sticky;top:0;z-index:2;backdrop-filter:blur(4px)}
+.ak-module .ak-table tbody tr{transition:background .14s}
+/* Kahraman alan: dekoratif ışık lekeleri */
+.ak-module .ak-hero{position:relative;overflow:hidden;box-shadow:var(--ak-elev)}
+.ak-module .ak-hero:before,.ak-module .ak-hero:after{content:"";position:absolute;border-radius:50%;filter:blur(42px);opacity:.5;pointer-events:none}
+.ak-module .ak-hero:before{width:220px;height:220px;right:-60px;top:-90px;background:radial-gradient(circle,var(--ak-accent),transparent 70%)}
+.ak-module .ak-hero:after{width:180px;height:180px;left:26%;bottom:-110px;background:radial-gradient(circle,var(--ak-accent-dark),transparent 72%);opacity:.28}
+/* Boş durum: ikon etrafında halka */
+.ak-module .ak-empty-icon{box-shadow:0 0 0 8px color-mix(in srgb,var(--ak-accent) 8%,transparent)}
+/* AI balonları: kuyruklu, gölgeli */
+.ak-module .ak-ai-msg.user{box-shadow:0 8px 18px -14px rgba(22,184,176,.5);border:1px solid color-mix(in srgb,var(--ak-accent) 30%,transparent)}
+.ak-module .ak-ai-msg.assistant{box-shadow:var(--ak-elev)}
+/* Modal: giriş animasyonu + degrade başlık */
+.ak-module .ak-modal,.ak-modal-wrap .ak-modal{animation:ak-pop .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes ak-pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.ak-modal-wrap .ak-modal-head{background:linear-gradient(180deg,color-mix(in srgb,var(--ak-accent) 7%,transparent),transparent)}
+/* Takvim: bugün vurgusu + hover */
+.ak-module .ak-cal-day{transition:border-color .15s,box-shadow .15s,background .15s}
+.ak-module .ak-cal-day:not(.other):hover{border-color:var(--ak-accent);background:color-mix(in srgb,var(--ak-card) 88%,var(--ak-accent-soft))}
+.ak-module .ak-cal-day.today{box-shadow:inset 0 0 0 1px var(--ak-accent),0 8px 20px -14px rgba(22,184,176,.5)}
+/* İlerleme çubuğunda parlak uç */
+.ak-module .ak-progress-fill{position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* Zarif kaydırma çubukları */
+.ak-module ::-webkit-scrollbar,.ak-modal-wrap ::-webkit-scrollbar{width:9px;height:9px}
+.ak-module ::-webkit-scrollbar-thumb,.ak-modal-wrap ::-webkit-scrollbar-thumb{background:var(--ak-border);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+.ak-module ::-webkit-scrollbar-thumb:hover,.ak-modal-wrap ::-webkit-scrollbar-thumb:hover{background:var(--ak-accent);background-clip:content-box}
+.ak-module ::-webkit-scrollbar-track,.ak-modal-wrap ::-webkit-scrollbar-track{background:transparent}
+/* Timeline noktalarına nabız */
+.ak-module .ak-timeline li:first-child:before{box-shadow:0 0 0 4px var(--ak-accent-soft),0 0 0 7px color-mix(in srgb,var(--ak-accent) 16%,transparent)}
+/* Rozet/puan kartlarına subtle shine */
+.ak-module .ak-badge{box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+@media (prefers-reduced-motion:reduce){
+  .ak-module .ak-card,.ak-module .ak-btn,.ak-module .ak-cal-day,.ak-module .ak-tab{transition:none}
+  .ak-modal-wrap .ak-modal,.ak-module .ak-modal{animation:none}
+}

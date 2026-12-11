@@ -66,6 +66,8 @@
   function idFilter(id) { return 'id=eq.' + encodeURIComponent(String(id)); }
   function codeFilter(code) { return 'code=eq.' + encodeURIComponent(String(code)); }
   function shortId(v) { var s = String(v || ''); return s ? s.slice(0, 8) : '—'; }
+  /* Üye kimliği: sunucu destek talebine user_email'i yazar (JWT'den). */
+  function memberEmail(t) { return (t && t.user_email) ? t.user_email : shortId(t && t.user_id); }
   function nowISO() { return new Date().toISOString(); }
   function listText(v) {
     if (Array.isArray(v)) return v.join(', ');
@@ -138,19 +140,27 @@
     });
   }
   function loadStats() {
-    return Promise.all(STAT_TABLES.map(function (s) {
-      /* 'members' tablosunda id kolonu yok ve RLS kısıtlı; üye sayısı sunucu
-         tarafında is_admin() doğrulayan SECURITY DEFINER RPC'den alınır. */
-      if (s[0] === 'members') {
-        return D.rpc('admin_member_count', {}).then(function (n) { return Number(n); })
+    /* Global toplamlar admin_table_counts (SECURITY DEFINER, sunucuda is_admin
+       doğrulaması) ile alınır; RLS istemci sayımlarını kendi satırlarıyla
+       sınırladığı için düz list sayımları gerçek toplamı vermez. */
+    function local() {
+      return Promise.all(STAT_TABLES.map(function (s) {
+        if (s[0] === 'members') {
+          return D.rpc('admin_member_count', {}).then(function (n) { return Number(n); })
+            .catch(function () { return null; });
+        }
+        return D.list(s[0], 'select=id').then(function (a) { return (a || []).length; })
           .catch(function () { return null; });
-      }
-      return D.list(s[0], 'select=id').then(function (a) { return (a || []).length; })
-        .catch(function () { return null; });
-    })).then(function (vals) {
-      STAT_TABLES.forEach(function (s, i) { state.stats[s[0]] = vals[i]; });
+      })).then(function (vals) {
+        STAT_TABLES.forEach(function (s, i) { state.stats[s[0]] = vals[i]; });
+        paint();
+      });
+    }
+    return D.rpc('admin_table_counts', {}).then(function (o) {
+      if (!o || typeof o !== 'object') return local();
+      STAT_TABLES.forEach(function (s) { state.stats[s[0]] = o[s[0]] == null ? null : Number(o[s[0]]); });
       paint();
-    });
+    }).catch(local);
   }
   function load(showSkeleton) {
     state.error = '';
@@ -357,7 +367,7 @@
       var closed = t.status === 'closed';
       return '<tr data-row>' +
         '<td><b>#' + esc(t.ticket_no || shortId(t.id)) + '</b><br><small>' + esc(U.fmtDate(t.created_at)) + '</small></td>' +
-        '<td><b>' + esc(t.subject) + '</b><br><small>' + esc(shortId(t.user_id)) + ' · ' + esc(t.category || '—') + '</small></td>' +
+        '<td><b>' + esc(t.subject) + '</b><br><small>' + esc(memberEmail(t)) + ' · ' + esc(t.category || '—') + ' · ' + esc(t.site || '—') + '</small></td>' +
         '<td>' + U.badge(ST[t.status] || t.status || '—', ST_TONE[t.status] || 'muted') + '</td>' +
         '<td><div class="ak-row">' +
         '<button type="button" class="ak-btn sm" data-act="ticket-open" data-id="' + esc(t.id) + '">Detay / Yanıtla</button>' +
@@ -369,9 +379,9 @@
         '" data-act="ticket-filter" data-status="' + esc(f[0]) + '">' + esc(f[1]) + '</button>';
     }).join('') + '</div>';
     return sectionWrap('tickets', '<div class="ak-card">' +
-      '<div class="ak-card-head"><div><h3>Destek talepleri</h3><p class="ak-muted">Tüm üye talepleri; yanıtla, yanıtlandı olarak işaretle veya kapat.</p></div>' +
+      '<div class="ak-card-head"><div><h3>Destek talepleri</h3><p class="ak-muted">Tüm üye talepleri; hangi üyeden geldiğini gör, yanıtla, yanıtlandı olarak işaretle veya kapat.</p></div>' +
       U.badge(state.tickets.length + ' talep') + '</div>' + chips + toolbar('tickets') +
-      (rows ? table(['Talep', 'Konu', 'Durum', 'İşlemler'], rows) :
+      (rows ? table(['Talep', 'Konu · Üye', 'Durum', 'İşlemler'], rows) :
         U.empty('Talep bulunamadı', 'Seçili filtrede destek talebi bulunmuyor.', 'life-buoy')) + '</div>');
   }
 
@@ -628,7 +638,7 @@
           title: 'Talep #' + (t.ticket_no || shortId(t.id)),
           html: '<div class="ak-stack">' +
             '<div class="ak-card"><div class="ak-card-head"><div><h3>' + esc(t.subject) + '</h3>' +
-            '<p class="ak-muted">' + esc(shortId(t.user_id)) + ' · ' + esc(U.fmtDateTime(t.created_at)) + '</p></div>' +
+            '<p class="ak-muted">' + esc(memberEmail(t)) + ' · ' + esc(t.site || '—') + ' · ' + esc(U.fmtDateTime(t.created_at)) + '</p></div>' +
             U.badge(ST[t.status] || t.status || '—', ST_TONE[t.status] || 'muted') + '</div>' +
             '<p>' + esc(t.description) + '</p></div>' +
             '<div><h4 class="ak-label">Mesajlar</h4>' + thread + '</div>' +
