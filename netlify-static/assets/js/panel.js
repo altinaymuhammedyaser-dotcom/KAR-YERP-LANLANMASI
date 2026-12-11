@@ -1605,10 +1605,16 @@
 
   function fileFor(key){for(var f in PAGE_BY_PATH)if(PAGE_BY_PATH[f]===key)return f;return 'index.html';}
   function animatePage(){var m=document.querySelector('.panel-main');if(!m)return;m.classList.remove('page-in');void m.offsetWidth;m.classList.add('page-in');}
+  /* Yeni modül sayfalarının betikleri yalnızca kendi sayfalarında yüklenir.
+     SPA geçişinde modül yüklü değilse tam sayfa gezinmesi yapılır; aksi halde
+     içerik istenmeden ana panele düşer (ör. rapor sayfasına menüden tıklanınca). */
+  var MODULE_PAGES={portfolio:1,learning:1,jobs:1,calendar:1,achievements:1,advisor:1,report:1,support:1,admin:1};
   function navigate(target,push){
-    if(!PAGE_BY_PATH[fileFor(target)])return;
+    var file=fileFor(target);
+    if(!PAGE_BY_PATH[file])return;
+    if(MODULE_PAGES[target]&&!(window.AKKPages&&window.AKKPages[target])){window.location.href='/dashboard/'+file;return;}
     page=target;document.body.setAttribute('data-dashboard',target);
-    if(push)history.pushState({page:target},'','/dashboard/'+fileFor(target));
+    if(push)history.pushState({page:target},'','/dashboard/'+file);
     var t=TITLES[target]||TITLES.index;document.title=t[0]+' — Akıllı Kariyer';
     render();
     document.querySelectorAll('[data-nav].is-active').forEach(function(a){a.classList.remove('is-active');});
