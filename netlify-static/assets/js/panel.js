@@ -808,15 +808,21 @@
       ['privacy','Gizlilik','shield'],['security','Güvenlik','lock'],['data','Veri & Depolama','database'],
       ['advanced','Gelişmiş','sliders-horizontal'],['help','Yardım','circle-help']];
     var faq=[['Kariyer testi nasıl çalışır?','12 soruluk test ilgi alanlarını, yeteneklerini ve çalışma tercihlerini 4 boyutta değerlendirir. Sonuçlara göre meslek önerileri uyum puanıyla sıralanır.'],
-      ['Verilerim nerede saklanıyor?','Bu statik sürümde favoriler, test ilerlemesi ve tercihler yalnızca kullandığın tarayıcıda saklanır.'],
+      ['Verilerim nerede saklanıyor?','Favoriler, test ilerlemen, CV ve tercihler güvenli Supabase veritabanında hesabına kaydedilir; yalnızca kendi hesabın görebilir.'],
       ['AI koç nasıl çalışıyor?','AI Kariyer Koçu, platformun güncel meslek veritabanı ve test sonuçların üzerinde çalışan akıllı bir rehber asistanıdır. Meslek, maaş, karşılaştırma ve yol haritası sorularını anında yanıtlar.'],
       ['Üyelik ücretli mi?','Hayır. Tüm temel özellikler ücretsizdir.']];
     return '<div class="px-settings-wide">'+
       '<section class="px-settings-hero"><div class="dash-hero-glow"></div><div><span class="dash-eyebrow">'+icon('settings')+' HESAP MERKEZİ</span>'+
         '<h2>Ayarlarını kişiselleştir</h2><p>Hesabın, görünümün, bildirimlerin ve gizliliğin — hepsi tek ekranda.</p></div>'+
         '<div class="px-settings-hero-side"><div class="px-setting-orb">'+icon('sliders-horizontal')+'</div><span>'+tabs.length+' bölüm · 13 seçenek</span></div></section>'+
+      '<div class="px-tabs-scrollwrap">'+
+      '<button type="button" class="px-tab-arrow" data-tabscroll="-1" aria-label="Sola kaydır">'+icon('chevron-left')+'</button>'+
+      '<div class="px-tabs-scroll">'+
       '<nav class="px-settings-tabs" id="settingsTabs">'+tabs.map(function(t,i){
         return '<button type="button" class="'+(i===0?'active':'')+'" data-tab="'+t[0]+'">'+icon(t[2])+'<span>'+t[1]+'</span></button>';}).join('')+'</nav>'+
+      '</div>'+
+      '<button type="button" class="px-tab-arrow" data-tabscroll="1" aria-label="Sağa kaydır">'+icon('chevron-right')+'</button>'+
+      '</div>'+
 
       '<section class="px-tabpane active" data-pane="account"><div class="px-pane-grid">'+
         '<div class="panel-card px-account-card"><div class="px-account-top"><div class="px-account-avatar" data-user-initials>AK</div><div><h3 data-user-name>Üye</h3><p data-user-email>eposta</p>'+badge('Aktif üye','success')+'</div></div>'+
@@ -1481,7 +1487,22 @@
       b.classList.toggle('on');b.setAttribute('aria-pressed',String(!!p[k]));});});
     document.querySelectorAll('#settingsTabs [data-tab]').forEach(function(b){b.addEventListener('click',function(){
       document.querySelectorAll('#settingsTabs [data-tab]').forEach(function(x){x.classList.remove('active');});b.classList.add('active');
-      document.querySelectorAll('.px-tabpane').forEach(function(p){p.classList.toggle('active',p.getAttribute('data-pane')===b.getAttribute('data-tab'));});});});
+      document.querySelectorAll('.px-tabpane').forEach(function(p){p.classList.toggle('active',p.getAttribute('data-pane')===b.getAttribute('data-tab'));});
+      if(b.scrollIntoView)try{b.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});}catch(e){}});});
+     /* Bölüm sekmeleri: Hesap'tan başlayıp sağa kayan görünür kaydırma çubuğu + ok düğmeleri */
+     (function(){
+       var nav=document.getElementById('settingsTabs');if(!nav)return;
+       function syncArrows(){
+         var max=nav.scrollWidth-nav.clientWidth;
+         document.querySelectorAll('.px-tab-arrow').forEach(function(a){
+           var d=+a.getAttribute('data-tabscroll');
+           a.disabled=(d<0&&nav.scrollLeft<=2)||(d>0&&nav.scrollLeft>=max-2);});
+         nav.classList.toggle('is-scrollable',max>4);}
+       document.querySelectorAll('.px-tab-arrow').forEach(function(a){a.addEventListener('click',function(){
+         nav.scrollBy({left:260*(+a.getAttribute('data-tabscroll')),behavior:'smooth'});});});
+       nav.addEventListener('scroll',syncArrows,{passive:true});
+       setTimeout(syncArrows,60);
+     })();
     document.querySelectorAll('[data-accent]').forEach(function(b){b.addEventListener('click',function(){
       var key=b.getAttribute('data-accent');
       var pal={teal:['#16B8B0','#0E918B','#E4F7F6'],blue:['#2D7DD2','#1B5EA8','#E9F2FC'],violet:['#8B5CF6','#6D3FD4','#F1EBFE'],rose:['#E05A4E','#B83E34','#FDECEA'],amber:['#F0A43A','#C98217','#FEF4E4']}[key];

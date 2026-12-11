@@ -254,15 +254,22 @@
 
   /* --------------------------- bölümler --------------------------- */
   function statsSection() {
+    /* Türkçe etiketler — ham tablo adları küçük yazıyla belirtilir. */
+    var LABELS = {
+      members: 'Kayıtlı üye', learning_courses: 'Aktif eğitim', user_course_progress: 'Kurs ilerleme kaydı',
+      job_listings: 'Aktif iş ilanı', portfolios: 'Portfolyo', support_tickets: 'Destek talebi',
+      user_achievements: 'Kazanılan rozet', career_tasks: 'Kariyer görevi', saved_jobs: 'Kaydedilen ilan'
+    };
     var rows = STAT_TABLES.map(function (s) {
       var v = state.stats[s[0]];
-      return '<tr data-row><td>' + esc(s[0]) + '</td><td><b>' + esc(v == null ? '—' : v) + '</b></td><td>' +
+      return '<tr data-row><td><b>' + esc(LABELS[s[0]] || s[0]) + '</b><br><small>' + esc(s[0]) + '</small></td>' +
+        '<td><b>' + esc(v == null ? '—' : v) + '</b></td><td>' +
         U.badge(v == null ? 'Erişilemedi' : 'Canlı', v == null ? 'danger' : 'success') + '</td></tr>';
     }).join('');
     return sectionWrap('stats', '<div class="ak-card">' +
-      '<div class="ak-card-head"><div><h3>Canlı veri özeti</h3><p class="ak-muted">Tablolar üzerinden okunan gerçek kayıt sayıları.</p></div>' +
+      '<div class="ak-card-head"><div><h3>Canlı veri özeti</h3><p class="ak-muted">Sunucu tarafında yönetici yetkisiyle doğrulanan gerçek toplamlar (tüm üyeler).</p></div>' +
       '<button type="button" class="ak-btn sm" data-act="stats-refresh">' + icon('refresh-cw') + ' Yenile</button></div>' +
-      table(['Tablo', 'Kayıt', 'Durum'], rows) + '</div>');
+      table(['Veri', 'Kayıt', 'Durum'], rows) + '</div>');
   }
 
   function coursesSection() {

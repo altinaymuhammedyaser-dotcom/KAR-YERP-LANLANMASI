@@ -2666,3 +2666,17 @@ body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper .px-cv-section p{color
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+
+/* ---- Ayarlar bölüm sekmeleri: Hesap'tan başlayıp sağa kayan görünür kaydırma ---- */
+.px-tabs-scrollwrap{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.px-tabs-scroll{flex:1;min-width:0;overflow:hidden}
+.px-settings-wide .px-settings-tabs{margin-bottom:0;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:var(--page-hue,--c-accent) transparent}
+.px-settings-wide .px-settings-tabs::-webkit-scrollbar{display:block;height:6px}
+.px-settings-wide .px-settings-tabs::-webkit-scrollbar-thumb{background:var(--page-hue,var(--c-accent));border-radius:99px}
+.px-settings-wide .px-settings-tabs::-webkit-scrollbar-track{background:transparent;border-radius:99px}
+.px-settings-wide .px-settings-tabs.is-scrollable{scroll-snap-type:x proximity}
+.px-tab-arrow{flex:none;width:36px;height:36px;border-radius:11px;border:1px solid var(--c-border);background:var(--c-bg-card,#fff);color:var(--c-muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.2s;box-shadow:0 6px 16px -10px rgba(16,42,67,.25)}
+.px-tab-arrow i,.px-tab-arrow svg{width:17px;height:17px}
+.px-tab-arrow:hover{border-color:var(--page-hue,var(--c-accent));color:var(--page-hue,var(--c-accent));transform:translateY(-1px)}
+.px-tab-arrow:disabled{opacity:.32;cursor:default;transform:none}
+html[data-theme="dark"] .px-tab-arrow{background:var(--c-bg-card,#152744)}

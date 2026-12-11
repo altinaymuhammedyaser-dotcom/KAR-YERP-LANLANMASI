@@ -22,6 +22,20 @@
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function member() { return window.MemberData && MemberData.current ? MemberData.current() : null; }
   function cv() { return window.MemberData && MemberData.currentCV ? MemberData.currentCV() : null; }
+  /* Üyeye ait gerçek kayıt Supabase members tablosundadır (cihazdan bağımsız);
+     buradan okunur, tarayıcıdaki MemberData yedek olarak kullanılır. */
+  function loadMemberRow() {
+    if (!D || !D.uid()) return Promise.resolve(null);
+    return D.list('members', 'user_id=eq.' + encodeURIComponent(D.uid()) + '&select=cv,tests')
+      .then(function (r) { state.memberRow = (Array.isArray(r) && r[0]) || null; })
+      .catch(function () { state.memberRow = null; });
+  }
+  function sup(key) { return (state.memberRow && state.memberRow[key]) || null; }
+  /* Kural türlerinin görünen adları — ham kod gösterilmez. */
+  var TYPE_LABELS = {
+    career_test: 'Kariyer testi', cv: 'CV hazırlığı', portfolio: 'Portfolyo',
+    course: 'Eğitim', skills: 'Beceri', goal: 'Kariyer hedefi', weekly_tasks: 'Görev'
+  };
 
   /* ---------------- gerçek kanıt kaynakları ---------------- */
   function rowsFrom(table, query) {
@@ -46,6 +60,8 @@
   }
   function skillEvidence() {
     var seen = {}, out = [], me = member(), c = cv();
+    var sc = sup('cv');
+    if (sc) tokensFrom(sc.skills, seen, out);
     if (c) tokensFrom(c.skills, seen, out);
     if (me) tokensFrom(me.skills, seen, out);
     try {
@@ -59,20 +75,28 @@
     return { count: out.length, source: 'CV ve beceri sayfasındaki beceriler' };
   }
   function goalEvidence() {
-    var me = member(), g = me && (me.goal || me.careerGoal || me.target);
+    var sc = sup('cv') || {};
+    var g = sc.goal || sc.summary || sc.bio;
+    var me = member();
+    if (!g) g = me && (me.goal || me.careerGoal || me.target);
     if (!g) { try { var p = JSON.parse(localStorage.getItem('akk_prefs') || '{}'); g = p.goal || p.careerGoal; } catch (e) {} }
     if (!g) { try { g = localStorage.getItem('akk_goal') || localStorage.getItem('akk_career_goal') || ''; } catch (e) {} }
     var s = String(g == null ? '' : g).trim();
     return { count: s ? 1 : 0, source: 'Belirlenen kariyer hedefi' };
   }
   function testEvidence() {
+    /* Supabase members kaydı cihazdan bağımsız gerçektir; yerel veri yedektir. */
+    var t = sup('tests') || {};
+    var nSup = (t && Array.isArray(t.career)) ? t.career.length : 0;
     var me = member();
-    var arr = (me && me.tests && Array.isArray(me.tests.career)) ? me.tests.career : [];
-    return { count: arr.length, source: 'Tamamlanan kariyer testi denemeleri' };
+    var nLocal = (me && me.tests && Array.isArray(me.tests.career)) ? me.tests.career.length : 0;
+    return { count: Math.max(nSup, nLocal), source: 'Tamamlanan kariyer testi denemeleri' };
   }
   function cvEvidence() {
-    var c = cv(), keys = ['name', 'skills', 'summary', 'edu', 'phone', 'city', 'interest', 'bio'];
-    var ok = !!c && keys.some(function (k) { return String(c[k] == null ? '' : c[k]).trim().length > 0; });
+    var keys = ['name', 'skills', 'summary', 'edu', 'phone', 'city', 'interest', 'bio'];
+    var ok = [sup('cv'), cv()].some(function (c) {
+      return !!c && keys.some(function (k) { return String(c[k] == null ? '' : c[k]).trim().length > 0; });
+    });
     return { count: ok ? 1 : 0, source: 'Kaydedilmiş CV' };
   }
   function collectEvidence() {
@@ -173,7 +197,7 @@
       UI.badge(earned ? 'Kazanıldı' : 'Kilitli', earned ? 'success' : 'muted') + '</div>';
     h += '<h3>' + E(def.title) + '</h3>';
     if (def.description) h += '<p class="ak-muted" style="font-size:.8rem">' + E(def.description) + '</p>';
-    h += '<div class="ak-progress-label"><span>' + (earned ? 'Tamamlandı' : E(rule.type || 'İlerleme')) +
+    h += '<div class="ak-progress-label"><span>' + (earned ? 'Tamamlandı' : E(TYPE_LABELS[rule.type] || 'İlerleme')) +
       '</span><span>' + (earned ? need + ' / ' + need : Math.min(got, need) + ' / ' + need) + '</span></div>';
     h += UI.bar(pct, earned ? 'success' : (pct >= 60 ? 'warn' : ''));
     h += '<div class="ak-card-foot">' + UI.badge(num(def.points) + ' puan', 'accent');
@@ -226,7 +250,7 @@
       UI.badge(total + ' / ' + max + ' puan', 'accent') + '</div>' +
       '<div class="ak-progress-label"><span>Toplam rozet puanı</span><span>%' + pct + '</span></div>' +
       UI.bar(pct, 'success') + '</div>';
-    h += UI.tabs([['all', 'Tüm rozetler'], ['earned', 'Kazanılanlar'], ['locked', 'Kilitliler']], state.tab);
+    h += UI.tabs([['all', 'Tüm rozetler'], ['earned', 'Kazanılanlar'], ['locked', 'Kilitli']], state.tab);
     if (state.error) h += UI.errorBox(state.error) + '<div class="ak-row" style="margin-bottom:16px">' +
       '<button type="button" class="ak-btn" data-ach-refresh><i data-lucide="refresh-cw"></i> Tekrar dene</button></div>';
     else if (state.loading) h += UI.skeleton(4);
@@ -252,10 +276,13 @@
     var earnedP = rowsFrom('user_achievements', 'select=*').catch(function (e) {
       state.error = state.error || ((e && e.message) ? e.message : 'Rozetler yüklenemedi.'); return [];
     });
-    Promise.all([defsP, earnedP, collectEvidence()]).then(function (r) {
+    var memberP = loadMemberRow();
+    Promise.all([defsP, earnedP, memberP]).then(function (r) {
       state.defs = r[0].filter(function (d) { return d && d.code; });
       state.earned = r[1];
-      state.evidence = r[2] || {};
+      return collectEvidence();
+    }).then(function (ev) {
+      state.evidence = ev || {};
       var pending = evaluate(state.defs, state.earned, state.evidence);
       return awardAll(pending).then(function (created) {
         if (!created) return null;
