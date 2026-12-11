@@ -84,6 +84,19 @@
         else { a.setAttribute('data-demo-hidden', '1'); a.style.setProperty('display', 'none', 'important'); }
       });
     });
+    /* Yönetim menüsü Supabase user_roles ile sunucuda doğrulanır. */
+    var adminLinks = document.querySelectorAll('[data-nav="admin"], a[href="/dashboard/admin.html"]');
+    if (!adminLinks.length) return;
+    function showAdmin(ok) {
+      adminLinks.forEach(function (a) {
+        if (ok) { a.style.removeProperty('display'); a.removeAttribute('data-admin-hidden'); }
+        else { a.setAttribute('data-admin-hidden', '1'); a.style.setProperty('display', 'none', 'important'); }
+      });
+    }
+    showAdmin(false);
+    if (window.AKKData && window.AKKData.uid()) {
+      window.AKKData.rpc('is_admin', {}).then(function (r) { showAdmin(r === true || r === 'true'); }).catch(function () { showAdmin(false); });
+    }
   }
 
   function updateHeader() {

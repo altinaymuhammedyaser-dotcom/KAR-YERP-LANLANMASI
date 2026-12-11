@@ -1,7 +1,4 @@
-/* =====================================================================
-   AKILLI KARİYER - Meslek listesi filtreleme (AJAX)
-   ===================================================================== */
-(function () {
+﻿(function () {
   'use strict';
 
   const filters = document.getElementById('career-filters');
@@ -13,7 +10,6 @@
 
   const base = results.dataset.base || '';
   const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-  const cs = document.querySelector('.container');
 
   let timer = null;
   let lastPayload = '';
@@ -50,12 +46,14 @@
     const education = document.getElementById('f-education').value;
     const interest = document.getElementById('f-interest').value;
     const sort = document.getElementById('f-sort').value;
+    const page = document.getElementById('f-page') ? document.getElementById('f-page').value : '';
 
     if (search) data.q = search;
     if (category) data.category = category;
     if (education) data.education = education;
     if (interest) data.interest = interest;
     if (sort && sort !== 'popular') data.sort = sort;
+    if (page && page > 1) data.sayfa = page;
     return data;
   }
 
@@ -69,11 +67,12 @@
       chip.style.cursor = 'pointer';
       chip.style.border = '0';
       chip.innerHTML = '<span>' + (labels[key] || key) + ': ' + humanValue(key, data[key]) + '</span>' +
-                       '<i data-lucide="x" style="width:13px;height:13px;margin-left:4px"></i>';
+                       '<i data-lucide="x" style="width:13px;height:13px;margin-left:4px"></span>';
       chip.addEventListener('click', () => {
         const el = document.getElementById('f-' + key);
         if (el) el.value = '';
         if (key === 'sort') document.getElementById('f-sort').value = 'popular';
+        lastPayload = '';
         apply();
       });
       chipsEl.appendChild(chip);
@@ -111,7 +110,7 @@
 
       if (json.success) {
         results.innerHTML = json.html;
-        if (countEl) countEl.innerHTML = '<strong>' + json.total + '</strong> meslek bulundu';
+        if (countEl) countEl.innerHTML = '<strong>' + json.total + '</span> meslek bulundu';
         if (window.lucide) window.lucide.createIcons();
         bindPagination();
       } else {
@@ -137,6 +136,7 @@
         document.getElementById('f-education').value = params.get('education') || '';
         document.getElementById('f-interest').value = params.get('interest') || '';
         document.getElementById('f-sort').value = params.get('sort') || 'popular';
+        document.getElementById('f-page').value = params.get('sayfa') || '1';
         lastPayload = '';
         apply();
         window.scrollTo({ top: results.offsetTop - 90, behavior: 'smooth' });
@@ -144,7 +144,6 @@
     });
   }
 
-  // Dinamik olaylar
   filters.addEventListener('input', (e) => {
     if (e.target.id === 'f-search') {
       clearTimeout(timer);
@@ -157,7 +156,6 @@
     apply();
   });
 
-  // Form olarak gonderilirse sayfayi yenilemeyelim
   filters.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
 
   renderChips(collect());

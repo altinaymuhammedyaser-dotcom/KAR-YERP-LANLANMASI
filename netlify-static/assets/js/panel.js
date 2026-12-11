@@ -16,6 +16,9 @@
     'settings.html':'settings','exams.html':'exams','certificates.html':'certificates',
     'notifications.html':'notifications','skills.html':'skills','leaderboard.html':'leaderboard',
     'test-compare.html':'test-compare','member-data.html':'member-data',
+    'portfolio.html':'portfolio','learning.html':'learning','jobs.html':'jobs',
+    'calendar.html':'calendar','achievements.html':'achievements','advisor.html':'advisor',
+    'progress-report.html':'report','support.html':'support','admin.html':'admin',
     'sayisal-test.html':'sayisal','sozel-test.html':'sozel','genel-kultur-test.html':'genel'
   };
 
@@ -41,6 +44,15 @@
     leaderboard:['Liderlik Tablosu','En yüksek test skorları.'],
     'test-compare':['Test Karşılaştırma','Son iki denemeni karşılaştır.'],
     'member-data':['Üye Verileri','Üyelerin CV ve test cevapları'],
+    portfolio:['Portfolyo Oluşturucu','Profesyonel portfolyonu oluştur ve paylaş.'],
+    learning:['Eğitim Merkezi','Ücretsiz ve güvenilir kaynaklarla öğren.'],
+    jobs:['İş ve Staj Fırsatları','Doğrulanmış fırsatları keşfet.'],
+    calendar:['Kariyer Takvimim','Görevlerini planla, hedeflerini takip et.'],
+    achievements:['Başarılarım','Gerçek gelişiminle kazanılan rozetler.'],
+    advisor:['AI Kariyer Danışmanı','Kariyer sorularında akıllı rehber.'],
+    report:['Gelişim Raporu','Haftalık ve aylık ilerlemen.'],
+    support:['Destek Merkezi','Sorunlarını ilet, yanıtlarını takip et.'],
+    admin:['Yönetim Paneli','İçerik, ilan, destek ve sistem yönetimi.'],
     'sayisal':['Sayısal Mantık Testi','12 soruda sayı dizileri, oran-orantı ve problem çözme.'],
     'sozel':['Sözel Mantık & Dil Testi','12 soruda eş/zıt anlam, analoji ve dil bilgisi.'],
     'genel':['Genel Kültür & Dijital Okuryazarlık','12 soruda günlük yaşam, dijital güvenlik ve genel kültür.']
@@ -67,6 +79,16 @@
     ['leaderboard','Liderlik','trophy','leaderboard.html'],
     ['test-compare','Test Karşılaştırma','git-compare','test-compare.html'],
     ['member-data','Üye Verileri','users','member-data.html'],
+    ['sep3','','',''],
+    ['portfolio','Portfolyo Oluşturucu','briefcase','portfolio.html'],
+    ['learning','Eğitim Merkezi','book-open','learning.html'],
+    ['jobs','İş ve Staj Fırsatları','search','jobs.html'],
+    ['calendar','Kariyer Takvimim','calendar-days','calendar.html'],
+    ['achievements','Başarılarım','award','achievements.html'],
+    ['advisor','AI Kariyer Danışmanı','sparkles','advisor.html'],
+    ['report','Gelişim Raporu','chart-column','progress-report.html'],
+    ['support','Destek Merkezi','life-buoy','support.html'],
+    ['admin','Yönetim Paneli','shield-check','admin.html'],
     ['sep2','','',''],
     ['profile','Profilim','user-cog','profile.html'],
     ['settings','Ayarlar','settings','settings.html']
@@ -783,7 +805,8 @@
     var tog=function(k,l,d,on){return '<div class="px-setting-row"><div><b>'+l+'</b><small>'+d+'</small></div>'+
       '<button type="button" class="px-toggle'+(on?' on':'')+'" data-pref="'+k+'" aria-pressed="'+on+'"><span></span></button></div>';};
     var tabs=[['account','Hesap','user'],['appearance','Görünüm','palette'],['notifications','Bildirimler','bell'],
-      ['privacy','Gizlilik','shield'],['security','Güvenlik','lock'],['data','Veri & Depolama','database'],['help','Yardım','circle-help']];
+      ['privacy','Gizlilik','shield'],['security','Güvenlik','lock'],['data','Veri & Depolama','database'],
+      ['advanced','Gelişmiş','sliders-horizontal'],['help','Yardım','circle-help']];
     var faq=[['Kariyer testi nasıl çalışır?','12 soruluk test ilgi alanlarını, yeteneklerini ve çalışma tercihlerini 4 boyutta değerlendirir. Sonuçlara göre meslek önerileri uyum puanıyla sıralanır.'],
       ['Verilerim nerede saklanıyor?','Bu statik sürümde favoriler, test ilerlemesi ve tercihler yalnızca kullandığın tarayıcıda saklanır.'],
       ['AI koç nasıl çalışıyor?','AI Kariyer Koçu, platformun güncel meslek veritabanı ve test sonuçların üzerinde çalışan akıllı bir rehber asistanıdır. Meslek, maaş, karşılaştırma ve yol haritası sorularını anında yanıtlar.'],
@@ -877,6 +900,24 @@
           '<div class="px-help-link"><i data-lucide="book-open"></i><div><b>Kariyer rehberi</b><small>Meslekler ve kariyer yolları</small></div></div>'+
           '<div class="px-help-link"><i data-lucide="message-circle"></i><div><b>İletişim formu</b><small>Bize mesaj gönder</small></div></div>'+
           '<div class="panel-actions"><a class="primary" href="/contact">İletişime geç →</a></div></div>'+
+      '</div></section>'+
+
+      '<section class="px-tabpane" data-pane="advanced"><div class="px-pane-grid">'+
+        '<div class="panel-card">'+cardHead('Gelişmiş hesap ayarları','Bu tercihler Supabase hesabında saklanır; tüm cihazlarında geçerlidir.')+
+          '<form class="panel-form" id="advPrefsForm">'+
+          '<label>Profil gizliliği<select name="profile_privacy"><option value="private">Özel — yalnızca ben</option><option value="public">Herkese açık</option></select></label>'+
+          '<label>Portfolyo görünürlüğü<select name="portfolio_visibility"><option value="private">Özel</option><option value="unlisted">Bağlantıyla erişilebilir</option><option value="public">Herkese açık</option></select></label>'+
+          '<div class="px-setting-row"><div><b>E-posta — kariyer ipuçları</b><small>Yeni öneriler ve ipuçları</small></div><input type="checkbox" name="mailTips"></div>'+
+          '<div class="px-setting-row"><div><b>E-posta — yeni meslekler</b><small>Kataloğa eklenen meslekler</small></div><input type="checkbox" name="career"></div>'+
+          '<div class="px-setting-row"><div><b>E-posta — destek yanıtları</b><small>Talep durum değişiklikleri</small></div><input type="checkbox" name="support"></div>'+
+          '<div class="px-setting-row"><div><b>AI danışman veri paylaşımı</b><small>CV/test verilerinin danışmana gönderilmesi (kapalıyken genel yanıtlar)</small></div><input type="checkbox" name="share_data_with_ai"></div>'+
+          '<div class="panel-actions"><button type="submit" class="primary">Tercihleri kaydet</button><span id="advPrefsMsg" class="muted"></span></div></form></div>'+
+        '<div><div class="panel-card">'+cardHead('Hesap güvenliği ve veriler','Verilerini kontrol et, yedekle veya silinmesini talep et.')+
+          '<div class="panel-actions"><button type="button" id="exportData3">'+icon('download')+' Verilerimi dışa aktar</button><button type="button" id="signOutAll">Tüm oturumları kapat</button></div>'+
+          '<div class="panel-actions" style="margin-top:12px"><button type="button" id="deleteRequest" class="px-danger-btn">Hesap silme talebi oluştur</button></div>'+
+          '<p class="muted">Hesap silme talebi destek kaydı olarak oluşturulur; verilerin yönetici onayı olmadan silinmez.</p></div>'+
+          '<div class="panel-card" style="margin-top:18px">'+cardHead('Portfolyo','Herkese açık portfolyonu düzenle.')+
+          '<div class="panel-actions"><a href="/dashboard/portfolio.html" data-nav="portfolio">Portfolyomu düzenle →</a><a href="/portfolio-view.html" target="_blank" rel="noopener">Paylaşım sayfası ↗</a></div></div></div>'+
       '</div></section>'+
 
       '<div class="px-logout-zone"><div class="px-logout-zone-left"><span class="px-logout-zone-ic">'+icon('log-out')+'</span>'+
@@ -1392,7 +1433,8 @@
       exams:renderExams,certificates:renderCertificates,notifications:renderNotifications,
       skills:renderSkills,leaderboard:renderLeaderboard,'test-compare':renderTestCompare,'member-data':renderMemberData,
       sayisal:initQuiz('sayisal'),sozel:initQuiz('sozel'),genel:initQuiz('genel')};
-    var rendered=(map[page]||renderIndex)();
+    var mod=window.AKKPages&&window.AKKPages[page];
+    var rendered=(mod&&typeof mod.render==='function')?mod.render():(map[page]||renderIndex)();
     if(rendered!==undefined) out.innerHTML=rendered;
     var t=TITLES[page]||TITLES.index;
     var ti=document.getElementById('panelTitle'),su=document.getElementById('panelSubtitle');
@@ -1448,7 +1490,7 @@
     });});
     function exportData(){var o={session:S.get(),favorites:favs(),roadmap:JSON.parse(localStorage.getItem('akk_roadmap')||'[]'),prefs:JSON.parse(localStorage.getItem('akk_prefs')||'{}')};
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download='akilli-kariyer-verilerim.json';a.click();URL.revokeObjectURL(a.href);}
-    ['exportData','exportData2'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',exportData);});
+    ['exportData','exportData2','exportData3'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',exportData);});
     ['resetData','resetData2'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){
       ['akk_favorites','akk_roadmap','akk_prefs','akk-accent'].forEach(function(k){localStorage.removeItem(k);});
       b.textContent='Temizlendi ✓';setTimeout(function(){b.textContent=id==='resetData2'?'Sıfırla':'Tüm veriyi sıfırla';},1800);});});
@@ -1508,6 +1550,57 @@
       var u=window.URL||window.webkitURL,blob=new Blob(['<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sertifika</title></head><body><h1>Akıllı Kariyer — Başarı Sertifikası</h1><h2>'+c.exam+'</h2><p>Sertifika kodu: '+c.code+'</p><p>Tarih: '+c.date+'</p></body></html>'],{type:'text/html'});
       var a=document.createElement('a');a.href=u.createObjectURL(blob);a.download='sertifika-'+code+'.html';a.click();u.revokeObjectURL(a.href);
     });});
+    initAdvancedSettings();
+    var mod=window.AKKPages&&window.AKKPages[page];
+    if(mod&&typeof mod.bind==='function')mod.bind();
+  }
+
+  /* Gelişmiş ayarlar — Supabase user_preferences (kullanıcı + site bazlı). */
+  function initAdvancedSettings(){
+    if(page!=='settings')return;
+    var f=document.getElementById('advPrefsForm');if(!f)return;
+    var D=window.AKKData,msg=document.getElementById('advPrefsMsg');
+    function say(t){if(msg)msg.textContent=t;}
+    if(!D||!D.uid()){say('Bu ayarlar için giriş yapmalısın.');return;}
+    var row=null;
+    function fill(){
+      if(!row)return;
+      f.querySelector('[name=profile_privacy]').value=row.profile_privacy||'private';
+      f.querySelector('[name=portfolio_visibility]').value=row.portfolio_visibility||'private';
+      var n=row.email_notifications||{};
+      f.querySelector('[name=mailTips]').checked=!!n.tips;
+      f.querySelector('[name=career]').checked=!!n.career;
+      f.querySelector('[name=support]').checked=n.support!==false;
+      f.querySelector('[name=share_data_with_ai]').checked=!!row.share_data_with_ai;
+    }
+    D.list('user_preferences',D.ownFilter('select=*')).then(function(a){row=a[0]||null;fill();}).catch(function(){say('Tercihler yüklenemedi.');});
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var d=new FormData(f),data={
+        profile_privacy:d.get('profile_privacy'),portfolio_visibility:d.get('portfolio_visibility'),
+        email_notifications:{tips:d.has('mailTips'),career:d.has('career'),support:d.has('support')},
+        share_data_with_ai:d.has('share_data_with_ai')
+      };
+      say('Kaydediliyor…');
+      var req=row?D.update('user_preferences',D.ownFilter(),data):D.create('user_preferences',D.ownRow(data));
+      req.then(function(r){row=r||row;say('✓ Tercihler kaydedildi.');
+        if(window.AKKUI)AKKUI.toast('Tercihler kaydedildi.','success');}).catch(function(err){say('Kaydetme hatası: '+err.message);});
+    });
+    var dr=document.getElementById('deleteRequest');
+    if(dr)dr.addEventListener('click',function(){
+      function send(){var no='AK-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+        D.create('support_tickets',D.ownRow({ticket_no:no,subject:'Hesap silme talebi',category:'Hesap',
+          description:'Kullanıcı kendi hesabının ve ilgili verilerinin silinmesini talep ediyor.',status:'open'}))
+          .then(function(t){return D.create('support_messages',{ticket_id:t.id,user_id:D.uid(),sender:'user',body:'Hesabımın ve verilerimin silinmesini talep ediyorum.'});})
+          .then(function(){say('✓ Silme talebin oluşturuldu; destek sayfasından takip edebilirsin.');if(window.AKKUI)AKKUI.toast('Talebin oluşturuldu.','success');})
+          .catch(function(err){say('Talep oluşturulamadı: '+err.message);});}
+      if(window.AKKUI&&AKKUI.confirm)AKKUI.confirm('Hesap silme talebi oluşturulsun mu?').then(function(ok){if(ok)send();});else if(window.confirm('Hesap silme talebi oluşturulsun mu?'))send();
+    });
+    var so=document.getElementById('signOutAll');
+    if(so)so.addEventListener('click',function(){
+      if(window.AKKUI&&AKKUI.confirm)AKKUI.confirm('Tüm oturumlar kapatılsın mı?').then(function(ok){if(ok&&S)S.clear();});
+      else if(window.confirm('Tüm oturumlar kapatılsın mı?')&&S)S.clear();
+    });
   }
 
   function fileFor(key){for(var f in PAGE_BY_PATH)if(PAGE_BY_PATH[f]===key)return f;return 'index.html';}
