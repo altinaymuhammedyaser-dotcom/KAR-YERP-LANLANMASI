@@ -20,7 +20,7 @@
   var esc = UI.esc;
   var MOD = 'jobs';
   var TABS = [
-    ['all', 'Tüm ilanlar'], ['internship', 'Staj'], ['new_grad', 'Yeni mezun'],
+    ['all', 'Tüm ilanlar'], ['employer', 'İş yeri ilanları'], ['internship', 'Staj'], ['new_grad', 'Yeni mezun'],
     ['remote', 'Uzaktan'], ['saved', 'Kaydedilenlerim']
   ];
   var EMPLOYMENT = {
@@ -71,6 +71,7 @@
   function visibleJobs() {
     var list = state.jobs.filter(function (j) { return j && j.is_active !== false; });
     if (state.tab === 'saved') list = list.filter(function (j) { return isSaved(j.id); });
+    else if (state.tab === 'employer') list = list.filter(function (j) { return j.source === 'İş yeri ilanı'; });
     else if (state.tab === 'internship') list = list.filter(function (j) { return j.employment_type === 'internship'; });
     else if (state.tab === 'new_grad') list = list.filter(function (j) { return j.employment_type === 'new_grad'; });
     else if (state.tab === 'remote') list = list.filter(function (j) { return j.employment_type === 'remote'; });
@@ -112,10 +113,11 @@
   }
   function statsHtml() {
     var active = state.jobs.filter(function (j) { return j && j.is_active !== false; }).length;
+    var employer = state.jobs.filter(function (j) { return j && j.is_active !== false && j.source === 'İş yeri ilanı'; }).length;
     function s(n, label) { return '<div class="ak-stat"><b>' + esc(n) + '</b><span>' + esc(label) + '</span></div>'; }
     return '<div class="ak-stats">' +
       s(active, 'Aktif ilan') + s(visibleJobs().length, 'Listelenen') +
-      s(state.saved.length, 'Kaydedilen') + s(distinct('city').length, 'Şehir') + '</div>';
+      s(state.saved.length, 'Kaydedilen') + s(employer, 'İş yeri ilanı') + s(distinct('city').length, 'Şehir') + '</div>';
   }
   function jobCard(j) {
     var saved = isSaved(j.id), url = safeUrl(j.source_url), tags = arr(j.tags);
@@ -125,7 +127,8 @@
       '<div class="ak-card-head"><div><h3>' + esc(j.title || 'İsimsiz ilan') + '</h3>' +
         '<p class="ak-muted">' + esc(j.company || 'Şirket belirtilmemiş') + '</p></div>' +
         (et ? badge(et[0], et[1]) : '') + '</div>' +
-      '<div class="ak-row">' + (j.city ? badge(j.city, 'muted') : '') +
+      '<div class="ak-row">' + (j.source === 'İş yeri ilanı' ? badge('İş yeri ilanı', 'success') : '') +
+        (j.city ? badge(j.city, 'muted') : '') +
         (j.category ? badge(j.category, 'muted') : '') +
         (j.experience_level ? badge(EXPERIENCE[j.experience_level] || j.experience_level, 'muted') : '') + '</div>' +
       '<p>' + esc(desc.slice(0, 140)) + (desc.length > 140 ? '…' : '') + '</p>' +
@@ -148,7 +151,7 @@
         '<a class="ak-btn" href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener noreferrer">LinkedIn Jobs ↗</a>' +
         '<a class="ak-btn" href="https://tr.indeed.com/" target="_blank" rel="noopener noreferrer">Indeed ↗</a>' +
       '</div>' +
-      '<p class="ak-muted" style="font-size:.78rem;margin-top:12px">İlanlar yönetici onayıyla kaynak bağlantısı ile eklenir; sahte ilan üretilmez.</p>' +
+      '<p class="ak-muted" style="font-size:.78rem;margin-top:12px">İlanlar iş yeri sahipleri veya yöneticiler tarafından eklenir; sahte ilan üretilmez.</p>' +
       '<button type="button" class="ak-btn primary" data-act="refresh" style="margin-top:12px"><i data-lucide="refresh-cw"></i> Yenile</button>' +
       '</div>';
   }
@@ -164,15 +167,27 @@
       if (hasFilter()) {
         return UI.empty('Eşleşen ilan yok', 'Filtreleri kaldırıp tekrar deneyebilirsin.', 'filter') + clear + realLinksHtml();
       }
-      return UI.empty('Henüz ilan yok', 'İlanlar yönetici onayıyla eklendiğinde burada görünecek. Şimdilik gerçek iş sitelerini kullanabilirsin.', 'briefcase') + realLinksHtml();
+      return UI.empty('Henüz ilan yok', 'İş yeri sahipleri ilan paylaştığında ya da yönetici ilan eklediğinde burada görünecek. Şimdilik gerçek iş sitelerini kullanabilirsin.', 'briefcase') + realLinksHtml();
     }
     return '<div class="ak-grid">' + list.map(jobCard).join('') + '</div>';
+  }
+  function employerCtaHtml() {
+    return '<div class="ak-card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">' +
+      '<div style="display:flex;gap:14px;align-items:center;min-width:220px;flex:1">' +
+        '<div style="width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;' +
+          'background:var(--ak-accent-soft);color:var(--ak-accent-dark)"><i data-lucide="briefcase-business"></i></div>' +
+        '<div><h3 style="margin:0 0 3px;font-size:.98rem">İş yeri sahibi misin?</h3>' +
+        '<p class="ak-muted" style="margin:0;font-size:.82rem">İşçi veya stajyer arıyorsan ilanını paylaş; tüm üyeler görsün.</p></div>' +
+      '</div>' +
+      '<button type="button" class="ak-btn primary" data-act="post"><i data-lucide="plus"></i> İlan Paylaş</button>' +
+    '</div>';
   }
   function shell() {
     return '<div class="ak-module" data-ak-module="' + MOD + '">' +
       UI.head('İş ve Staj Fırsatları', 'Gerçek kaynak bağlantılarıyla iş, staj ve yeni mezun fırsatlarını keşfet.',
-        '<button type="button" class="ak-btn" data-act="refresh"><i data-lucide="refresh-cw"></i> Yenile</button>') +
-      statsHtml() + UI.tabs(TABS, state.tab) + toolbarHtml() +
+        '<button type="button" class="ak-btn" data-act="refresh"><i data-lucide="refresh-cw"></i> Yenile</button>' +
+        '<button type="button" class="ak-btn primary" data-act="post"><i data-lucide="plus"></i> İlan Paylaş</button>') +
+      statsHtml() + UI.tabs(TABS, state.tab) + toolbarHtml() + employerCtaHtml() +
       '<div id="akJobsBody">' + bodyHtml() + '</div>' +
       '</div>';
   }
@@ -230,6 +245,7 @@
         row('Çalışma türü', et ? et[0] : j.employment_type) +
         row('Deneyim seviyesi', EXPERIENCE[j.experience_level] || j.experience_level) +
         row('Son başvuru', j.deadline ? UI.fmtDate(j.deadline) : '—') +
+        (j.contact ? row('İletişim', j.contact) : '') +
         '<h4 class="ak-label" style="margin-top:16px">Açıklama</h4><p>' + esc(j.description || 'Bu ilan için açıklama bulunmuyor.') + '</p>' +
         (tags.length ? '<h4 class="ak-label">Etiketler</h4><div>' + tags.map(function (t) {
           return '<span class="ak-tag">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
@@ -239,6 +255,7 @@
           '<p class="ak-muted">Bu ilan için kaynak bağlantısı bulunmuyor; doğrulanmış bir başvuru adresi yok.</p>') +
       '</div><div class="ak-modal-foot">' +
         '<button type="button" class="ak-btn" data-close>Kapat</button>' +
+        (j.created_by && j.created_by === D.uid() ? '<button type="button" class="ak-btn danger" data-del="' + esc(j.id) + '">İlanı kaldır</button>' : '') +
         '<button type="button" class="ak-btn primary" data-save="' + esc(j.id) + '">' + (isSaved(j.id) ? 'Kaydedildi ✓' : 'Kaydet') + '</button>' +
       '</div></div>';
     document.body.appendChild(wrap);
@@ -247,7 +264,65 @@
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
     var sb = wrap.querySelector('[data-save]');
     if (sb) sb.onclick = function () { toggleSave(j.id); close(); };
+    var db = wrap.querySelector('[data-del]');
+    if (db) db.onclick = function () {
+      UI.confirm('İlanın kalıcı olarak silinecek. Devam edilsin mi?').then(function (ok) {
+        if (!ok) return;
+        close();
+        run(function () { return D.remove('job_listings', 'id=eq.' + encodeURIComponent(j.id)); }, 'İlan kaldırıldı.');
+      });
+    };
     UI.refreshIcons();
+  }
+
+  /* ---------- iş yeri sahibi: ilan paylaş ---------- */
+  function field(label, control, full) {
+    return '<div class="ak-field' + (full ? ' full' : '') + '"><label>' + esc(label) + '</label>' + control + '</div>';
+  }
+  function openPostForm() {
+    UI.modal({
+      title: 'İş ilanı paylaş',
+      html: '<div class="ak-form">' +
+        field('İş yeri / şirket adı', '<input class="ak-input" name="company" maxlength="120" required placeholder="Örn. Yılmaz Teknoloji">') +
+        field('İlan başlığı', '<input class="ak-input" name="title" maxlength="140" required placeholder="Örn. Frontend geliştirici">') +
+        field('Aradığın kişi', '<select class="ak-select" name="hire_type">' +
+          '<option value="worker">İşçi (çalışan)</option><option value="intern">Stajyer</option></select>') +
+        field('Çalışma şekli', '<select class="ak-select" name="employment_type">' +
+          '<option value="full_time">Tam zamanlı</option><option value="part_time">Yarım zamanlı</option>' +
+          '<option value="remote">Uzaktan</option><option value="new_grad">Yeni mezun</option></select>') +
+        field('Şehir', '<input class="ak-input" name="city" maxlength="80" placeholder="Örn. İstanbul">') +
+        field('Sektör', '<input class="ak-input" name="category" maxlength="80" placeholder="Örn. Yazılım">') +
+        field('Deneyim', '<select class="ak-select" name="experience_level">' +
+          '<option value="entry">Giriş seviyesi</option><option value="junior">Junior</option>' +
+          '<option value="mid">Orta seviye</option><option value="senior">Kıdemli</option></select>') +
+        field('İletişim (e-posta / telefon)', '<input class="ak-input" name="contact" maxlength="140" placeholder="Örn. is@firma.com">') +
+        field('Başvuru bağlantısı (opsiyonel)', '<input class="ak-input" name="source_url" placeholder="https://…">') +
+        field('Son başvuru tarihi (opsiyonel)', '<input class="ak-input" type="date" name="deadline">') +
+        field('Açıklama', '<textarea class="ak-textarea" name="description" rows="4" required placeholder="Pozisyon, aranan özellikler, çalışma koşulları…"></textarea>', true) +
+      '</div>',
+      saveLabel: 'İlanı yayınla',
+      focus: '[name=company]',
+      validate: function (d) {
+        if (!String(d.company || '').trim() || !String(d.title || '').trim()) { UI.toast('İş yeri adı ve ilan başlığı zorunlu.', 'error'); return false; }
+        if (String(d.description || '').trim().length < 10) { UI.toast('Açıklama en az 10 karakter olmalı.', 'error'); return false; }
+        if (String(d.source_url || '').trim() && !safeUrl(d.source_url)) { UI.toast('Bağlantı http(s):// ile başlamalı.', 'error'); return false; }
+        return true;
+      }
+    }).then(function (d) {
+      if (!d) return;
+      var et = d.hire_type === 'intern' ? 'internship' : (d.employment_type || 'full_time');
+      run(function () {
+        return D.create('job_listings', {
+          source: 'İş yeri ilanı', source_url: String(d.source_url || '').trim(),
+          title: String(d.title).trim(), company: String(d.company).trim(),
+          city: String(d.city || '').trim(), category: String(d.category || '').trim(),
+          employment_type: et, experience_level: d.experience_level || 'entry',
+          description: String(d.description).trim(), contact: String(d.contact || '').trim(),
+          deadline: String(d.deadline || '') || null, tags: [], is_active: true,
+          created_by: D.uid()
+        });
+      }, 'İlanın yayınlandı; üyeler görebilir.');
+    });
   }
 
   /* ---------- işlemler ---------- */
@@ -260,6 +335,7 @@
   }
   function handle(act, id) {
     if (act === 'detail') { showDetail(jobById(id)); return; }
+    if (act === 'post') { openPostForm(); return; }
     if (act === 'refresh') { load(); return; }
     if (act === 'save') { toggleSave(id); return; }
     if (act === 'clear') {
