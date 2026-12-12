@@ -19,6 +19,7 @@
     'portfolio.html':'portfolio','learning.html':'learning','jobs.html':'jobs',
     'calendar.html':'calendar','achievements.html':'achievements','advisor.html':'advisor',
     'progress-report.html':'report','support.html':'support','admin.html':'admin',
+    'company-profile.html':'company-profile','my-listings.html':'my-listings','applications.html':'applications',
     'sayisal-test.html':'sayisal','sozel-test.html':'sozel','genel-kultur-test.html':'genel'
   };
 
@@ -53,6 +54,9 @@
     report:['Gelişim Raporu','Haftalık ve aylık ilerlemen.'],
     support:['Destek Merkezi','Sorunlarını ilet, yanıtlarını takip et.'],
     admin:['Yönetim Paneli','İçerik, ilan, destek ve sistem yönetimi.'],
+    'company-profile':['İşletme Profilim','İş yeri bilgilerini yönet.'],
+    'my-listings':['İlanlarım','Yayınladığın ilanları yönet.'],
+    applications:['Başvurular','İlanlarına gelen başvuruları değerlendir.'],
     'sayisal':['Sayısal Mantık Testi','12 soruda sayı dizileri, oran-orantı ve problem çözme.'],
     'sozel':['Sözel Mantık & Dil Testi','12 soruda eş/zıt anlam, analoji ve dil bilgisi.'],
     'genel':['Genel Kültür & Dijital Okuryazarlık','12 soruda günlük yaşam, dijital güvenlik ve genel kültür.']
@@ -89,6 +93,9 @@
     ['report','Gelişim Raporu','chart-column','progress-report.html'],
     ['support','Destek Merkezi','life-buoy','support.html'],
     ['admin','Yönetim Paneli','shield-check','admin.html'],
+    ['company-profile','İşletme Profilim','building-2','company-profile.html'],
+    ['my-listings','İlanlarım','megaphone','my-listings.html'],
+    ['applications','Başvurular','inbox','applications.html'],
     ['sep2','','',''],
     ['profile','Profilim','user-cog','profile.html'],
     ['settings','Ayarlar','settings','settings.html']
@@ -1629,7 +1636,7 @@
   /* Yeni modül sayfalarının betikleri yalnızca kendi sayfalarında yüklenir.
      SPA geçişinde modül yüklü değilse tam sayfa gezinmesi yapılır; aksi halde
      içerik istenmeden ana panele düşer (ör. rapor sayfasına menüden tıklanınca). */
-  var MODULE_PAGES={portfolio:1,learning:1,jobs:1,calendar:1,achievements:1,advisor:1,report:1,support:1,admin:1};
+  var MODULE_PAGES={portfolio:1,learning:1,jobs:1,calendar:1,achievements:1,advisor:1,report:1,support:1,admin:1,'company-profile':1,'my-listings':1,applications:1};
   function navigate(target,push){
     var file=fileFor(target);
     if(!PAGE_BY_PATH[file])return;

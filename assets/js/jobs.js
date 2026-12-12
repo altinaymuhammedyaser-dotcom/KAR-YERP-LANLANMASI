@@ -268,6 +268,8 @@
       '</div><div class="ak-modal-foot">' +
         '<button type="button" class="ak-btn" data-close>Kapat</button>' +
         (j.created_by && j.created_by === D.uid() ? '<button type="button" class="ak-btn danger" data-del="' + esc(j.id) + '">İlanı kaldır</button>' : '') +
+        ((!j.created_by || j.created_by !== D.uid()) && j.is_active !== false
+          ? '<button type="button" class="ak-btn primary" data-apply="' + esc(j.id) + '">İlana başvur</button>' : '') +
         '<button type="button" class="ak-btn primary" data-save="' + esc(j.id) + '">' + (isSaved(j.id) ? 'Kaydedildi ✓' : 'Kaydet') + '</button>' +
       '</div></div>';
     document.body.appendChild(wrap);
@@ -284,7 +286,41 @@
         run(function () { return D.remove('job_listings', 'id=eq.' + encodeURIComponent(j.id)); }, 'İlan kaldırıldı.');
       });
     };
+    var ab = wrap.querySelector('[data-apply]');
+    if (ab) ab.onclick = function () { close(); openApply(j); };
     UI.refreshIcons();
+  }
+
+  /* ---------- üye: ilana başvur ---------- */
+  function openApply(j) {
+    if (!D.uid()) { UI.toast('Başvuru için giriş yapmalısın.', 'error'); return; }
+    UI.modal({
+      title: 'İlana başvur',
+      html: '<p class="ak-muted" style="margin-top:0">' + esc(j.title || '') + (j.company ? ' · ' + esc(j.company) : '') + '</p>' +
+        '<div class="ak-form">' +
+          '<div class="ak-field full"><label for="akApplyMsg">Kısa mesajın</label>' +
+            '<textarea class="ak-textarea" id="akApplyMsg" name="message" rows="3" maxlength="1000" placeholder="Neden uygun olduğunu kısaca anlat…"></textarea></div>' +
+          '<div class="ak-field full"><label for="akApplyContact">İletişim (e-posta / telefon)</label>' +
+            '<input class="ak-input" id="akApplyContact" name="contact" maxlength="140" placeholder="Örn. ad@ornek.com"></div>' +
+        '</div>',
+      saveLabel: 'Başvuruyu gönder',
+      focus: '#akApplyMsg',
+      validate: function (d) {
+        if (!String(d.message || '').trim()) { UI.toast('Kısa bir mesaj yazmalısın.', 'error'); return false; }
+        return true;
+      }
+    }).then(function (d) {
+      if (!d) return;
+      var own = 'applicant_id=eq.' + encodeURIComponent(D.uid()) + '&site=eq.' + D.site();
+      D.list('job_applications', own + '&job_id=eq.' + encodeURIComponent(j.id) + '&select=id').then(function (r) {
+        if (r && r.length) { UI.toast('Bu ilana zaten başvurdun.', 'error'); return; }
+        return D.create('job_applications', {
+          job_id: j.id, applicant_id: D.uid(), site: D.site(),
+          message: String(d.message || '').trim(), contact: String(d.contact || '').trim()
+        }).then(function () { UI.toast('Başvurun iletildi; iş yeri sahibi görecek.', 'success'); })
+          .catch(function (e) { UI.toast('Başvuru gönderilemedi: ' + ((e && e.message) || e), 'error'); });
+      }).catch(function (e) { UI.toast('Başvuru kontrol edilemedi: ' + ((e && e.message) || e), 'error'); });
+    });
   }
 
   /* ---------- iş yeri sahibi: ilan paylaş ---------- */

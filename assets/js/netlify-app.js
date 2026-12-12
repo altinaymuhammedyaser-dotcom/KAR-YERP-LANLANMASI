@@ -75,6 +75,27 @@
     TurnstileGuard.execute('auth').then(function (t2) { done(TurnstileGuard.consume('auth') || t2 || ''); });
   }
 
+  /* İş yeri hesabında yalnızca iş yeri + ortak sayfalar kalır; öğrenci/iş arayan
+     sayfaları menüden gizlenir (sayfalar silinmez, hesap türü değişince geri gelir). */
+  var STUDENT_PAGES = ['tests', 'results', 'recommendations', 'explore', 'favorites', 'activities',
+    'roadmap', 'skill-gap', 'cv-builder', 'interview-sim', 'personality-test', 'portfolio',
+    'learning', 'achievements', 'report', 'exams', 'certificates', 'skills', 'leaderboard',
+    'test-compare', 'member-data'];
+  var employerTries = 0;
+  function applyEmployerNav(employer) {
+    document.querySelectorAll('[data-employer-nav]').forEach(function (a) {
+      if (employer) { a.style.removeProperty('display'); a.removeAttribute('data-employer-hidden'); }
+      else { a.setAttribute('data-employer-hidden', '1'); a.style.setProperty('display', 'none', 'important'); }
+    });
+    STUDENT_PAGES.forEach(function (key) {
+      document.querySelectorAll('[data-nav="' + key + '"], a[href="/dashboard/' + key + '.html"]').forEach(function (a) {
+        if (employer) { a.setAttribute('data-student-hidden', '1'); a.style.setProperty('display', 'none', 'important'); }
+        else if (a.getAttribute('data-student-hidden') && !a.getAttribute('data-admin-hidden') && !a.getAttribute('data-demo-hidden')) {
+          a.style.removeProperty('display'); a.removeAttribute('data-student-hidden');
+        }
+      });
+    });
+  }
   function restrictDemoPages() {
     var s = session();
     var isDemo = !!(s && s.demo === true && String(s.email || '').toLowerCase() === 'demo@akillikariyer.com');
@@ -84,9 +105,8 @@
         else { a.setAttribute('data-demo-hidden', '1'); a.style.setProperty('display', 'none', 'important'); }
       });
     });
-    /* Yönetim menüsü Supabase user_roles ile sunucuda doğrulanır. */
+    /* Yönetim menüsü ve hesap türü Supabase'de sunucu tarafında doğrulanır. */
     var adminLinks = document.querySelectorAll('[data-nav="admin"], a[href="/dashboard/admin.html"]');
-    if (!adminLinks.length) return;
     function showAdmin(ok) {
       adminLinks.forEach(function (a) {
         if (ok) { a.style.removeProperty('display'); a.removeAttribute('data-admin-hidden'); }
@@ -95,7 +115,17 @@
     }
     showAdmin(false);
     if (window.AKKData && window.AKKData.uid()) {
+      employerTries = 0;
       window.AKKData.rpc('is_admin', {}).then(function (r) { showAdmin(r === true || r === 'true'); }).catch(function () { showAdmin(false); });
+      window.AKKData.list('members', 'user_id=eq.' + window.AKKData.uid() + '&select=account_type')
+        .then(function (r) { applyEmployerNav(!!(r && r[0] && r[0].account_type === 'employer')); })
+        .catch(function () { applyEmployerNav(false); });
+    } else if (employerTries < 4) {
+      /* Veri katmanı henüz yüklenmemiş olabilir; kısa süre sonra tekrar dene. */
+      employerTries++;
+      setTimeout(restrictDemoPages, 500);
+    } else {
+      applyEmployerNav(false);
     }
   }
 
