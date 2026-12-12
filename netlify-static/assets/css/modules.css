@@ -369,3 +369,129 @@ body[data-dashboard] .panel-main .ak-module.ak-module a:hover{text-decoration:un
 @media (prefers-reduced-motion:reduce){
   .ak-module *,.ak-modal-wrap *{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+/* ==========================================================================
+   BENTO & MODERN KATMAN (2026-12-12) — belirgin görsel yenileme
+   İlkeler (2026 SaaS panel araştırması): bento hiyerarşisi (boyut = önem),
+   KPI anatomisi (etiket + büyük değer), segmentli sekmeler, kademeli giriş,
+   elevation öncelikli yüzeyler, aksanlı hero.
+   ========================================================================== */
+.ak-module{
+  --ak-r:18px; --ak-r-sm:12px;
+  --ak-elev-1:0 1px 2px rgba(16,42,67,.06),0 8px 22px -14px rgba(16,42,67,.28);
+  --ak-elev-2:0 2px 6px rgba(16,42,67,.07),0 20px 44px -20px rgba(16,42,67,.34);
+  --ak-elev-3:0 4px 10px rgba(16,42,67,.08),0 30px 60px -24px rgba(16,42,67,.42);
+  --ak-hero-grad:linear-gradient(135deg,var(--ak-accent-soft) 0%,var(--ak-card) 52%,color-mix(in srgb,var(--ak-accent) 10%,var(--ak-card)) 100%);
+}
+[data-theme="dark"] .ak-module{
+  --ak-elev-1:0 1px 2px rgba(0,0,0,.45),0 10px 26px -16px rgba(0,0,0,.7);
+  --ak-elev-2:0 2px 8px rgba(0,0,0,.5),0 24px 50px -22px rgba(0,0,0,.8);
+  --ak-elev-3:0 6px 14px rgba(0,0,0,.55),0 34px 70px -26px rgba(0,0,0,.9);
+  --ak-hero-grad:linear-gradient(135deg,rgba(79,216,204,.10) 0%,var(--ak-card) 52%,rgba(79,216,204,.06) 100%);
+}
+
+/* --- Sayfa başlığı: rozet eyebrow + büyük başlık + aksan çizgisi --- */
+.ak-module .ak-page-head{align-items:center;margin-bottom:26px;gap:18px}
+.ak-module .ak-page-head h2{font-size:clamp(1.45rem,2.6vw,1.8rem);font-weight:850;letter-spacing:-.035em;margin:10px 0 6px;line-height:1.12}
+.ak-module .ak-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;
+  background:var(--ak-accent-soft);border:1px solid color-mix(in srgb,var(--ak-accent) 28%,transparent);
+  font-size:.62rem;font-weight:850;letter-spacing:.16em;line-height:1.4}
+.ak-module .ak-eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ak-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--ak-accent) 22%,transparent)}
+.ak-module .ak-page-head>div>p{font-size:.95rem;line-height:1.55}
+.ak-module .ak-head-actions{gap:10px}
+
+/* --- Kart: daha büyük yarıçap, yumuşak çerçeve, katmanlı yükseklik --- */
+.ak-module .ak-card{border-radius:var(--ak-r);padding:20px;box-shadow:var(--ak-elev-1);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ak-card) 100%,transparent),color-mix(in srgb,var(--ak-card) 96%,var(--ak-soft)));
+  border-color:color-mix(in srgb,var(--ak-border) 82%,transparent)}
+.ak-module .ak-card.hover{transition:transform .22s cubic-bezier(.2,.8,.3,1),box-shadow .22s,border-color .22s}
+.ak-module .ak-card.hover:hover{transform:translateY(-4px);box-shadow:var(--ak-elev-3),0 0 0 1px color-mix(in srgb,var(--ak-accent) 26%,transparent)}
+.ak-module .ak-card-head{gap:14px;margin-bottom:14px}
+.ak-module .ak-card-head h3{font-size:1.06rem;font-weight:800;letter-spacing:-.02em}
+
+/* --- KPI istatistikleri: ilk kart hero (aksanlı), diğerleri yükseltilmiş --- */
+.ak-module .ak-stats{gap:14px;margin-bottom:20px}
+.ak-module .ak-stat{border-radius:16px;padding:18px 18px 16px;box-shadow:var(--ak-elev-1);
+  background:linear-gradient(180deg,var(--ak-card),color-mix(in srgb,var(--ak-card) 92%,var(--ak-soft)));
+  border-color:color-mix(in srgb,var(--ak-border) 80%,transparent);transition:transform .2s,box-shadow .2s}
+.ak-module .ak-stat:hover{transform:translateY(-2px);box-shadow:var(--ak-elev-2)}
+.ak-module .ak-stat:before{height:0}
+.ak-module .ak-stat>span:first-child{position:absolute;top:14px;right:14px;opacity:.35}
+.ak-module .ak-stat b{font-size:1.9rem;letter-spacing:-.045em;line-height:1;margin-top:16px}
+.ak-module .ak-stat span{font-size:.64rem;letter-spacing:.08em}
+/* Hero KPI: ilk istatistik aksan dolgulu */
+.ak-module .ak-stat:first-child{
+  background:linear-gradient(135deg,var(--ak-accent) 0%,var(--ak-accent-dark) 100%);
+  border-color:transparent;box-shadow:0 16px 34px -18px color-mix(in srgb,var(--ak-accent) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.22);
+  position:relative;overflow:hidden}
+.ak-module .ak-stat:first-child:after{content:"";position:absolute;inset:auto -40px -60px auto;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.28),transparent 70%);pointer-events:none}
+.ak-module .ak-stat:first-child b{-webkit-text-fill-color:#fff;color:#fff!important;background:none}
+.ak-module .ak-stat:first-child span{color:rgba(255,255,255,.86)!important}
+.ak-module .ak-stat:first-child>span:first-child{opacity:.7}
+[data-theme="dark"] .ak-module .ak-stat:first-child{background:linear-gradient(135deg,var(--ak-accent) 0%,#1E7A74 100%)}
+[data-theme="dark"] .ak-module .ak-stat:first-child b,[data-theme="dark"] .ak-module .ak-stat:first-child span{color:#04202B!important;-webkit-text-fill-color:#04202B}
+[data-theme="dark"] .ak-module .ak-stat:first-child span{opacity:.82}
+
+/* --- Sekmeler: segmentli kontrol --- */
+.ak-module .ak-tabs{padding:4px;border-radius:999px;gap:2px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.ak-module .ak-tabs::-webkit-scrollbar{display:none}
+.ak-module .ak-tab{border-radius:999px;padding:8px 16px;font-size:.8rem}
+.ak-module .ak-tab.active{background:var(--ak-card);box-shadow:0 4px 14px -4px rgba(16,42,67,.25),inset 0 0 0 1px var(--ak-border);
+  color:var(--ak-text)!important;font-weight:800}
+
+/* --- Butonlar --- */
+.ak-module .ak-btn{border-radius:11px;padding:9px 16px}
+.ak-module .ak-btn.primary{background:linear-gradient(135deg,var(--ak-accent),var(--ak-accent-dark) 90%);
+  box-shadow:0 10px 22px -12px color-mix(in srgb,var(--ak-accent) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* --- Kahraman şerit: aksanlı mesh --- */
+.ak-module .ak-hero{background:var(--ak-hero-grad);border-radius:22px;padding:26px;box-shadow:var(--ak-elev-1)}
+
+/* --- Tablo: modern görünüm --- */
+.ak-module .ak-table-wrap{border-radius:14px;box-shadow:var(--ak-elev-1)}
+.ak-module .ak-table th{background:color-mix(in srgb,var(--ak-soft) 70%,var(--ak-card));font-size:.66rem;padding:12px 14px}
+.ak-module .ak-table td{padding:12px 14px}
+.ak-module .ak-table tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--ak-accent)}
+
+/* --- İlerleme: daha belirgin --- */
+.ak-module .ak-progress{height:9px;border-radius:999px}
+.ak-module .ak-progress-fill{box-shadow:0 0 10px color-mix(in srgb,var(--ak-accent) 45%,transparent)}
+
+/* --- Boş durum --- */
+.ak-module .ak-empty{border-radius:18px;border-style:dashed;padding:44px 22px}
+.ak-module .ak-empty-icon{width:56px;height:56px;border-radius:18px;
+  background:linear-gradient(135deg,var(--ak-accent-soft),color-mix(in srgb,var(--ak-accent) 18%,var(--ak-card)))}
+
+/* --- Rozetler --- */
+.ak-module .ak-badge{font-weight:800;letter-spacing:.01em}
+
+/* --- Kademeli giriş animasyonu --- */
+@keyframes ak-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ak-module .ak-grid>.ak-card,.ak-module .ak-stack>.ak-card{animation:ak-rise .38s cubic-bezier(.2,.8,.3,1) both}
+.ak-module .ak-grid>.ak-card:nth-child(2),.ak-module .ak-stack>.ak-card:nth-child(2){animation-delay:.04s}
+.ak-module .ak-grid>.ak-card:nth-child(3),.ak-module .ak-stack>.ak-card:nth-child(3){animation-delay:.08s}
+.ak-module .ak-grid>.ak-card:nth-child(4),.ak-module .ak-stack>.ak-card:nth-child(4){animation-delay:.12s}
+.ak-module .ak-grid>.ak-card:nth-child(5),.ak-module .ak-stack>.ak-card:nth-child(5){animation-delay:.16s}
+.ak-module .ak-grid>.ak-card:nth-child(6),.ak-module .ak-stack>.ak-card:nth-child(6){animation-delay:.2s}
+.ak-module .ak-grid>.ak-card:nth-child(n+7){animation-delay:.22s}
+.ak-module .ak-stats>.ak-stat{animation:ak-rise .34s cubic-bezier(.2,.8,.3,1) both}
+.ak-module .ak-stats>.ak-stat:nth-child(2){animation-delay:.03s}
+.ak-module .ak-stats>.ak-stat:nth-child(3){animation-delay:.06s}
+.ak-module .ak-stats>.ak-stat:nth-child(4){animation-delay:.09s}
+.ak-module .ak-stats>.ak-stat:nth-child(5){animation-delay:.12s}
+
+/* --- Mobil: hero KPI tam genişlik, tipografi küçülür --- */
+@media (max-width:640px){
+  .ak-module .ak-page-head h2{font-size:1.35rem}
+  .ak-module .ak-card{padding:15px;border-radius:15px}
+  .ak-module .ak-stat{padding:15px 14px 13px;border-radius:13px}
+  .ak-module .ak-stat b{font-size:1.6rem;margin-top:12px}
+  .ak-module .ak-stat:first-child{grid-column:1/-1}
+  .ak-module .ak-tabs{border-radius:14px;width:100%}
+  .ak-module .ak-tab{flex:1;justify-content:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .ak-module .ak-grid>.ak-card,.ak-module .ak-stack>.ak-card,.ak-module .ak-stats>.ak-stat{animation:none}
+}
