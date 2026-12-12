@@ -173,26 +173,33 @@
   }
   function employerCtaHtml() {
     var employer = state.accountType === 'employer';
+    if (!employer) {
+      return '<div class="ak-card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">' +
+        '<div style="display:flex;gap:14px;align-items:center;min-width:220px;flex:1">' +
+          '<div style="width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;' +
+            'background:var(--ak-accent-soft);color:var(--ak-accent-dark)"><i data-lucide="store"></i></div>' +
+          '<div><h3 style="margin:0 0 3px;font-size:.98rem">İş yeri sahibi misin?</h3>' +
+          '<p class="ak-muted" style="margin:0;font-size:.82rem">İşçi veya stajyer arıyorsan hesabını iş yeri olarak ayarla; ilan paylaşabilirsin.</p></div>' +
+        '</div>' +
+        '<button type="button" class="ak-btn" data-act="employer-mode"><i data-lucide="arrow-right-left"></i> İş yeri hesabına geç</button>' +
+      '</div>';
+    }
     return '<div class="ak-card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">' +
       '<div style="display:flex;gap:14px;align-items:center;min-width:220px;flex:1">' +
         '<div style="width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;' +
-          'background:var(--ak-accent-soft);color:var(--ak-accent-dark)"><i data-lucide="' + (employer ? 'briefcase-business' : 'store') + '"></i></div>' +
-        '<div><h3 style="margin:0 0 3px;font-size:.98rem">' + (employer ? 'İş yeri sahibi olarak ilan paylaş' : 'İş yeri sahibi misin?') + '</h3>' +
-        '<p class="ak-muted" style="margin:0;font-size:.82rem">' +
-          (employer ? 'İşçi veya stajyer arıyorsan ilanını paylaş; tüm üyeler görsün.'
-                    : 'İşçi veya stajyer arıyorsan ilan paylaşabilirsin; tüm üyeler görür.') + '</p></div>' +
+          'background:var(--ak-accent-soft);color:var(--ak-accent-dark)"><i data-lucide="briefcase-business"></i></div>' +
+        '<div><h3 style="margin:0 0 3px;font-size:.98rem">İş yeri sahibi olarak ilan paylaş</h3>' +
+        '<p class="ak-muted" style="margin:0;font-size:.82rem">İşçi veya stajyer arıyorsan ilanını paylaş; tüm üyeler görsün.</p></div>' +
       '</div>' +
-      '<div class="ak-row">' +
-        (employer ? '' : '<button type="button" class="ak-btn" data-act="employer-mode">İş yeri hesabına geç</button>') +
-        '<button type="button" class="ak-btn primary" data-act="post"><i data-lucide="plus"></i> İlan Paylaş</button>' +
-      '</div>' +
+      '<button type="button" class="ak-btn primary" data-act="post"><i data-lucide="plus"></i> İlan Paylaş</button>' +
     '</div>';
   }
   function shell() {
+    var employer = state.accountType === 'employer';
     return '<div class="ak-module" data-ak-module="' + MOD + '">' +
       UI.head('İş ve Staj Fırsatları', 'Gerçek kaynak bağlantılarıyla iş, staj ve yeni mezun fırsatlarını keşfet.',
         '<button type="button" class="ak-btn" data-act="refresh"><i data-lucide="refresh-cw"></i> Yenile</button>' +
-        '<button type="button" class="ak-btn primary" data-act="post"><i data-lucide="plus"></i> İlan Paylaş</button>') +
+        (employer ? '<button type="button" class="ak-btn primary" data-act="post"><i data-lucide="plus"></i> İlan Paylaş</button>' : '')) +
       statsHtml() + UI.tabs(TABS, state.tab) + toolbarHtml() + employerCtaHtml() +
       '<div id="akJobsBody">' + bodyHtml() + '</div>' +
       '</div>';
@@ -394,7 +401,10 @@
   }
   function handle(act, id) {
     if (act === 'detail') { showDetail(jobById(id)); return; }
-    if (act === 'post') { openPostForm(); return; }
+    if (act === 'post') {
+      if (state.accountType !== 'employer') { UI.toast('İlan paylaşmak için iş yeri hesabına geç.', 'error'); return; }
+      openPostForm(); return;
+    }
     if (act === 'employer-mode') { becomeEmployer(); return; }
     if (act === 'refresh') { load(); return; }
     if (act === 'save') { toggleSave(id); return; }
