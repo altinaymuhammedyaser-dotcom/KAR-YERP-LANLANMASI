@@ -495,3 +495,140 @@ body[data-dashboard] .panel-main .ak-module.ak-module a:hover{text-decoration:un
 @media (prefers-reduced-motion:reduce){
   .ak-module .ak-grid>.ak-card,.ak-module .ak-stack>.ak-card,.ak-module .ak-stats>.ak-stat{animation:none}
 }
+
+/* ==========================================================================
+   UI/UX v3 (2026-12-12) — araştırmanın bileşen disipliniyle birleşimi
+   Kaynaklar: data-table states, empty-state (initial vs zero-results),
+   chat-console anatomy, form validation timing, resource-index pattern.
+   ========================================================================== */
+
+/* --- 1. Sayfa kahraman bandı: her modül sayfası tek bir editoryal başlık taşır --- */
+.ak-module>.ak-page-head, .ak-module .ak-page-head{
+  position:relative;overflow:hidden;padding:24px 26px;margin-bottom:24px;
+  border:1px solid color-mix(in srgb,var(--ak-accent) 16%,var(--ak-border));
+  border-radius:22px;background:
+    radial-gradient(120% 160% at 100% 0%,color-mix(in srgb,var(--ak-accent) 14%,transparent) 0%,transparent 46%),
+    radial-gradient(90% 140% at 0% 100%,color-mix(in srgb,var(--ak-accent-dark) 9%,transparent) 0%,transparent 50%),
+    linear-gradient(135deg,var(--ak-accent-soft),var(--ak-card) 55%);
+  box-shadow:var(--ak-elev-1),inset 0 1px 0 rgba(255,255,255,.35);
+}
+[data-theme="dark"] .ak-module .ak-page-head{
+  background:
+    radial-gradient(120% 160% at 100% 0%,rgba(79,216,204,.13) 0%,transparent 46%),
+    radial-gradient(90% 140% at 0% 100%,rgba(43,189,177,.08) 0%,transparent 50%),
+    linear-gradient(135deg,rgba(79,216,204,.07),var(--ak-card) 55%);
+  box-shadow:var(--ak-elev-1),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.ak-module .ak-page-head>div{position:relative;z-index:1;min-width:0}
+.ak-module .ak-page-head h2{font-size:clamp(1.5rem,2.8vw,1.9rem);letter-spacing:-.04em;line-height:1.08}
+.ak-module .ak-page-head p{font-size:.92rem;max-width:58ch}
+.ak-module .ak-head-actions{position:relative;z-index:1}
+
+/* --- 2. Veri tablosu: tüm durumlar --- */
+.ak-module .ak-table-wrap{
+  border-radius:16px;box-shadow:var(--ak-elev-1);border-color:color-mix(in srgb,var(--ak-border) 78%,transparent);
+}
+.ak-module .ak-table{font-size:.84rem}
+.ak-module .ak-table th{
+  position:sticky;top:0;z-index:3;padding:12px 15px;background:color-mix(in srgb,var(--ak-soft) 82%,var(--ak-card));
+  border-bottom:1px solid var(--ak-border);white-space:nowrap;
+}
+.ak-module .ak-table td{padding:13px 15px;line-height:1.45}
+.ak-module .ak-table tbody tr{transition:background .14s ease,box-shadow .14s ease}
+.ak-module .ak-table tbody tr:hover{background:color-mix(in srgb,var(--ak-accent-soft) 38%,transparent)}
+.ak-module .ak-table tbody tr:focus-within{outline:2px solid var(--ak-accent);outline-offset:-2px;border-radius:10px}
+.ak-module .ak-table td .ak-btn.sm{min-height:32px}
+/* Boş tablo: tek satırlık davet (zero-results disiplini) */
+.ak-module .ak-table-wrap .ak-empty{border:0;border-radius:0;background:transparent;padding:36px 18px}
+
+/* --- 3. Boş durum: ilk kullanım için eylem odaklı, sakin --- */
+.ak-module .ak-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:48px 24px;border-radius:18px;background:
+    radial-gradient(80% 120% at 50% 0%,color-mix(in srgb,var(--ak-accent) 7%,transparent),transparent 60%),var(--ak-soft);
+}
+.ak-module .ak-empty-icon{
+  width:60px;height:60px;border-radius:20px;margin-bottom:14px;
+  background:linear-gradient(145deg,var(--ak-card),var(--ak-accent-soft));
+  border:1px solid color-mix(in srgb,var(--ak-accent) 22%,var(--ak-border));
+  box-shadow:0 10px 24px -14px color-mix(in srgb,var(--ak-accent) 60%,transparent);
+}
+.ak-module .ak-empty-icon svg,.ak-module .ak-empty-icon i{width:26px;height:26px}
+.ak-module .ak-empty h3{font-size:1.08rem;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
+.ak-module .ak-empty p{max-width:42ch;font-size:.86rem}
+
+/* --- 4. Form alanları: etiket yakın, odak halkası, hatalı durum --- */
+.ak-module .ak-field{gap:7px}
+.ak-module .ak-field>label,.ak-module .ak-label{
+  font-size:.63rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase;
+}
+.ak-module .ak-input,.ak-module .ak-select,.ak-module .ak-textarea{
+  padding:11px 13px;border-radius:12px;min-height:42px;background:var(--ak-card);
+  box-shadow:inset 0 1px 2px rgba(16,42,67,.04);
+}
+.ak-module .ak-input:hover,.ak-module .ak-select:hover,.ak-module .ak-textarea:hover{border-color:color-mix(in srgb,var(--ak-accent) 45%,var(--ak-border))}
+.ak-module .ak-input:user-invalid,.ak-module .ak-textarea:user-invalid{border-color:var(--ak-danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--ak-danger) 16%,transparent)}
+.ak-module .ak-form{gap:16px}
+
+/* --- 5. Sohbet konsolu: kompozör altta, thread sakin ve okunur --- */
+.ak-module .ak-ai-thread{
+  background:color-mix(in srgb,var(--ak-soft) 55%,transparent);
+  border:1px solid color-mix(in srgb,var(--ak-border) 70%,transparent);
+  border-radius:16px;padding:14px;gap:12px;max-height:520px;
+}
+.ak-module .ak-ai-msg{border-radius:15px;padding:13px 15px;font-size:.9rem}
+.ak-module .ak-ai-msg.user{background:linear-gradient(135deg,var(--ak-accent),var(--ak-accent-dark));color:#fff!important;border:0;border-bottom-right-radius:5px}
+.ak-module .ak-ai-msg.user *{color:#fff!important}
+.ak-module .ak-ai-msg.assistant{background:var(--ak-card);border:1px solid var(--ak-border);border-bottom-left-radius:5px;box-shadow:var(--ak-elev-1)}
+.ak-module .ak-ai-thread+*{margin-top:12px}
+
+/* --- 6. Kaynak index (yönetim): filtre çubuğu ve satır eylemleri --- */
+.ak-module .ak-chips{gap:8px}
+.ak-module .ak-chip{padding:7px 13px;border-radius:999px;font-size:.77rem;min-height:34px}
+.ak-module .ak-chip.active{box-shadow:0 8px 18px -10px color-mix(in srgb,var(--ak-accent) 70%,transparent)}
+.ak-module .ak-toolbar{gap:12px}
+
+/* --- 7. Buton disiplini --- */
+.ak-module .ak-btn{min-height:40px;padding:10px 17px;border-radius:12px;font-size:.85rem}
+.ak-module .ak-btn.sm{min-height:32px;padding:7px 12px;font-size:.77rem}
+.ak-module .ak-btn svg,.ak-module .ak-btn i{width:15px;height:15px;flex:none}
+.ak-module .ak-btn.primary{position:relative;overflow:hidden}
+.ak-module .ak-btn.primary:after{
+  content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);
+  transform:translateX(-120%);transition:transform .5s ease;pointer-events:none;
+}
+.ak-module .ak-btn.primary:hover:after{transform:translateX(120%)}
+
+/* --- 8. Takvim: bugün halkası, hafta sonu tonu --- */
+.ak-module .ak-cal-head span:nth-child(n+6){color:color-mix(in srgb,var(--ak-muted) 80%,var(--ak-danger))!important}
+.ak-module .ak-cal-day{background:linear-gradient(180deg,var(--ak-card),color-mix(in srgb,var(--ak-card) 96%,var(--ak-soft)))}
+.ak-module .ak-cal-day.today{border-width:1.5px}
+
+/* --- 9. Modal: mobilde alt sayfa --- */
+.ak-modal-wrap .ak-modal{border-radius:22px;box-shadow:0 40px 90px -20px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04)}
+.ak-modal-wrap .ak-modal-head{padding:20px 22px}
+.ak-modal-wrap .ak-modal-body{padding:22px}
+.ak-modal-wrap .ak-modal-foot{padding:18px 22px;background:color-mix(in srgb,var(--ak-soft) 50%,transparent)}
+@media (max-width:560px){
+  .ak-modal-wrap{align-items:flex-end;padding:0}
+  .ak-modal-wrap .ak-modal{width:100%;max-height:92vh;border-radius:22px 22px 0 0;animation:ak-sheet .26s cubic-bezier(.2,.9,.3,1)}
+  @keyframes ak-sheet{from{transform:translateY(30px);opacity:.6}}
+}
+
+/* --- 10. Mobil uyum --- */
+@media (max-width:640px){
+  .ak-module .ak-page-head{padding:18px;border-radius:17px;margin-bottom:18px}
+  .ak-module .ak-page-head h2{font-size:1.32rem}
+  .ak-module .ak-head-actions{width:100%}
+  .ak-module .ak-head-actions .ak-btn{flex:1;justify-content:center}
+  .ak-module .ak-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .ak-module .ak-chips::-webkit-scrollbar{display:none}
+  .ak-module .ak-chip{flex:none}
+  .ak-module .ak-ai-thread{max-height:60vh;padding:10px}
+}
+
+/* --- 11. Dark mod ince ayarı --- */
+[data-theme="dark"] .ak-module .ak-input,[data-theme="dark"] .ak-module .ak-select,[data-theme="dark"] .ak-module .ak-textarea{
+  background:color-mix(in srgb,var(--ak-soft) 70%,var(--ak-card));
+}
+[data-theme="dark"] .ak-module .ak-ai-msg.assistant{background:color-mix(in srgb,var(--ak-card) 90%,#000 10%)}
