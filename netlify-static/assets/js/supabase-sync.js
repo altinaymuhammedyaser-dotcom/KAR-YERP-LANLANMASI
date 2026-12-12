@@ -22,6 +22,7 @@
   function toRow(m) {
     return {
       email: m.email, name: m.name || '', demo: !!m.demo, provider: m.provider || '',
+      account_type: m.accountType || 'job_seeker',
       registered_at: m.registeredAt || null, cv: m.cv || {}, tests: m.tests || {},
       user_id: uid() || null
     };
@@ -29,7 +30,8 @@
   function toMember(r) {
     return {
       id: 'sb-' + r.email, email: r.email, name: r.name, demo: !!r.demo,
-      provider: r.provider || '', registeredAt: r.registered_at || '',
+      provider: r.provider || '', accountType: r.account_type || 'job_seeker',
+      registeredAt: r.registered_at || '',
       cv: r.cv || {}, tests: r.tests || {}
     };
   }

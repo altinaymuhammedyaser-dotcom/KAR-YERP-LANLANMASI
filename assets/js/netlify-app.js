@@ -146,11 +146,12 @@
       var nameInput = form.querySelector('input[name="name"]');
       var first = (form.querySelector('input[name="first_name"]') || {}).value || '';
       var last = (form.querySelector('input[name="last_name"]') || {}).value || '';
+      var accountType = (form.querySelector('select[name="account_type"]') || {}).value || 'job_seeker';
       if (!/^\S+@\S+\.\S+$/.test(email)) { alert('Geçerli bir e-posta adresi girin.'); return; }
       if (!pw || pw.length < 6) { alert('Şifre en az 6 karakter olmalı.'); return; }
       function proceed(tok) {
         var after = function () {
-          if (window.MemberData && window.MemberData.ensure) MemberData.ensure(email, nameValue, { registeredAt: new Date().toISOString() });
+          if (window.MemberData && window.MemberData.ensure) MemberData.ensure(email, nameValue, { registeredAt: new Date().toISOString(), accountType: accountType });
           if (window.SupabaseSync) SupabaseSync.pull();
           location.href = '/dashboard/index.html';
         };

@@ -89,12 +89,14 @@
     if (!m) {
       m = { id: 'u' + Date.now(), name: name || friendly(email), email: email,
             demo: email.toLowerCase() === 'demo@akillikariyer.com',
+            accountType: (meta && meta.accountType) || 'job_seeker',
             registeredAt: meta && meta.registeredAt ? meta.registeredAt : new Date().toISOString(),
             cv: {}, tests: {} };
       list.push(m);
       set(list);
     } else {
       if (name && !m.name) m.name = name;
+      if (meta && meta.accountType) m.accountType = meta.accountType;
       if (meta && meta.registeredAt && !m.registeredAt) m.registeredAt = meta.registeredAt;
       set(list);
     }

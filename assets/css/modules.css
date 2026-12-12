@@ -632,3 +632,32 @@ body[data-dashboard] .panel-main .ak-module.ak-module a:hover{text-decoration:un
   background:color-mix(in srgb,var(--ak-soft) 70%,var(--ak-card));
 }
 [data-theme="dark"] .ak-module .ak-ai-msg.assistant{background:color-mix(in srgb,var(--ak-card) 90%,#000 10%)}
+
+/* --- Modal/toast .ak-module dışında body'ye eklendiği için değişkenleri kendisi taşır --- */
+.ak-modal-wrap,.ak-toast-box{
+  --ak-accent:#16B8B0; --ak-accent-dark:#0E918B; --ak-accent-soft:#E5F8F6;
+  --ak-text:#142B4A; --ak-muted:#5F7189; --ak-card:#FFFFFF; --ak-bg:#F5F8FC;
+  --ak-border:#DCE6F1; --ak-soft:#F2F6FB; --ak-danger:#D94F45; --ak-success:#1E9E6A;
+  --ak-warn:#D9922B;
+  color:var(--ak-text);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+}
+[data-theme="dark"] .ak-modal-wrap,[data-theme="dark"] .ak-toast-box{
+  --ak-accent:#4FD8CC; --ak-accent-dark:#2BBDB1; --ak-accent-soft:#123B3C;
+  --ak-text:#E8F0F9; --ak-muted:#9DB0C6; --ak-card:#152744; --ak-bg:#0D1A2E;
+  --ak-border:#2B4360; --ak-soft:#102139; --ak-danger:#FF8A80; --ak-success:#5BD3A0;
+  --ak-warn:#F0BC72;
+}
+.ak-modal-wrap .ak-modal{background:var(--ak-card);color:var(--ak-text)}
+.ak-modal-wrap .ak-modal .ak-muted{color:var(--ak-muted)!important}
+.ak-modal-wrap .ak-modal h3,.ak-modal-wrap .ak-modal h4,.ak-modal-wrap .ak-modal .ak-label{color:var(--ak-text)}
+.ak-modal-wrap .ak-modal .ak-label{color:var(--ak-muted)!important}
+
+/* --- İlan formu: sade görünüm için katlanır ek bilgiler --- */
+.ak-modal-wrap .ak-details{border:1px solid var(--ak-border);border-radius:13px;background:var(--ak-soft);padding:0 14px}
+.ak-modal-wrap .ak-details summary{cursor:pointer;padding:12px 0;font-size:.74rem;font-weight:850;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ak-muted);list-style:none;display:flex;align-items:center;gap:8px}
+.ak-modal-wrap .ak-details summary::-webkit-details-marker{display:none}
+.ak-modal-wrap .ak-details summary:before{content:"+";display:inline-flex;width:18px;height:18px;border-radius:6px;
+  align-items:center;justify-content:center;background:var(--ak-accent-soft);color:var(--ak-accent-dark);font-weight:900}
+.ak-modal-wrap .ak-details[open] summary:before{content:"–"}
+.ak-modal-wrap .ak-details[open]{padding-bottom:14px}

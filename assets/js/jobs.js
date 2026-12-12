@@ -31,7 +31,7 @@
 
   var state = {
     tab: 'all', q: '', city: '', category: '', experience: '', employment: '',
-    jobs: [], saved: [], loading: true, error: null, bound: false
+    jobs: [], saved: [], accountType: 'job_seeker', loading: true, error: null, bound: false
   };
 
   /* ---------- yardımcılar ---------- */
@@ -172,14 +172,20 @@
     return '<div class="ak-grid">' + list.map(jobCard).join('') + '</div>';
   }
   function employerCtaHtml() {
+    var employer = state.accountType === 'employer';
     return '<div class="ak-card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">' +
       '<div style="display:flex;gap:14px;align-items:center;min-width:220px;flex:1">' +
         '<div style="width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;' +
-          'background:var(--ak-accent-soft);color:var(--ak-accent-dark)"><i data-lucide="briefcase-business"></i></div>' +
-        '<div><h3 style="margin:0 0 3px;font-size:.98rem">İş yeri sahibi misin?</h3>' +
-        '<p class="ak-muted" style="margin:0;font-size:.82rem">İşçi veya stajyer arıyorsan ilanını paylaş; tüm üyeler görsün.</p></div>' +
+          'background:var(--ak-accent-soft);color:var(--ak-accent-dark)"><i data-lucide="' + (employer ? 'briefcase-business' : 'store') + '"></i></div>' +
+        '<div><h3 style="margin:0 0 3px;font-size:.98rem">' + (employer ? 'İş yeri sahibi olarak ilan paylaş' : 'İş yeri sahibi misin?') + '</h3>' +
+        '<p class="ak-muted" style="margin:0;font-size:.82rem">' +
+          (employer ? 'İşçi veya stajyer arıyorsan ilanını paylaş; tüm üyeler görsün.'
+                    : 'İşçi veya stajyer arıyorsan ilan paylaşabilirsin; tüm üyeler görür.') + '</p></div>' +
       '</div>' +
-      '<button type="button" class="ak-btn primary" data-act="post"><i data-lucide="plus"></i> İlan Paylaş</button>' +
+      '<div class="ak-row">' +
+        (employer ? '' : '<button type="button" class="ak-btn" data-act="employer-mode">İş yeri hesabına geç</button>') +
+        '<button type="button" class="ak-btn primary" data-act="post"><i data-lucide="plus"></i> İlan Paylaş</button>' +
+      '</div>' +
     '</div>';
   }
   function shell() {
@@ -204,9 +210,15 @@
   /* ---------- veri ---------- */
   function load() {
     state.loading = true; state.error = null; mountAll();
+    var memberP = D.uid()
+      ? D.list('members', 'user_id=eq.' + encodeURIComponent(D.uid()) + '&select=account_type')
+          .then(function (r) { state.accountType = (r && r[0] && r[0].account_type) || 'job_seeker'; })
+          .catch(function () {})
+      : Promise.resolve();
     return Promise.all([
       D.list('job_listings', 'select=*'),
-      D.list('saved_jobs', D.ownFilter('select=*'))
+      D.list('saved_jobs', D.ownFilter('select=*')),
+      memberP
     ]).then(function (res) {
       state.jobs = res[0] || [];
       state.saved = res[1] || [];
@@ -287,18 +299,21 @@
         field('İlan başlığı', '<input class="ak-input" name="title" maxlength="140" required placeholder="Örn. Frontend geliştirici">') +
         field('Aradığın kişi', '<select class="ak-select" name="hire_type">' +
           '<option value="worker">İşçi (çalışan)</option><option value="intern">Stajyer</option></select>') +
-        field('Çalışma şekli', '<select class="ak-select" name="employment_type">' +
-          '<option value="full_time">Tam zamanlı</option><option value="part_time">Yarım zamanlı</option>' +
-          '<option value="remote">Uzaktan</option><option value="new_grad">Yeni mezun</option></select>') +
         field('Şehir', '<input class="ak-input" name="city" maxlength="80" placeholder="Örn. İstanbul">') +
-        field('Sektör', '<input class="ak-input" name="category" maxlength="80" placeholder="Örn. Yazılım">') +
-        field('Deneyim', '<select class="ak-select" name="experience_level">' +
-          '<option value="entry">Giriş seviyesi</option><option value="junior">Junior</option>' +
-          '<option value="mid">Orta seviye</option><option value="senior">Kıdemli</option></select>') +
-        field('İletişim (e-posta / telefon)', '<input class="ak-input" name="contact" maxlength="140" placeholder="Örn. is@firma.com">') +
-        field('Başvuru bağlantısı (opsiyonel)', '<input class="ak-input" name="source_url" placeholder="https://…">') +
-        field('Son başvuru tarihi (opsiyonel)', '<input class="ak-input" type="date" name="deadline">') +
         field('Açıklama', '<textarea class="ak-textarea" name="description" rows="4" required placeholder="Pozisyon, aranan özellikler, çalışma koşulları…"></textarea>', true) +
+        '<details class="ak-details" style="grid-column:1/-1"><summary>Ek bilgiler (opsiyonel)</summary>' +
+          '<div class="ak-form" style="margin-top:12px">' +
+            field('Çalışma şekli', '<select class="ak-select" name="employment_type">' +
+              '<option value="full_time">Tam zamanlı</option><option value="part_time">Yarım zamanlı</option>' +
+              '<option value="remote">Uzaktan</option><option value="new_grad">Yeni mezun</option></select>') +
+            field('Sektör', '<input class="ak-input" name="category" maxlength="80" placeholder="Örn. Yazılım">') +
+            field('Deneyim', '<select class="ak-select" name="experience_level">' +
+              '<option value="entry">Giriş seviyesi</option><option value="junior">Junior</option>' +
+              '<option value="mid">Orta seviye</option><option value="senior">Kıdemli</option></select>') +
+            field('İletişim (e-posta / telefon)', '<input class="ak-input" name="contact" maxlength="140" placeholder="Örn. is@firma.com">') +
+            field('Başvuru bağlantısı', '<input class="ak-input" name="source_url" placeholder="https://…">') +
+            field('Son başvuru tarihi', '<input class="ak-input" type="date" name="deadline">') +
+          '</div></details>' +
       '</div>',
       saveLabel: 'İlanı yayınla',
       focus: '[name=company]',
@@ -333,9 +348,18 @@
       run(function () { return D.create('saved_jobs', D.ownRow({ job_id: id })); }, 'İlan kaydedildi.');
     }
   }
+  function becomeEmployer() {
+    UI.confirm('Hesabın "iş yeri sahibi" olarak işaretlenecek; ilan paylaşabilirsin. Devam edilsin mi?').then(function (ok) {
+      if (!ok) return;
+      run(function () {
+        return D.update('members', 'user_id=eq.' + encodeURIComponent(D.uid()), { account_type: 'employer' });
+      }, 'İş yeri hesabına geçtin.');
+    });
+  }
   function handle(act, id) {
     if (act === 'detail') { showDetail(jobById(id)); return; }
     if (act === 'post') { openPostForm(); return; }
+    if (act === 'employer-mode') { becomeEmployer(); return; }
     if (act === 'refresh') { load(); return; }
     if (act === 'save') { toggleSave(id); return; }
     if (act === 'clear') {
