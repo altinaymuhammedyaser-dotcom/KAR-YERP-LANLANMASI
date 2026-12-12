@@ -87,6 +87,16 @@
       if (employer) { a.style.removeProperty('display'); a.removeAttribute('data-employer-hidden'); }
       else { a.setAttribute('data-employer-hidden', '1'); a.style.setProperty('display', 'none', 'important'); }
     });
+    /* İş yeri hesabında "Genel Bakış" yerine doğrudan ilan yönetimi açılır. */
+    document.querySelectorAll('[data-nav="index"]').forEach(function (a) {
+      if (employer) { a.setAttribute('data-emp-index-hidden', '1'); a.style.setProperty('display', 'none', 'important'); }
+      else if (a.getAttribute('data-emp-index-hidden')) { a.style.removeProperty('display'); a.removeAttribute('data-emp-index-hidden'); }
+    });
+    if (employer && document.body && document.body.getAttribute('data-dashboard') === 'index' && !window.__akkEmployerRedirect) {
+      window.__akkEmployerRedirect = 1;
+      window.location.replace('/dashboard/my-listings.html');
+      return;
+    }
     STUDENT_PAGES.forEach(function (key) {
       document.querySelectorAll('[data-nav="' + key + '"], a[href="/dashboard/' + key + '.html"]').forEach(function (a) {
         if (employer) { a.setAttribute('data-student-hidden', '1'); a.style.setProperty('display', 'none', 'important'); }
