@@ -2680,3 +2680,14 @@ body[data-dashboard] .panel-main .px-cv-paper.px-cv-paper .px-cv-section p{color
 .px-tab-arrow:hover{border-color:var(--page-hue,var(--c-accent));color:var(--page-hue,var(--c-accent));transform:translateY(-1px)}
 .px-tab-arrow:disabled{opacity:.32;cursor:default;transform:none}
 html[data-theme="dark"] .px-tab-arrow{background:var(--c-bg-card,#152744)}
+
+/* ---- Panel geneli editoryal incelik (2026-12-12) ---- */
+.panel-main{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.panel-main .ov-stat b,.panel-main .px-badge,.panel-main .panel-card table td,
+.panel-main .px-setting-row b,.panel-main [class*="stat"] b{font-variant-numeric:tabular-nums lining-nums}
+.panel-main h1,.panel-main h2,.panel-main h3,.panel-main .ov-hero h2{text-wrap:balance;letter-spacing:-.015em}
+.panel-main p{text-wrap:pretty}
+.panel-main :focus-visible{outline:2px solid var(--c-accent);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){
+  .panel-main *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}

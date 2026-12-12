@@ -315,3 +315,57 @@ body[data-dashboard] .panel-main .ak-module.ak-module a:hover{text-decoration:un
   .ak-module .ak-card,.ak-module .ak-btn,.ak-module .ak-cal-day,.ak-module .ak-tab{transition:none}
   .ak-modal-wrap .ak-modal,.ak-module .ak-modal{animation:none}
 }
+
+/* ==========================================================================
+   EDİTORYAL İNCELİK KATMANI (2026-12-12)
+   Kaynak ilkeler: 2026 SaaS panel trendleri (quiet chrome, yüksek yoğunluk),
+   KPI hiyerarşisi, tabular sayılar, dark modda yumuşak metin, elevation > kenarlık.
+   Mevcut düzeni bozmaz; yalnızca tipografi ve yüzey kalitesini yükseltir.
+   ========================================================================== */
+.ak-module{
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1;
+}
+/* Sayısal veri her yerde hizalı okunur (değer değişince sütun kaymaz). */
+.ak-module .ak-stat b,.ak-module .ak-table td,.ak-module .ak-progress-label,
+.ak-module .ak-chart-val,.ak-module .ak-cal-day b,.ak-module .ak-badge{
+  font-variant-numeric:tabular-nums lining-nums;
+}
+/* Başlıklar dengeli satır kırar; kırılma yerleri zıplamaz. */
+.ak-module h2,.ak-module h3,.ak-module .ak-hero h3,.ak-module .ak-page-head h2{text-wrap:balance}
+.ak-module p,.ak-module small,.ak-module .ak-muted{text-wrap:pretty}
+/* KPI: sayı en baskın öğe, etiket küçük ve harf aralıklı. */
+.ak-module .ak-stat{padding:17px 16px 15px;gap:6px}
+.ak-module .ak-stat b{font-size:1.72rem;line-height:1.05;font-weight:800;letter-spacing:-.035em}
+.ak-module .ak-stat span{display:inline-flex;align-items:center;gap:5px;font-weight:700;letter-spacing:.06em}
+.ak-module .ak-stat span i,.ak-module .ak-stat span svg{opacity:.6}
+/* Kart içi tip ölçeği: başlık 600, gövde 400, ipucu küçük. */
+.ak-module .ak-card h3{font-weight:700;letter-spacing:-.012em;line-height:1.25}
+.ak-module .ak-card p{line-height:1.65}
+.ak-module .ak-card-head p{font-size:.8rem;line-height:1.5}
+/* Kenarlık yerine hafif elevation; dark modda kenarlık daha sakin. */
+[data-theme="dark"] .ak-module .ak-card{border-color:rgba(43,67,96,.55)}
+[data-theme="dark"] .ak-module{color:rgba(232,240,249,.93)}
+[data-theme="dark"] .ak-module .ak-muted,[data-theme="dark"] .ak-module small{color:rgba(157,176,198,.92)!important}
+/* Tablo: sayılar sağa hizalı, satır hover'ı yumuşak aksanlı. */
+.ak-module .ak-table td:first-child{font-weight:600}
+.ak-module .ak-table tbody tr:hover td{background:color-mix(in srgb,var(--ak-accent-soft) 42%,var(--ak-card))}
+.ak-module .ak-table th{font-weight:800;letter-spacing:.09em}
+/* Buton metni daha net: yarı kalın, dengeli iç boşluk. */
+.ak-module .ak-btn{letter-spacing:.005em;font-weight:750}
+.ak-module .ak-btn:active{transform:translateY(0) scale(.985)}
+/* Boş durum: onboarding tonu + tek net eylem hissi. */
+.ak-module .ak-empty{padding:46px 22px;background:linear-gradient(180deg,var(--ak-soft),var(--ak-card))}
+.ak-module .ak-empty h3{font-size:1.05rem;font-weight:750;letter-spacing:-.01em}
+.ak-module .ak-empty p{max-width:380px;margin:0 auto;line-height:1.6}
+/* Modal: daha editorial başlık, sakin gövde. */
+.ak-modal-wrap .ak-modal-head h3{font-weight:750;letter-spacing:-.015em}
+.ak-modal-wrap .ak-modal-body{line-height:1.6}
+/* Sohbet balonları: okunabilirlik için satır yüksekliği ve ölçü. */
+.ak-module .ak-ai-msg{max-width:min(100%,720px);line-height:1.72}
+/* Erişilebilir, tutarlı odak halkası. */
+.ak-module :focus-visible,.ak-modal-wrap :focus-visible{outline:2px solid var(--ak-accent);outline-offset:2px;border-radius:8px}
+/* Hareket azaltma tercihi. */
+@media (prefers-reduced-motion:reduce){
+  .ak-module *,.ak-modal-wrap *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
