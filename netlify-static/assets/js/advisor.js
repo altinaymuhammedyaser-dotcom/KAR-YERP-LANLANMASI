@@ -171,14 +171,23 @@ window.AKKPages = window.AKKPages || {};
     if (!state.history.length) {
       return U.empty('Henüz mesaj yok', 'Bir soru yaz ya da hazır konulardan birini seç; danışman CV’n, testlerin ve hedeflerinle birlikte düşünsün.', 'sparkles');
     }
-    return state.history.map(function (m, i) {
+    var h = state.history.map(function (m, i) {
       var isUser = m.role === 'user';
       return '<div class="ak-ai-msg ' + (isUser ? 'user' : 'assistant') + '">' +
         '<div class="ak-msg-head"><b>' + E(isUser ? 'Sen' : 'AI danışman') + '</b>' +
         (isUser ? '' : '<button type="button" class="ak-copy" data-ak-copy="' + i + '" aria-label="Yanıtı kopyala">Kopyala</button>') +
         '</div>' +
         (isUser ? E(m.content) : mdLite(m.content)) + '</div>';
-    }).join('');
+    }).join('') + followUpsHtml();
+    return h;
+  }
+  var FOLLOW_UPS = ['İlk 30 gün için somut bir plan yap', 'CV’m için geri bildirim ver', 'Mülakat soruları hazırla'];
+  function followUpsHtml() {
+    var last = state.history[state.history.length - 1];
+    if (!last || last.role !== 'assistant') return '';
+    return '<div class="ak-chips" style="margin-top:4px">' + FOLLOW_UPS.map(function (t) {
+      return '<button type="button" class="ak-chip" data-ak-follow="' + E(t) + '">' + E(t) + '</button>';
+    }).join('') + '</div>';
   }
 
   function errorHtml() {
@@ -268,6 +277,9 @@ window.AKKPages = window.AKKPages || {};
           ta.remove();
         }
       };
+    });
+    root.querySelectorAll('[data-ak-follow]').forEach(function (b) {
+      b.onclick = function () { send(b.getAttribute('data-ak-follow')); };
     });
   }
   function refreshError() {

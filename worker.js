@@ -155,7 +155,7 @@ export default {
           const v = local.headers.get(h);
           if (v) lout.set(h, v);
         }
-        lout.set('cache-control', 'public, max-age=3600');
+        lout.set('cache-control', 'public, max-age=60');
         return new Response(local.body, { status: local.status, headers: lout });
       }
       const up = await fetch('https://akillikariyer.netlify.app/assets/video/' + file, { method: request.method, headers });
