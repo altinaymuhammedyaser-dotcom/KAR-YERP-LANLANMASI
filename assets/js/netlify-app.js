@@ -83,6 +83,9 @@
     'test-compare', 'member-data'];
   var employerTries = 0;
   function applyEmployerNav(employer) {
+    try { localStorage.setItem('akk_account_type', employer ? 'employer' : 'job_seeker'); } catch (e) {}
+    window.AKK_ACCOUNT_TYPE = employer ? 'employer' : 'job_seeker';
+    document.documentElement.setAttribute('data-account', window.AKK_ACCOUNT_TYPE);
     document.querySelectorAll('[data-employer-nav]').forEach(function (a) {
       if (employer) { a.style.removeProperty('display'); a.removeAttribute('data-employer-hidden'); }
       else { a.setAttribute('data-employer-hidden', '1'); a.style.setProperty('display', 'none', 'important'); }

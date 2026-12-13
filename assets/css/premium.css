@@ -2691,3 +2691,29 @@ html[data-theme="dark"] .px-tab-arrow{background:var(--c-bg-card,#152744)}
 @media (prefers-reduced-motion:reduce){
   .panel-main *{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+/* ---- Hesap türüne göre menü (sayfa boyanmadan uygulanır) ---- */
+html[data-account="employer"] [data-nav="index"],
+html[data-account="employer"] [data-nav="tests"],
+html[data-account="employer"] [data-nav="results"],
+html[data-account="employer"] [data-nav="recommendations"],
+html[data-account="employer"] [data-nav="explore"],
+html[data-account="employer"] [data-nav="favorites"],
+html[data-account="employer"] [data-nav="activities"],
+html[data-account="employer"] [data-nav="roadmap"],
+html[data-account="employer"] [data-nav="skill-gap"],
+html[data-account="employer"] [data-nav="cv-builder"],
+html[data-account="employer"] [data-nav="interview-sim"],
+html[data-account="employer"] [data-nav="personality-test"],
+html[data-account="employer"] [data-nav="portfolio"],
+html[data-account="employer"] [data-nav="learning"],
+html[data-account="employer"] [data-nav="achievements"],
+html[data-account="employer"] [data-nav="report"],
+html[data-account="employer"] [data-nav="exams"],
+html[data-account="employer"] [data-nav="certificates"],
+html[data-account="employer"] [data-nav="skills"],
+html[data-account="employer"] [data-nav="leaderboard"],
+html[data-account="employer"] [data-nav="test-compare"],
+html[data-account="employer"] [data-nav="member-data"]{display:none!important}
+html[data-account="employer"] [data-employer-nav]{display:flex!important}
+html[data-account="job_seeker"] [data-employer-nav]{display:none!important}

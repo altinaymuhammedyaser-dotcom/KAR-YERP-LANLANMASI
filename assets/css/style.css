@@ -1455,3 +1455,34 @@ img { max-width: 100%; height: auto; display: block; }
 .bgate-btn:disabled{opacity:.45;cursor:not-allowed}
 .bgate-error{margin-top:12px;border-radius:10px;padding:10px;background:#FDECEA;color:#B83E34;font-size:.75rem}
 .bgate-note{margin-top:18px;font-size:.66rem;color:#94a3b8}
+
+/* ---- Sinematik oynatıcı cilası (2026-12-13) ---- */
+.ak-player { box-shadow: 0 30px 70px -20px rgba(0,0,0,.65), 0 0 0 1px rgba(95,227,216,.12), 0 0 60px -18px rgba(22,184,176,.35); }
+.ak-player video { filter: saturate(1.04) contrast(1.02); }
+.ak-player:before {
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.ak-player:after {
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(3,8,18,.38) 100%);
+}
+.akp-progress {
+  -webkit-appearance:none; appearance:none; height:6px; border-radius:99px; padding:0;
+  background: linear-gradient(90deg,#16B8B0 0%,#5FE3D8 var(--akp-p,0%),rgba(255,255,255,.22) var(--akp-p,0%));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+  transition: height .18s ease, box-shadow .18s ease;
+}
+.ak-player:hover .akp-progress { height:8px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 0 18px -4px rgba(22,184,176,.55); }
+.akp-progress::-webkit-slider-thumb {
+  -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid #16B8B0;
+  box-shadow: 0 0 0 4px rgba(22,184,176,.22), 0 4px 12px rgba(0,0,0,.5); cursor:pointer; transition: transform .15s ease;
+}
+.akp-progress::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.akp-progress::-moz-range-thumb { width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid #16B8B0; box-shadow:0 0 0 4px rgba(22,184,176,.22); cursor:pointer; }
+.akp-progress::-moz-range-track { background: transparent; }
+.akp-btn:hover { box-shadow: 0 8px 20px -8px rgba(22,184,176,.65); }
+.akp-controls { backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+.akp-scene-title { animation: akpSceneFade 900ms cubic-bezier(.2,.8,.3,1) both; }
+@keyframes akpSceneFade { from { opacity:0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .akp-scene-title { animation:none; } .akp-progress { transition:none; } }

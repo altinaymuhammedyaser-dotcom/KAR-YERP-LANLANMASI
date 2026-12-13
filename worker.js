@@ -139,6 +139,17 @@ export default {
       const range = request.headers.get('range');
       if (range) headers.range = range;
       const file = videoFiles[url.pathname];
+      /* Önce Worker'ın kendi statik varlığı (güncel video), yoksa eski Netlify kaynağı. */
+      const local = await env.ASSETS.fetch(new Request(new URL('/assets/video/' + file, request.url), { method: request.method, headers }));
+      if (local.status === 200 || local.status === 206) {
+        const lout = new Headers();
+        for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
+          const v = local.headers.get(h);
+          if (v) lout.set(h, v);
+        }
+        lout.set('cache-control', 'public, max-age=3600');
+        return new Response(local.body, { status: local.status, headers: lout });
+      }
       const up = await fetch('https://akillikariyer.netlify.app/assets/video/' + file, { method: request.method, headers });
       const out = new Headers();
       for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {

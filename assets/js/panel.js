@@ -1637,9 +1637,17 @@
      SPA geçişinde modül yüklü değilse tam sayfa gezinmesi yapılır; aksi halde
      içerik istenmeden ana panele düşer (ör. rapor sayfasına menüden tıklanınca). */
   var MODULE_PAGES={portfolio:1,learning:1,jobs:1,calendar:1,achievements:1,advisor:1,report:1,support:1,admin:1,'company-profile':1,'my-listings':1,applications:1};
+  /* İş yeri hesabında öğrenci sayfaları ne menüde ne gezinmede görünür. */
+  var EMPLOYER_BLOCK={tests:1,results:1,recommendations:1,explore:1,favorites:1,activities:1,roadmap:1,
+    'skill-gap':1,'cv-builder':1,'interview-sim':1,'personality-test':1,portfolio:1,learning:1,
+    achievements:1,report:1,exams:1,certificates:1,skills:1,leaderboard:1,'test-compare':1,'member-data':1};
   function navigate(target,push){
     var file=fileFor(target);
     if(!PAGE_BY_PATH[file])return;
+    if(window.AKK_ACCOUNT_TYPE==='employer'&&EMPLOYER_BLOCK[target]){
+      if(window.AKKUI&&AKKUI.toast)AKKUI.toast('Bu sayfa iş yeri hesabında bulunmuyor; İlanlarım açılıyor.', 'error');
+      target='my-listings';file=fileFor(target);
+    }
     if(MODULE_PAGES[target]&&!(window.AKKPages&&window.AKKPages[target])){window.location.href='/dashboard/'+file;return;}
     page=target;document.body.setAttribute('data-dashboard',target);
     if(push)history.pushState({page:target},'','/dashboard/'+file);
