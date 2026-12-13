@@ -17,6 +17,23 @@ window.AKKPages = window.AKKPages || {};
     if (typeof err === 'string') return err;
     return 'Bilinmeyen hata';
   }
+  function safeUrl(u) {
+    u = String(u || '').trim();
+    return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : '';
+  }
+  /* Güvenli mini Markdown: önce kaçış, sonra yalnız izinli biçimler. */
+  function mdLite(text) {
+    var h = E(text);
+    h = h.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, function (_, label, url) {
+      var s = safeUrl(url);
+      return s ? '<a href="' + s + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : label;
+    });
+    h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
+    h = h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    h = h.replace(/^#{1,3}\s+(.+)$/gm, '<b>$1</b>');
+    h = h.replace(/^\s*[-*•]\s+/gm, '• ');
+    return h;
+  }
   /* Oturum sb-auth.js tarafından biraz sonra hazır olabiliyor; kısa bir bekleme. */
   function ready() {
     return new Promise(function (resolve) {
@@ -152,13 +169,15 @@ window.AKKPages = window.AKKPages || {};
 
   function threadHtml() {
     if (!state.history.length) {
-      return U.empty('Henüz mesaj yok', 'Aşağıdaki konulardan birine dokun veya kendi sorunu yaz.', 'sparkles');
+      return U.empty('Henüz mesaj yok', 'Bir soru yaz ya da hazır konulardan birini seç; danışman CV’n, testlerin ve hedeflerinle birlikte düşünsün.', 'sparkles');
     }
-    return state.history.map(function (m) {
+    return state.history.map(function (m, i) {
       var isUser = m.role === 'user';
       return '<div class="ak-ai-msg ' + (isUser ? 'user' : 'assistant') + '">' +
-        '<b style="display:block;font-size:.68rem;opacity:.75;margin-bottom:5px">' + E(isUser ? 'Sen' : 'AI danışman') + '</b>' +
-        E(m.content) + '</div>';
+        '<div class="ak-msg-head"><b>' + E(isUser ? 'Sen' : 'AI danışman') + '</b>' +
+        (isUser ? '' : '<button type="button" class="ak-copy" data-ak-copy="' + i + '" aria-label="Yanıtı kopyala">Kopyala</button>') +
+        '</div>' +
+        (isUser ? E(m.content) : mdLite(m.content)) + '</div>';
     }).join('');
   }
 
@@ -192,18 +211,29 @@ window.AKKPages = window.AKKPages || {};
     var statusBadge = state.share
       ? U.badge('Gerçek kariyer verilerin kullanılıyor', 'success')
       : U.badge('Veri paylaşımı kapalı — yanıtlar genel bilgiye dayanır', 'warn');
+    var contextLine = '';
+    if (state.share) {
+      var c = state.context || {}, bits = [];
+      if (c.education || c.skills || c.goal) bits.push('CV');
+      if (c.testScores && c.testScores.length) bits.push(c.testScores.length + ' test');
+      if (c.coursesCount) bits.push(c.coursesCount + ' kurs');
+      if (c.tasksCount) bits.push(c.tasksCount + ' görev');
+      if (c.achievementsCount) bits.push(c.achievementsCount + ' başarı');
+      if (c.portfoliosCount || c.projectsCount) bits.push('portfolyo');
+      if (bits.length) contextLine = '<p class="ak-muted" style="font-size:.74rem;margin:-4px 0 10px">AI’a gönderilen bağlam: ' + E(bits.join(' · ')) + '</p>';
+    }
 
     var chat = '<div class="ak-card"><div class="ak-card-head"><div><h3>Sohbet</h3>' +
       '<p>Sorunu yaz veya hazır konulardan birine dokun.</p></div>' +
       '<div class="ak-row">' + statusBadge + '<button type="button" class="ak-btn sm ghost" data-ak-clear>Sohbeti temizle</button></div></div>' +
       '<div class="ak-chips" style="margin-bottom:12px">' + CHIPS.map(function (c) {
         return '<button type="button" class="ak-chip" data-ak-chip="' + E(c[0]) + '">' + E(c[0]) + '</button>';
-      }).join('') + '</div>' +
+      }).join('') + '</div>' + contextLine +
       '<div id="akAdvisorError">' + errorHtml() + '</div>' +
-      '<div class="ak-ai-thread" id="akAdvisorThread">' + threadHtml() + '</div>' +
-      '<div style="margin-top:12px"><textarea class="ak-textarea" id="akAdvisorInput" rows="2" placeholder="Kariyerinle ilgili bir soru sor…"></textarea></div>' +
+      '<div class="ak-ai-thread" id="akAdvisorThread" aria-live="polite">' + threadHtml() + '</div>' +
+      '<div style="margin-top:12px"><textarea class="ak-textarea" id="akAdvisorInput" rows="2" maxlength="2000" aria-label="Kariyer sorun" placeholder="Kariyerinle ilgili bir soru sor…"></textarea></div>' +
       '<div class="ak-card-foot"><button type="button" class="ak-btn primary" data-ak-send>Gönder</button>' +
-      '<span class="ak-muted" style="font-size:.74rem">Yanıtlar gerçek AI servisinden gelir; erişilemezse hata gösterilir.</span></div></div>';
+      '<span class="ak-muted" style="font-size:.74rem">Enter gönderir · Shift+Enter yeni satır · Yanıtlar gerçek AI servisinden gelir.</span></div></div>';
 
     return '<div class="ak-module">' +
       U.head('AI Kariyer Danışmanı', 'Gerçek AI servisiyle kariyer sorularında rehberlik.',
@@ -219,7 +249,26 @@ window.AKKPages = window.AKKPages || {};
   }
   function renderThread() {
     var th = document.getElementById('akAdvisorThread');
-    if (th) { th.innerHTML = threadHtml(); scrollThread(); }
+    if (th) { th.innerHTML = threadHtml(); bindThread(); scrollThread(); }
+  }
+  function bindThread() {
+    var root = document.getElementById('panelContent');
+    if (!root) return;
+    root.querySelectorAll('[data-ak-copy]').forEach(function (b) {
+      b.onclick = function () {
+        var m = state.history[+b.getAttribute('data-ak-copy')];
+        if (!m) return;
+        var text = String(m.content || '');
+        function done() { b.textContent = 'Kopyalandı ✓'; setTimeout(function () { b.textContent = 'Kopyala'; }, 1500); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { U.toast('Kopyalanamadı.', 'error'); });
+        } else {
+          var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+          ta.select(); try { document.execCommand('copy'); done(); } catch (e) { U.toast('Kopyalanamadı.', 'error'); }
+          ta.remove();
+        }
+      };
+    });
   }
   function refreshError() {
     var box = document.getElementById('akAdvisorError');
@@ -236,6 +285,7 @@ window.AKKPages = window.AKKPages || {};
   function setBusy(on) {
     var b = document.querySelector('[data-ak-send]');
     if (b) b.disabled = on;
+    document.querySelectorAll('[data-ak-chip]').forEach(function (c) { c.disabled = on; });
     var inp = document.getElementById('akAdvisorInput');
     if (inp) inp.placeholder = on ? 'AI yanıt hazırlıyor…' : 'Kariyerinle ilgili bir soru sor…';
   }
@@ -269,8 +319,8 @@ window.AKKPages = window.AKKPages || {};
     if (inp) inp.value = '';
     state.busy = true; setBusy(true); showTyping();
 
-    var hist = state.history.slice(0, -1).slice(-8).map(function (m) {
-      return { role: m.role, content: String(m.content || '').slice(0, 1000) };
+    var hist = state.history.slice(0, -1).slice(-12).map(function (m) {
+      return { role: m.role, content: String(m.content || '').slice(0, 1500) };
     });
     D.coach(text.slice(0, 900), hist, state.context || {}).then(function (res) {
       var reply;
@@ -317,6 +367,7 @@ window.AKKPages = window.AKKPages || {};
   function bindView() {
     var root = document.getElementById('panelContent');
     if (!root) return;
+    bindThread();
     root.querySelectorAll('[data-ak-chip]').forEach(function (b) {
       b.onclick = function () {
         var label = b.getAttribute('data-ak-chip'), text = label;

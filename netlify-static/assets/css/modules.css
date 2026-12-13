@@ -661,3 +661,13 @@ body[data-dashboard] .panel-main .ak-module.ak-module a:hover{text-decoration:un
   align-items:center;justify-content:center;background:var(--ak-accent-soft);color:var(--ak-accent-dark);font-weight:900}
 .ak-modal-wrap .ak-details[open] summary:before{content:"–"}
 .ak-modal-wrap .ak-details[open]{padding-bottom:14px}
+
+/* --- AI danışman mesaj başlığı ve kopyalama --- */
+.ak-module .ak-msg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.ak-module .ak-msg-head b{font-size:.68rem;opacity:.75;font-weight:800;letter-spacing:.04em}
+.ak-module .ak-copy{border:0;background:transparent;color:var(--ak-muted);font:inherit;font-size:.68rem;
+  font-weight:750;cursor:pointer;padding:2px 6px;border-radius:6px;transition:.15s}
+.ak-module .ak-copy:hover{background:var(--ak-soft);color:var(--ak-accent-dark)}
+.ak-module .ak-ai-msg code{background:var(--ak-soft);border:1px solid var(--ak-border);border-radius:5px;padding:1px 5px;font-size:.82em}
+.ak-module .ak-ai-msg a{color:inherit;text-decoration:underline;font-weight:700}
+.ak-module .ak-ai-msg.user .ak-msg-head b{opacity:.85}
