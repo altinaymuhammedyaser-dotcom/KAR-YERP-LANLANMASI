@@ -1228,12 +1228,14 @@ img { max-width: 100%; height: auto; display: block; }
   aspect-ratio: 16 / 9;
 }
 .ak-player-full {
-  width: min(100%, calc(100svh * 16 / 9));
+  width: 100%;
   margin: 0 auto;
   border-radius: 0;
   border-left: 0; border-right: 0;
   box-shadow: none;
 }
+.ak-player:fullscreen { border: 0; border-radius: 0; }
+.ak-player:fullscreen video { object-fit: cover; }
 .ak-player video {
   width: 100%; height: 100%; object-fit: cover; display: block;
   cursor: pointer; background: #060F1F;
