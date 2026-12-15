@@ -1,19 +1,60 @@
 const SITEKEY = '0x4AAAAAAGeWfH54vzr8aKML';
-const SECRET = '0x4AAAAAAGeWfOloYNxGnIe33qQjoDFKxLg';
 const COOKIE = 'ak_cf_gate';
 const SUPABASE_URL = 'https://oczoznecpnrtldllupxr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_cpt-TKg5P9hzimMNwizS-A_zru_9Sou';
 const coachRate = new Map();
 const COACH_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
+const ALLOWED_ORIGINS = origin => origin === 'https://akillikariyer.netlify.app'
+  || /^https:\/\/[a-z0-9-]+\.akilli-kariyer-giris\.workers\.dev$/.test(origin || '')
+  || /^https:\/\/[a-f0-9]+--akillikariyer\.netlify\.app$/.test(origin || '')
+  || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '');
+
+const SECURITY_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'x-xss-protection': '0',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'cross-origin-opener-policy': 'same-origin-allow-popups'
+};
+
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
+  "connect-src 'self' https: wss:",
+  "frame-src https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].join('; ');
+
+function secure(response) {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    headers.set(name, value);
+  }
+  const type = (headers.get('content-type') || '').toLowerCase();
+  if (type.includes('text/html')) headers.set('content-security-policy', CSP);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 function coachJson(data, status, origin) {
   const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'vary': 'Origin' };
-  if (origin === 'https://akillikariyer.netlify.app' || /^https:\/\/[a-z0-9-]+\.akilli-kariyer-giris\.workers\.dev$/.test(origin || '') || /^https:\/\/[a-f0-9]+--akillikariyer\.netlify\.app$/.test(origin || '') || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '')) {
+  if (ALLOWED_ORIGINS(origin)) {
     headers['access-control-allow-origin'] = origin;
     headers['access-control-allow-headers'] = 'Authorization, Content-Type';
     headers['access-control-allow-methods'] = 'POST, OPTIONS';
   }
-  return new Response(JSON.stringify(data), { status, headers });
+  return secure(new Response(JSON.stringify(data), { status, headers }));
 }
 
 function normTr(s) {
@@ -22,8 +63,11 @@ function normTr(s) {
 
 async function handleCoach(request, env) {
   const origin = request.headers.get('origin') || '';
+  if (origin && !ALLOWED_ORIGINS(origin)) return coachJson({ ok:false, error:'Bu kaynaktan erişim izinli değil.' }, 403, '');
   if (request.method === 'OPTIONS') return coachJson({}, 200, origin);
   if (request.method !== 'POST') return coachJson({ ok:false, error:'Yalnızca POST kabul edilir.' }, 405, origin);
+  const contentType = (request.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.includes('application/json')) return coachJson({ ok:false, error:'İçerik türü desteklenmiyor.' }, 415, origin);
   const auth = request.headers.get('authorization') || '';
   const token = auth.match(/^Bearer\s+(.+)$/i);
   if (!token) return coachJson({ ok:false, code:'auth_required', error:'Kişiye özel AI koçu için giriş yap.' }, 401, origin);
@@ -31,6 +75,7 @@ async function handleCoach(request, env) {
   if (length > 16000) return coachJson({ ok:false, error:'İstek çok büyük.' }, 413, origin);
   let body;
   try { body = await request.json(); } catch (_) { return coachJson({ ok:false, error:'Geçersiz istek.' }, 400, origin); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return coachJson({ ok:false, error:'Geçersiz istek.' }, 400, origin);
   const question = String(body.message || '').trim().slice(0, 900);
   if (!question) return coachJson({ ok:false, error:'Bir soru yaz.' }, 422, origin);
 
@@ -40,6 +85,7 @@ async function handleCoach(request, env) {
     if (!verify.ok) return coachJson({ ok:false, code:'auth_required', error:'Oturum süren dolmuş. Yeniden giriş yap.' }, 401, origin);
     authUser = await verify.json();
   } catch (_) { return coachJson({ ok:false, error:'Oturum doğrulanamadı.' }, 503, origin); }
+  if (!authUser || !authUser.id) return coachJson({ ok:false, code:'auth_required', error:'Oturum doğrulanamadı.' }, 401, origin);
 
   const now=Date.now(), key=authUser.id || request.headers.get('cf-connecting-ip') || 'guest';
   const bucket=coachRate.get(key) || { start:now, count:0 };
@@ -89,12 +135,12 @@ async function handleCoach(request, env) {
   }
 }
 
-async function botOk(token) {
-  if (!token) return false;
+async function botOk(token, env) {
+  if (!token || !env.TURNSTILE_SECRET) return false;
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
-      body: new URLSearchParams({ secret: SECRET, response: String(token) })
+      body: new URLSearchParams({ secret: String(env.TURNSTILE_SECRET), response: String(token) })
     });
     const data = await res.json();
     return !!data.success;
@@ -129,66 +175,70 @@ function cfExp(){document.getElementById('cfToken').value='';document.getElement
 </script>
 <div class="note">Cloudflare Turnstile bot koruması</div></div></body></html>`;
 
+async function handle(request, env) {
+  const url = new URL(request.url);
+
+  if (url.pathname === '/api/coach') return handleCoach(request, env);
+
+  // Video akisi: dilim (Range) destekli akis
+  const videoFiles = {
+    '/video-stream.mp4': 'akilli-kariyer-tanitim.mp4',
+    '/sinema-2026.mp4': 'tanitim-sinema-2026.mp4',
+    '/sinema-2026-v2.mp4': 'tanitim-sinema-v2.mp4',
+    '/sinema-2026-v3.mp4': 'tanitim-sinema-v3.mp4'
+  };
+  if (Object.prototype.hasOwnProperty.call(videoFiles, url.pathname)) {
+    const headers = {};
+    const range = request.headers.get('range');
+    if (range) headers.range = range;
+    const file = videoFiles[url.pathname];
+    const local = await env.ASSETS.fetch(new Request(new URL('/assets/video/' + file, request.url), { method: request.method, headers }));
+    if (local.status === 200 || local.status === 206) {
+      const lout = new Headers();
+      for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
+        const v = local.headers.get(h);
+        if (v) lout.set(h, v);
+      }
+      lout.set('cache-control', 'public, max-age=60');
+      return new Response(local.body, { status: local.status, headers: lout });
+    }
+    const up = await fetch('https://akillikariyer.netlify.app/assets/video/' + file, { method: request.method, headers });
+    const out = new Headers();
+    for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
+      const v = up.headers.get(h);
+      if (v) out.set(h, v);
+    }
+    out.set('cache-control', 'private, no-store');
+    return new Response(up.body, { status: up.status, headers: out });
+  }
+
+  if (url.pathname === '/__gate/login' && request.method === 'POST') {
+    const form = await request.formData();
+    if (!(await botOk(form.get('cf-token'), env))) {
+      return new Response('<div style="font-family:Arial;padding:30px;text-align:center"><h2>Bot doğrulaması başarısız</h2><a href="/">Geri dön</a></div>', {
+        status: 403, headers: { 'content-type': 'text/html; charset=utf-8' }
+      });
+    }
+    return new Response(null, {
+      status: 302,
+      headers: { 'location': '/', 'cache-control': 'no-store', 'set-cookie': `${COOKIE}=1; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax; Secure` }
+    });
+  }
+
+  if (url.pathname === '/__gate/logout') {
+    return new Response(null, {
+      status: 302,
+      headers: { 'location': '/', 'cache-control': 'no-store', 'set-cookie': `${COOKIE}=; Path=/; Max-Age=0` }
+    });
+  }
+
+  // Site dosyalari Worker'in kendi statik varliklarindan sunulur.
+  return env.ASSETS.fetch(request);
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-
-    if (url.pathname === '/api/coach') return handleCoach(request, env);
-
-    // Video akisi: dilim (Range) destekli akis — tarayici ileri sarma/kesintisiz oynatma icin 206 sart
-    const videoFiles = {
-      '/video-stream.mp4': 'akilli-kariyer-tanitim.mp4',
-      '/sinema-2026.mp4': 'tanitim-sinema-2026.mp4',
-      '/sinema-2026-v2.mp4': 'tanitim-sinema-v2.mp4',
-      '/sinema-2026-v3.mp4': 'tanitim-sinema-v3.mp4'
-    };
-    if (Object.prototype.hasOwnProperty.call(videoFiles, url.pathname)) {
-      const headers = {};
-      const range = request.headers.get('range');
-      if (range) headers.range = range;
-      const file = videoFiles[url.pathname];
-      /* Önce Worker'ın kendi statik varlığı (güncel video), yoksa eski Netlify kaynağı. */
-      const local = await env.ASSETS.fetch(new Request(new URL('/assets/video/' + file, request.url), { method: request.method, headers }));
-      if (local.status === 200 || local.status === 206) {
-        const lout = new Headers();
-        for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
-          const v = local.headers.get(h);
-          if (v) lout.set(h, v);
-        }
-        lout.set('cache-control', 'public, max-age=60');
-        return new Response(local.body, { status: local.status, headers: lout });
-      }
-      const up = await fetch('https://akillikariyer.netlify.app/assets/video/' + file, { method: request.method, headers });
-      const out = new Headers();
-      for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
-        const v = up.headers.get(h);
-        if (v) out.set(h, v);
-      }
-      out.set('cache-control', 'private, no-store');
-      return new Response(up.body, { status: up.status, headers: out });
-    }
-
-    if (url.pathname === '/__gate/login' && request.method === 'POST') {
-      const form = await request.formData();
-      if (!(await botOk(form.get('cf-token')))) {
-        return new Response('<div style="font-family:Arial;padding:30px;text-align:center"><h2>Bot doğrulaması başarısız</h2><a href="/">Geri dön</a></div>', {
-          status: 403, headers: { 'content-type': 'text/html; charset=utf-8' }
-        });
-      }
-      return new Response(null, {
-        status: 302,
-        headers: { 'location': '/', 'set-cookie': `${COOKIE}=1; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax; Secure` }
-      });
-    }
-
-    if (url.pathname === '/__gate/logout') {
-      return new Response(null, {
-        status: 302,
-        headers: { 'location': '/', 'set-cookie': `${COOKIE}=; Path=/; Max-Age=0` }
-      });
-    }
-
-    // Site dosyalari Worker'in kendi statik varliklarindan sunulur.
-    return env.ASSETS.fetch(request);
+    const response = await handle(request, env);
+    return secure(response);
   }
 };
