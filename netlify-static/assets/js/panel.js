@@ -1,6 +1,21 @@
 /* Üye paneli — premium, sayfaya özel zengin içerikler */
 (function () {
   'use strict';
+  /* Oturum koruması: giriş yapılmamışsa panel sayfaları açılmaz, girişe yönlendirilir. */
+  (function () {
+    var ok = false;
+    try {
+      if (window.SBAuth && window.SBAuth.get()) ok = true;
+      if (!ok) {
+        var suffix = /^akillikariyer(\.|-site).*\.workers\.dev$/.test(location.hostname) ? '_cf' : '';
+        var sess = JSON.parse(localStorage.getItem('akk_session' + suffix) || 'null');
+        if (sess && sess.email) ok = true;
+      }
+    } catch (e) {}
+    if (!ok && !/^\/(login|register)\b/.test(location.pathname)) {
+      location.replace('/login/');
+    }
+  })();
   var page = document.body.getAttribute('data-dashboard');
   if (!page) return;
   var careers = window.CAREER_DATA || [];
