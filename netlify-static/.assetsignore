@@ -11,3 +11,8 @@ node_modules
 .git
 .DS_Store
 .npmrc
+wrangler.jsonc
+.gitignore
+.netlify
+_video_capture.html
+_video_slides.html

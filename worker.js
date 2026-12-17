@@ -178,6 +178,13 @@ function cfExp(){document.getElementById('cfToken').value='';document.getElement
 async function handle(request, env) {
   const url = new URL(request.url);
 
+  // Ic dosyalar, nokta ile baslayan gizli yollar ve yapilandirma dosyalari asla sunulmaz.
+  if (((/(^|\/)\./.test(url.pathname)) && !url.pathname.startsWith('/.well-known/'))
+      || /\.(jsonc|toml|map|sql|bak|old|env|pem|key|lock)$/i.test(url.pathname)
+      || url.pathname.startsWith('/_video_')) {
+    return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  }
+
   if (url.pathname === '/api/coach') return handleCoach(request, env);
 
   // Video akisi: dilim (Range) destekli akis
