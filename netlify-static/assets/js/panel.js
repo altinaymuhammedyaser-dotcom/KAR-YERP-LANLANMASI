@@ -1228,6 +1228,7 @@
       });
       next.addEventListener('click',function(){qi++;draw();});
     }
+    function htmlEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
     function finishExam(){
       clearInterval(timer);
       var pct=Math.round(score/e.q.length*100),passed=pct>=e.pass;
@@ -1238,7 +1239,7 @@
         SLS.set('akk_certificates_v1',certs.slice(0,20));
         notify('Sertifika kazandın!',e.title+' sınavını %'+pct+' ile geçtin.','success','/dashboard/certificates.html');
       } else { notify('Sınav tamamlandı',e.title+' sınavında %'+pct+' aldın. Tekrar deneyebilirsin.','warning','/dashboard/exams.html'); }
-      out.innerHTML='<div class="panel-card px-score-card" style="text-align:center"><div class="px-donut" style="--pct:'+pct+'"><div><b>'+pct+'</b><span>/100</span></div></div><h2>'+(passed?'Tebrikler, sertifika kazandın!':'Geçemedin, tekrar dene')+'</h2><p class="muted">'+e.title+' · '+score+' / '+e.q.length+' doğru</p><div class="panel-actions" style="justify-content:center"><button class="primary" data-back>Sınavlara dön</button><a href="/dashboard/certificates.html" data-nav="certificates">Sertifikalarım</a></div></div>';
+      out.innerHTML='<div class="panel-card px-score-card" style="text-align:center"><div class="px-donut" style="--pct:'+pct+'"><div><b>'+pct+'</b><span>/100</span></div></div><h2>'+(passed?'Tebrikler, sertifika kazandın!':'Geçemedin, tekrar dene')+'</h2><p class="muted">'+htmlEsc(e.title)+' · '+score+' / '+e.q.length+' doğru</p><div class="panel-actions" style="justify-content:center"><button class="primary" data-back>Sınavlara dön</button><a href="/dashboard/certificates.html" data-nav="certificates">Sertifikalarım</a></div></div>';
       out.querySelector('[data-back]').addEventListener('click',function(){render();});
     }
     draw();
