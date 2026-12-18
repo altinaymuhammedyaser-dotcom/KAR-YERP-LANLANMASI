@@ -54,7 +54,7 @@
   var intro = document.createElement('div');
   intro.id = 'akIntro';
   intro.setAttribute('aria-hidden', 'true');
-  intro.innerHTML = '<video class="aki-video" src="/assets/video/intro-bg.mp4?v=20261218e" autoplay muted playsinline preload="auto" aria-hidden="true"></video>' +
+  intro.innerHTML = '<video class="aki-video" src="/assets/video/intro-bg.mp4?v=20261218f" autoplay muted playsinline preload="auto" aria-hidden="true"></video>' +
     '<span class="aki-aurora"></span><span class="aki-stars"></span>' +
     '<svg class="aki-rose" viewBox="0 0 400 400" aria-hidden="true">' +
     '<circle cx="200" cy="200" r="188" fill="none" stroke="rgba(94,227,216,.35)" stroke-width="1" stroke-dasharray="1 9"></circle>' +
